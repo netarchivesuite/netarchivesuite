@@ -1,6 +1,5 @@
 package dk.netarkivet.restapi;
 
-import dk.netarkivet.restapi.resources.StatusResource;
 import org.apache.catalina.core.StandardContext;
 import org.apache.catalina.startup.Tomcat;
 import org.glassfish.jersey.server.ResourceConfig;
@@ -13,7 +12,7 @@ public final class RestApiRegistration {
 
     public static void register(StandardContext context) {
         ResourceConfig config = new ResourceConfig()
-                .register(StatusResource.class);
+                .packages("dk.netarkivet.restapi");
 
         ServletContainer servlet = new ServletContainer(config);
 
