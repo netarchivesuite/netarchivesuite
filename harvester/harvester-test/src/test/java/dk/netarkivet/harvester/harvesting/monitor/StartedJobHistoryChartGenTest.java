@@ -22,7 +22,7 @@
  */
 package dk.netarkivet.harvester.harvesting.monitor;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.awt.Color;
 import java.io.BufferedReader;
@@ -33,9 +33,9 @@ import java.text.ParseException;
 import java.util.LinkedList;
 import java.util.List;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.common.CommonSettings;
 import dk.netarkivet.common.utils.FileUtils;
@@ -50,7 +50,7 @@ public class StartedJobHistoryChartGenTest {
 
     StartedJobHistoryChartGen gen;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         rs.setUp();
         Settings.set(CommonSettings.DIR_COMMONTEMPDIR, TestInfo.WORKING_DIR.getPath());
@@ -58,7 +58,7 @@ public class StartedJobHistoryChartGenTest {
         gen = new StartedJobHistoryChartGen(1);
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         FileUtils.removeRecursively(TestInfo.WORKING_DIR);
         rs.tearDown();

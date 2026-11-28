@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,58 +22,37 @@
  */
 package dk.netarkivet.harvester.datamodel;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import dk.netarkivet.common.exceptions.IllegalState;
+import dk.netarkivet.common.exceptions.PermissionDenied;
+import dk.netarkivet.common.exceptions.UnknownID;
+import dk.netarkivet.common.utils.Named;
+import dk.netarkivet.common.utils.Settings;
+import dk.netarkivet.harvester.HarvesterSettings;
+import dk.netarkivet.harvester.datamodel.extendedfield.*;
+import dk.netarkivet.harvester.webinterface.DomainDefinition;
+import dk.netarkivet.harvester.webinterface.ExtendedFieldConstants;
+import dk.netarkivet.testutils.CollectionAsserts;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.StringReader;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
-import java.util.GregorianCalendar;
-import java.util.Iterator;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Locale;
+import java.util.*;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-
-import dk.netarkivet.common.exceptions.ArgumentNotValid;
-import dk.netarkivet.common.exceptions.IllegalState;
-import dk.netarkivet.common.exceptions.PermissionDenied;
-import dk.netarkivet.common.exceptions.UnknownID;
-
-import dk.netarkivet.common.utils.Named;
-import dk.netarkivet.common.utils.Settings;
-import dk.netarkivet.common.utils.SlowTest;
-import dk.netarkivet.harvester.HarvesterSettings;
-import dk.netarkivet.harvester.datamodel.extendedfield.ExtendedField;
-import dk.netarkivet.harvester.datamodel.extendedfield.ExtendedFieldDAO;
-import dk.netarkivet.harvester.datamodel.extendedfield.ExtendedFieldDBDAO;
-import dk.netarkivet.harvester.datamodel.extendedfield.ExtendedFieldDataTypes;
-import dk.netarkivet.harvester.datamodel.extendedfield.ExtendedFieldTypes;
-import dk.netarkivet.harvester.webinterface.DomainDefinition;
-import dk.netarkivet.harvester.webinterface.ExtendedFieldConstants;
-import dk.netarkivet.testutils.CollectionAsserts;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class DomainTester extends DataModelTestCase {
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         super.tearDown();
     }
@@ -81,7 +60,7 @@ public class DomainTester extends DataModelTestCase {
     /**
      * Test extended fields
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testExtendedFields() {
         ExtendedFieldDAO extDAO = ExtendedFieldDBDAO.getInstance();
@@ -104,7 +83,7 @@ public class DomainTester extends DataModelTestCase {
         assertEquals(true, d.getExtendedFieldValue(new Long(2)).getBooleanValue());
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testExtendedFields2() {
         ExtendedFieldDAO extDAO = ExtendedFieldDBDAO.getInstance();
@@ -123,7 +102,7 @@ public class DomainTester extends DataModelTestCase {
     /**
      * Test setters and getters with correct parameters.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testSetAndGet() {
         Domain wd = Domain.getDefaultDomain(TestInfo.DOMAIN_NAME);
@@ -131,7 +110,7 @@ public class DomainTester extends DataModelTestCase {
         wd.addSeedList(TestInfo.seedlist);
 
         DomainConfiguration newcfg = new DomainConfiguration("Deep", wd,
-                Arrays.asList(new SeedList[] {TestInfo.seedlist}), new ArrayList<Password>());
+                Arrays.asList(new SeedList[]{TestInfo.seedlist}), new ArrayList<Password>());
 
         newcfg.setOrderXmlName(TestInfo.ORDER_XML_NAME);
         newcfg.setMaxObjects(10);
@@ -140,23 +119,23 @@ public class DomainTester extends DataModelTestCase {
         wd.addConfiguration(newcfg);
         wd.setDefaultConfiguration(newcfg.getName());
 
-        assertEquals("Expecting name we asked for", TestInfo.DOMAIN_NAME, wd.getName());
+        assertEquals(TestInfo.DOMAIN_NAME, wd.getName(), "Expecting name we asked for");
 
         // Retrieve the configuration
         DomainConfiguration cfg = wd.getConfiguration("Deep");
 
-        assertEquals("Expecting value just set", "Deep", cfg.getName());
-        assertEquals("Expecting value just set", TestInfo.ORDER_XML_NAME, cfg.getOrderXmlName());
-        assertEquals("Expecting value just set", 10, cfg.getMaxObjects());
-        assertEquals("Expecting value just set", 11, cfg.getMaxRequestRate());
-        assertEquals("Expecting value just set", TestInfo.seedlist.getName(),
-                ((Named) cfg.getSeedLists().next()).getName());
+        assertEquals("Deep", cfg.getName(), "Expecting value just set");
+        assertEquals(TestInfo.ORDER_XML_NAME, cfg.getOrderXmlName(), "Expecting value just set");
+        assertEquals(10, cfg.getMaxObjects(), "Expecting value just set");
+        assertEquals(11, cfg.getMaxRequestRate(), "Expecting value just set");
+        assertEquals(TestInfo.seedlist.getName(),
+                ((Named) cfg.getSeedLists().next()).getName(), "Expecting value just set");
     }
 
     /**
      * Test setters with incorrect parameters.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testSetAndGetArgumentNotValid() {
         try {
@@ -212,7 +191,7 @@ public class DomainTester extends DataModelTestCase {
 
         /* Test invalid configuration parameters */
         Domain d = TestInfo.getDefaultDomain();
-        DomainConfiguration cfg = new DomainConfiguration("test", d, Arrays.asList(new SeedList[] {TestInfo.seedlist}),
+        DomainConfiguration cfg = new DomainConfiguration("test", d, Arrays.asList(new SeedList[]{TestInfo.seedlist}),
                 new ArrayList<Password>());
 
         try {
@@ -254,7 +233,7 @@ public class DomainTester extends DataModelTestCase {
     /**
      * Verify that configurations with unknown seedlists are rejected by Domain.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testUnknownSeedList() {
         try {
@@ -273,7 +252,7 @@ public class DomainTester extends DataModelTestCase {
     /**
      * Verify that removing a seedlist used by a configuration is rejected.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testSeedListRemoved() {
         Domain wd = Domain.getDefaultDomain(TestInfo.DOMAIN_NAME);
@@ -293,7 +272,7 @@ public class DomainTester extends DataModelTestCase {
     /**
      * Verify that adding a seedlist with an already used name fails.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testDuplicateSeedListName() {
         Domain wd = Domain.getDefaultDomain(TestInfo.DOMAIN_NAME);
@@ -310,7 +289,7 @@ public class DomainTester extends DataModelTestCase {
     /**
      * Verify that adding a configuration with an already used name fails.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testDuplicateCfgName() {
         Domain wd = Domain.getDefaultDomain(TestInfo.DOMAIN_NAME);
@@ -331,7 +310,7 @@ public class DomainTester extends DataModelTestCase {
      * Test removal of a configuration. Removing the default configuration is not allowed. At least one cfg must always
      * exists.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testRemoveConfiguration() {
         DomainDAO dao = DomainDAO.getInstance();
@@ -341,15 +320,15 @@ public class DomainTester extends DataModelTestCase {
         DomainConfiguration cfg1 = TestInfo.getDefaultConfig(wd);
 
         DomainConfiguration cfg2 = new DomainConfiguration("Another", wd,
-                Arrays.asList(new SeedList[] {TestInfo.seedlist}), new ArrayList<Password>());
+                Arrays.asList(new SeedList[]{TestInfo.seedlist}), new ArrayList<Password>());
         cfg1.setOrderXmlName(TestInfo.ORDER_XML_NAME);
         cfg2.setOrderXmlName(TestInfo.ORDER_XML_NAME);
         wd.addConfiguration(cfg1);
         wd.addConfiguration(cfg2);
         dao.create(wd);
         String defaultcfgName = Settings.get(HarvesterSettings.DOMAIN_DEFAULT_CONFIG);
-        assertEquals("The default configuration does not change when adding new configs", wd.getDefaultConfiguration()
-                .getName(), defaultcfgName);
+        assertEquals(wd.getDefaultConfiguration()
+                .getName(), defaultcfgName, "The default configuration does not change when adding new configs");
 
         try {
             wd.removeConfiguration(defaultcfgName);
@@ -359,11 +338,11 @@ public class DomainTester extends DataModelTestCase {
         }
 
         // check it is possible to change the default config and remove
-        assertEquals("The first configuration added becomes the default", wd.getDefaultConfiguration().getName(),
-                defaultcfgName);
+        assertEquals(wd.getDefaultConfiguration().getName(),
+                defaultcfgName, "The first configuration added becomes the default");
         wd.setDefaultConfiguration("Another");
         dao.update(wd);
-        assertEquals("New default", wd.getDefaultConfiguration().getName(), "Another");
+        assertEquals("Another", wd.getDefaultConfiguration().getName(), "New default");
         wd.removeConfiguration(defaultcfgName);
     }
 
@@ -372,12 +351,12 @@ public class DomainTester extends DataModelTestCase {
      *
      * @throws Exception
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testUpdateConfiguration() throws Exception {
         Domain d = Domain.getDefaultDomain(TestInfo.DEFAULTNEWDOMAINNAME);
         DomainConfiguration conf = d.getDefaultConfiguration();
-        final List<SeedList> seedlists = Arrays.asList(new SeedList[] {d.getSeedList(Settings
+        final List<SeedList> seedlists = Arrays.asList(new SeedList[]{d.getSeedList(Settings
                 .get(HarvesterSettings.DEFAULT_SEEDLIST))});
         try {
             DomainConfiguration conf2 = new DomainConfiguration(TestInfo.CONFIGURATION_NAMEJOB4, d, seedlists,
@@ -389,21 +368,23 @@ public class DomainTester extends DataModelTestCase {
         }
         d.addPassword(TestInfo.password);
         DomainConfiguration conf2 = new DomainConfiguration(conf.getName(), d, seedlists,
-                Arrays.asList(new Password[] {TestInfo.password}));
+                Arrays.asList(new Password[]{TestInfo.password}));
         d.updateConfiguration(conf2);
         DomainConfiguration conf3 = d.getDefaultConfiguration();
-        assertEquals("Default config must now equals new config", conf2, conf3);
-        assertFalse("New and old config should not be the same", conf.equals(conf3));
+        assertEquals(conf2, conf3, "Default config must now equals new config");
+        assertNotEquals(conf, conf3, "New and old config should not be the same");
     }
 
-    /** Test that we can add a new seedlist. */
-    @Category(SlowTest.class)
+    /**
+     * Test that we can add a new seedlist.
+     */
+    @Tag("SlowTest")
     @Test
     public void testAddSeedList() {
         Domain d = Domain.getDefaultDomain(TestInfo.DEFAULTNEWDOMAINNAME);
-        assertFalse("New seedlist must not exist beforehand", d.hasSeedList(TestInfo.SEEDLISTNAME));
+        assertFalse(d.hasSeedList(TestInfo.SEEDLISTNAME), "New seedlist must not exist beforehand");
         d.addSeedList(new SeedList(TestInfo.SEEDLISTNAME, TestInfo.SEEDS1));
-        assertTrue("New seedlist should exist afterwards", d.hasSeedList(TestInfo.SEEDLISTNAME));
+        assertTrue(d.hasSeedList(TestInfo.SEEDLISTNAME), "New seedlist should exist afterwards");
         // Note that getSeedList adds a newline. Is that reasonable?
         String expected = TestInfo.SEEDS1;
         String result = d.getSeedList(TestInfo.SEEDLISTNAME).getSeedsAsString();
@@ -412,7 +393,7 @@ public class DomainTester extends DataModelTestCase {
         String s;
         try {
             while ((s = expectedReader.readLine()) != null) {
-                assertEquals("New seedlist should have correct contents", s, resultsReader.readLine());
+                assertEquals(s, resultsReader.readLine(), "New seedlist should have correct contents");
             }
         } catch (IOException e1) {
             fail("New seedlist should have correct contents");
@@ -431,14 +412,14 @@ public class DomainTester extends DataModelTestCase {
         resultsReader = new BufferedReader(new StringReader(result));
         try {
             while ((s = expectedReader.readLine()) != null) {
-                assertEquals("Failed add should not have changed contents", s, resultsReader.readLine());
+                assertEquals(s, resultsReader.readLine(), "Failed add should not have changed contents");
             }
         } catch (IOException e1) {
             fail("Failed add should not have changed contents");
         }
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetSeedList() {
         Domain wd = Domain.getDefaultDomain(TestInfo.DOMAIN_NAME);
@@ -467,10 +448,10 @@ public class DomainTester extends DataModelTestCase {
 
         // verify that it is possible to retrive the added list
         SeedList seedlist = wd.getSeedList("Default-seeds");
-        assertNotNull("valid id should return valid list", seedlist);
+        assertNotNull(seedlist, "valid id should return valid list");
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testUpdateSeedList() {
         Domain d = Domain.getDefaultDomain(TestInfo.DEFAULTNEWDOMAINNAME);
@@ -489,7 +470,7 @@ public class DomainTester extends DataModelTestCase {
         String s;
         try {
             while ((s = expectedReader.readLine()) != null) {
-                assertEquals("Seed list contents should be correct before update", s, resultsReader.readLine());
+                assertEquals(s, resultsReader.readLine(), "Seed list contents should be correct before update");
             }
         } catch (IOException e1) {
             fail("Seed list contents should be correct before update");
@@ -503,20 +484,20 @@ public class DomainTester extends DataModelTestCase {
         resultsReader = new BufferedReader(new StringReader(result));
         try {
             while ((s = expectedReader.readLine()) != null) {
-                assertEquals("Seed list contents should be updatede", s, resultsReader.readLine());
+                assertEquals(s, resultsReader.readLine(), "Seed list contents should be updatede");
             }
         } catch (IOException e1) {
             fail("Seed list contents should be updated");
         }
 
-        assertFalse("Domain should not have unknown seedlist", d.hasSeedList(TestInfo.SEEDLISTNAME_JOB4));
+        assertFalse(d.hasSeedList(TestInfo.SEEDLISTNAME_JOB4), "Domain should not have unknown seedlist");
 
     }
 
     /**
      * Removing the last seed list is not allowed. At least one seed list must always exists.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testRemoveSeedList() {
         Domain wd = Domain.getDefaultDomain(TestInfo.DOMAIN_NAME);
@@ -536,7 +517,7 @@ public class DomainTester extends DataModelTestCase {
     /**
      * Check that it is possible to retrieve all configurations.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetAllConfigurations() {
         // Create some configurations to retrieve
@@ -547,7 +528,7 @@ public class DomainTester extends DataModelTestCase {
         wd.addConfiguration(cfg1);
 
         DomainConfiguration cfg2 = new DomainConfiguration("Deep", wd,
-                Arrays.asList(new SeedList[] {TestInfo.seedlist}), new ArrayList<Password>());
+                Arrays.asList(new SeedList[]{TestInfo.seedlist}), new ArrayList<Password>());
         wd.addConfiguration(cfg2);
 
         Iterator<DomainConfiguration> cfglist = wd.getAllConfigurations();
@@ -555,31 +536,17 @@ public class DomainTester extends DataModelTestCase {
         DomainConfiguration cfg0 = (DomainConfiguration) cfglist.next();
         DomainConfiguration cfgA = (DomainConfiguration) cfglist.next();
         DomainConfiguration cfgB = (DomainConfiguration) cfglist.next();
-        assertFalse("Only 3 configurations expected", cfglist.hasNext());
+        assertFalse(cfglist.hasNext(), "Only 3 configurations expected");
 
-        assertNotNull("valid config expected", cfg0);
-        assertNotNull("valid config expected", cfgA);
-        assertNotNull("valid config expected", cfgB);
-        assertFalse("The configs must be different", cfgA.getName().equals(cfgB.getName()));
+        assertNotNull(cfg0, "valid config expected");
+        assertNotNull(cfgA, "valid config expected");
+        assertNotNull(cfgB, "valid config expected");
+        assertFalse(cfgA.getName().equals(cfgB.getName()), "The configs must be different");
     }
 
-    // add the information about the domain owner
-    @Ignore ("Can't connect to the database")
-    @Test
-    public void testAddOwnerInfo() {
-        // get information about the domain owner
-        Date d = new Date();
-        DomainOwnerInfo ownerInfo = new DomainOwnerInfo(d, "DomainOwnerInfo");
-
-        Domain dom = Domain.getDefaultDomain("itu.dk");
-        dom.addOwnerInfo(ownerInfo);
-        assertNotNull("Should NOT be null", ownerInfo.getInfo());
-        assertEquals("expecting value", "DomainOwnerInfo", ownerInfo.getInfo());
-
-    }
 
     // test invalid values
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testAddOwnerInfoInvalidParams() {
 
@@ -594,7 +561,7 @@ public class DomainTester extends DataModelTestCase {
     }
 
     // get all the historical data about the domain
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetHistoricalData() {
         // get he historical data
@@ -607,20 +574,20 @@ public class DomainTester extends DataModelTestCase {
         HarvestInfo harvestinfo = new HarvestInfo(harvestID, "bar", "foo", date, 42, 1, StopReason.DOWNLOAD_COMPLETE);
         domainHistory.addHarvestInfo(harvestinfo);
 
-        assertNotNull("expect not null", domainHistory.getHarvestInfo());
-        assertTrue("at least one info expected", domainHistory.getHarvestInfo().hasNext());
+        assertNotNull(domainHistory.getHarvestInfo(), "expect not null");
+        assertTrue(domainHistory.getHarvestInfo().hasNext(), "at least one info expected");
 
-        assertEquals("Expecting prev. set size", 42, (domainHistory.getHarvestInfo().next()).getSizeDataRetrieved());
+        assertEquals(42, (domainHistory.getHarvestInfo().next()).getSizeDataRetrieved(), "Expecting prev. set size");
     }
 
     /*
      * public void testgetHistoricalDataInvalidParams() { Domain domain = Domain.getDefaultDomain("itu.dk");
-     * 
+     *
      * try { DomainHistory domainHistory = new DomainHistory(null); fail("Parameter not be null"); } catch
      * (ArgumentNotValid e) { //expected } }
      */
     // test by adding informations to Harvest
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testAddHarvestInfo() {
         // Domain domain = new Domain("itu.dk");
@@ -635,12 +602,12 @@ public class DomainTester extends DataModelTestCase {
 
         HarvestInfo harvesInfo_2 = domainHistory.getHarvestInfo().next();
 
-        assertEquals("Should have the same date", harvesInfo_2.getDate(), date);
-        assertEquals("Should have the same harvestID", harvesInfo_2.getHarvestID(), harvestID);
+        assertEquals(harvesInfo_2.getDate(), date, "Should have the same date");
+        assertEquals(harvesInfo_2.getHarvestID(), harvestID, "Should have the same harvestID");
     }
 
     // test the reason why harvest stopped
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testSetStopReason() {
         Long harvestID = new Long(1234);
@@ -650,11 +617,11 @@ public class DomainTester extends DataModelTestCase {
 
         HarvestInfo harvestinfor = new HarvestInfo(harvestID, "bar", "foo", date, 1L, 1L, stopReason);
 
-        assertEquals("Output should give the same", StopReason.DOWNLOAD_COMPLETE, harvestinfor.getStopReason());
+        assertEquals(StopReason.DOWNLOAD_COMPLETE, harvestinfor.getStopReason(), "Output should give the same");
     }
 
     // test the number of obtained URLs
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testSetCountObjectRetrieved() {
         Long harvestID = new Long(1234);
@@ -663,11 +630,11 @@ public class DomainTester extends DataModelTestCase {
 
         HarvestInfo harvestinfor = new HarvestInfo(harvestID, "bar", "foo", date, 1L, 1000L,
                 StopReason.DOWNLOAD_COMPLETE);
-        assertEquals("should give the same", 1000L, harvestinfor.getCountObjectRetrieved());
+        assertEquals(1000L, harvestinfor.getCountObjectRetrieved(), "should give the same");
     }
 
     // test total amount of data download from the domain
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testSetSizeDataRetrieved() {
         Long harvestID = new Long(1234);
@@ -677,33 +644,33 @@ public class DomainTester extends DataModelTestCase {
         HarvestInfo harvestinfor = new HarvestInfo(harvestID, "bar", "foo", date, 1000L, 1L,
                 StopReason.DOWNLOAD_COMPLETE);
 
-        assertEquals("Should be the same", 1000L, harvestinfor.getSizeDataRetrieved());
+        assertEquals(1000L, harvestinfor.getSizeDataRetrieved(), "Should be the same");
     }
 
     // test create, update and load for the domains
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testLoadAndVerifyAllDomainCreated() {
         DomainDAO dao = DomainDAO.getInstance();
         IngestDomainList ingestDList = new IngestDomainList();
 
-        assertFalse("Domains should not exist until created", dao.exists("jp.dk"));
-        assertFalse("Domains should not exist until created", dao.exists("bb.dk"));
+        assertFalse(dao.exists("jp.dk"), "Domains should not exist until created");
+        assertFalse(dao.exists("bb.dk"), "Domains should not exist until created");
 
         File domainfile = new File(TestInfo.TEMPDIR, TestInfo.DOMAIN_LIST);
         ingestDList.updateDomainInfo(domainfile, null, new Locale("en"));
 
-        assertTrue("Domains should exist after updating domain info", dao.exists("jp.dk"));
-        assertTrue("Domains should exist", dao.exists("borsen.dk"));
+        assertTrue(dao.exists("jp.dk"), "Domains should exist after updating domain info");
+        assertTrue(dao.exists("borsen.dk"), "Domains should exist");
 
         Domain myDomain = dao.read("borsen.dk");
         String domainName = myDomain.getName();
 
-        assertEquals("the right domain name", "borsen.dk", domainName);
+        assertEquals("borsen.dk", domainName, "the right domain name");
     }
 
     // test invalid values with constructor
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testSetAndGetInvalidValues() {
         Date date = new Date();
@@ -763,40 +730,40 @@ public class DomainTester extends DataModelTestCase {
     /**
      * Test that getting a new domain actually does that.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetDefaultDomain() throws Exception {
         Domain d = Domain.getDefaultDomain("foo.dk");
-        assertNotNull("Default domain should be obtainable", d);
-        assertEquals("Domain name for default domain should be right", "foo.dk", d.getName());
+        assertNotNull(d, "Default domain should be obtainable");
+        assertEquals("foo.dk", d.getName(), "Domain name for default domain should be right");
         DomainConfiguration conf = d.getDefaultConfiguration();
-        assertNotNull("Configuration for default domain should not be nulL", conf);
-        assertTrue("Configuration should have a seedlist", conf.getSeedLists().hasNext());
+        assertNotNull(conf, "Configuration for default domain should not be null");
+        assertTrue(conf.getSeedLists().hasNext(), "Configuration should have a seedlist");
         SeedList seedlist = d.getSeedList((conf.getSeedLists().next()).getName());
-        assertNotNull("Default seedlist should exist", seedlist);
+        assertNotNull(seedlist, "Default seedlist should exist");
         String expectedSeedlistAsString = "http://www.foo.dk\nhttps://www.foo.dk\nhttp://foo.dk\nhttps://foo.dk";
-        assertEquals("Default seedlist should contain the domain", expectedSeedlistAsString, seedlist.getSeedsAsString()
-                .trim());
+        assertEquals(expectedSeedlistAsString, seedlist.getSeedsAsString()
+                .trim(), "Default seedlist should contain the domain");
         Domain d1 = Domain.getDefaultDomain("1.2.3.4");
-        assertNotNull("Default domain for IP should be obtainable", d1);
+        assertNotNull(d1, "Default domain for IP should be obtainable");
         seedlist = d1.getSeedList((conf.getSeedLists().next()).getName());
-        assertNotNull("Default seedlist should exist", seedlist);
+        assertNotNull(seedlist, "Default seedlist should exist");
         expectedSeedlistAsString = "http://1.2.3.4\nhttps://1.2.3.4";
-        assertEquals("Default seedlist should contain the domain", expectedSeedlistAsString, seedlist.getSeedsAsString().trim());
+        assertEquals(expectedSeedlistAsString, seedlist.getSeedsAsString().trim(), "Default seedlist should contain the domain");
     }
 
     /**
      * Test that we can add a password
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testAddPassword() throws Exception {
         Domain d = Domain.getDefaultDomain(TestInfo.DEFAULTNEWDOMAINNAME);
-        assertFalse("Password should not exist at start", d.hasPassword(TestInfo.PASSWORD_NAME));
+        assertFalse(d.hasPassword(TestInfo.PASSWORD_NAME), "Password should not exist at start");
         d.addPassword(TestInfo.password);
-        assertTrue("Password should exist after adding", d.hasPassword(TestInfo.PASSWORD_NAME));
-        assertEquals("Password added should be the same as found", TestInfo.password,
-                d.getPassword(TestInfo.PASSWORD_NAME));
+        assertTrue(d.hasPassword(TestInfo.PASSWORD_NAME), "Password should exist after adding");
+        assertEquals(TestInfo.password,
+                d.getPassword(TestInfo.PASSWORD_NAME), "Password added should be the same as found");
         try {
             d.addPassword(TestInfo.password);
             fail("Should not be able to add password twice");
@@ -805,11 +772,11 @@ public class DomainTester extends DataModelTestCase {
         }
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testUpdatePassword() throws Exception {
         Domain d = Domain.getDefaultDomain(TestInfo.DEFAULTNEWDOMAINNAME);
-        assertFalse("Password should not exist at start", d.hasPassword(TestInfo.PASSWORD_NAME));
+        assertFalse(d.hasPassword(TestInfo.PASSWORD_NAME), "Password should not exist at start");
         try {
             d.updatePassword(TestInfo.password);
             fail("Should not be able to update missing password");
@@ -817,25 +784,25 @@ public class DomainTester extends DataModelTestCase {
             // Expected
         }
         d.addPassword(TestInfo.password);
-        assertTrue("Password should exist after adding", d.hasPassword(TestInfo.PASSWORD_NAME));
-        assertEquals("Password added should be the same as found", TestInfo.password,
-                d.getPassword(TestInfo.PASSWORD_NAME));
+        assertTrue(d.hasPassword(TestInfo.PASSWORD_NAME), "Password should exist after adding");
+        assertEquals(TestInfo.password,
+                d.getPassword(TestInfo.PASSWORD_NAME), "Password added should be the same as found");
         Password p2 = new Password(TestInfo.PASSWORD_NAME, "Secret comment!", "www.snort.dk", "backdoor", "cracker",
                 "letmein");
         d.updatePassword(p2);
-        assertEquals("New password should be found instead of old", p2, d.getPassword(TestInfo.PASSWORD_NAME));
-        assertFalse("Old and new password should not be the same", p2.equals(TestInfo.password));
+        assertEquals(p2, d.getPassword(TestInfo.PASSWORD_NAME), "New password should be found instead of old");
+        assertNotEquals(p2, TestInfo.password, "Old and new password should not be the same");
     }
 
     /**
      * Test that we can remove an existing password.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testRemovePassword() throws Exception {
         Domain d = Domain.getDefaultDomain(TestInfo.DEFAULTNEWDOMAINNAME);
         d.addPassword(TestInfo.password);
-        assertTrue("Password should exist after adding", d.hasPassword(TestInfo.PASSWORD_NAME));
+        assertTrue(d.hasPassword(TestInfo.PASSWORD_NAME), "Password should exist after adding");
         DomainConfiguration conf = d.getDefaultConfiguration();
         conf.addPassword(d, TestInfo.password);
         try {
@@ -846,7 +813,7 @@ public class DomainTester extends DataModelTestCase {
         }
         conf.removePassword(TestInfo.PASSWORD_NAME);
         d.removePassword(TestInfo.PASSWORD_NAME);
-        assertFalse("Password should be gone after removePassword", d.hasPassword(TestInfo.PASSWORD_NAME));
+        assertFalse(d.hasPassword(TestInfo.PASSWORD_NAME), "Password should be gone after removePassword");
         try {
             d.removePassword(TestInfo.PASSWORD_NAME);
             fail("Should not be able to remove unknown password");
@@ -855,13 +822,15 @@ public class DomainTester extends DataModelTestCase {
         }
     }
 
-    /** Test setting and getting the regular expressions used for exclusions */
-    @Category(SlowTest.class)
+    /**
+     * Test setting and getting the regular expressions used for exclusions
+     */
+    @Tag("SlowTest")
     @Test
     public void testSetCrawlerTraps() {
         Domain d = Domain.getDefaultDomain("dr.dk");
-        assertEquals("Crawler traps should return empty list if not defined", d.getCrawlerTraps(),
-                Collections.<String>emptyList());
+        assertEquals(d.getCrawlerTraps(),
+                Collections.<String>emptyList(), "Crawler traps should return empty list if not defined");
 
         List<String> definedregexps = new ArrayList<String>();
         definedregexps.add(".*dr\\.dk.*/.*\\.cgi");
@@ -869,7 +838,7 @@ public class DomainTester extends DataModelTestCase {
         boolean strictMode = true;
         d.setCrawlerTraps(definedregexps, strictMode);
         List<String> foundregexps = d.getCrawlerTraps();
-        assertEquals("Crawler traps should be remembered as given", definedregexps, foundregexps);
+        assertEquals(definedregexps, foundregexps, "Crawler traps should be remembered as given");
 
         // Test that a crawlertrap-regexp only consisting of whitespace is not considered
         // as a valid crawlertrap-regexp and not stored
@@ -877,15 +846,15 @@ public class DomainTester extends DataModelTestCase {
         definedregexps = new ArrayList<String>();
         definedregexps.add(" ");
         d.setCrawlerTraps(definedregexps, strictMode);
-        assertEquals("Crawler traps containing only whitespace should not be considered as a valid crawler-trap", 0, d
-                .getCrawlerTraps().size());
+        assertEquals(0, d
+                .getCrawlerTraps().size(), "Crawler traps containing only whitespace should not be considered as a valid crawler-trap");
 
         // Whitespace is not removed from a crawler-trap containing other characters than whitespace.
         definedregexps = new ArrayList<String>();
         definedregexps.add("http://valid crawlertrap ");
         d.setCrawlerTraps(definedregexps, strictMode);
-        assertEquals("Leading and trailing whitespace should be conserved in a regexp containing other "
-                + "characters than whitespace", definedregexps, d.getCrawlerTraps());
+        assertEquals(definedregexps, d.getCrawlerTraps(), "Leading and trailing whitespace should be conserved in a regexp containing other "
+                + "characters than whitespace");
 
         try {
             d.setCrawlerTraps(null, strictMode);
@@ -910,9 +879,11 @@ public class DomainTester extends DataModelTestCase {
             fail("Unexpected error on invalid regexp in strictMode=false");
         }
     }
-    
-    /** Tests for assignment 4.1.1: Adding alias information in database */
-    @Category(SlowTest.class)
+
+    /**
+     * Tests for assignment 4.1.1: Adding alias information in database
+     */
+    @Tag("SlowTest")
     @Test
     public void testAliasGettersAndSetters() {
         // Create Domain fnord.dk
@@ -921,27 +892,27 @@ public class DomainTester extends DataModelTestCase {
         DomainDAO dao = DomainDAO.getInstance();
         Domain d = dao.read("netarkivet.dk");
         Date before = new Date();
-        assertNull("Should have no alias info before setting", d.getAliasInfo());
+        assertNull(d.getAliasInfo(), "Should have no alias info before setting");
 
         // Check that non-public setter doesn't force an update of
         // lastAliasUpdate
         Date date = new GregorianCalendar(2005, 9, 8).getTime();
         d.setAliasInfo(new AliasInfo("netarkivet.dk", "fnord.dk", date));
-        assertEquals("Should have set alias after rawSetAliasInfo", "fnord.dk", d.getAliasInfo().getAliasOf());
-        assertEquals("Should have set lastUpdate to given date", date, d.getAliasInfo().getLastChange());
+        assertEquals("fnord.dk", d.getAliasInfo().getAliasOf(), "Should have set alias after rawSetAliasInfo");
+        assertEquals(date, d.getAliasInfo().getLastChange(), "Should have set lastUpdate to given date");
         // Check that setting alias to the same as before does not
         // force an update of lastAliasUpdate
         d.updateAlias("fnord.dk");
-        assertNotNull("Should have updated lastUpdate on non-changing set", d.getAliasInfo().getLastChange());
+        assertNotNull(d.getAliasInfo().getLastChange(), "Should have updated lastUpdate on non-changing set");
 
         // Try an actual alias setting
         d.updateAlias("kb.dk");
         dao.update(d);
-        assertEquals("Should have alias set", "kb.dk", d.getAliasInfo().getAliasOf());
-        assertNotNull("Should have lastupdate set", d.getAliasInfo().getLastChange());
+        assertEquals("kb.dk", d.getAliasInfo().getAliasOf(), "Should have alias set");
+        assertNotNull(d.getAliasInfo().getLastChange(), "Should have lastupdate set");
         Date after = new Date();
-        assertFalse("Should have lastUpdate set within time being set", d.getAliasInfo().getLastChange().after(after)
-                || d.getAliasInfo().getLastChange().before(before));
+        assertFalse(d.getAliasInfo().getLastChange().after(after)
+                || d.getAliasInfo().getLastChange().before(before), "Should have lastUpdate set within time being set");
         Date setTo = d.getAliasInfo().getLastChange();
         // Sleep for long enough that we can distinguish Date objects before
         // and after
@@ -957,8 +928,8 @@ public class DomainTester extends DataModelTestCase {
         } catch (UnknownID e) {
             // Expected
         }
-        assertEquals("Should have alias unchanged after error", "kb.dk", d.getAliasInfo().getAliasOf());
-        assertEquals("Should have lastAliasUpdate unchanged after error", setTo, d.getAliasInfo().getLastChange());
+        assertEquals("kb.dk", d.getAliasInfo().getAliasOf(), "Should have alias unchanged after error");
+        assertEquals(setTo, d.getAliasInfo().getLastChange(), "Should have lastAliasUpdate unchanged after error");
 
         // Test transitivity
         // Test that we cannot alias
@@ -973,8 +944,8 @@ public class DomainTester extends DataModelTestCase {
         } catch (IllegalState e) {
             // Expected
         }
-        assertEquals("Should have alias unchanged after error", "kb.dk", d.getAliasInfo().getAliasOf());
-        assertEquals("Should have lastAliasUpdate unchanged after error", setTo, d.getAliasInfo().getLastChange());
+        assertEquals("kb.dk", d.getAliasInfo().getAliasOf(), "Should have alias unchanged after error");
+        assertEquals(setTo, d.getAliasInfo().getLastChange(), "Should have lastAliasUpdate unchanged after error");
 
         // Test that we cannot alias
         // netarkivet.dk -> kb.dk -> statsbiblioteket.dk when
@@ -987,8 +958,8 @@ public class DomainTester extends DataModelTestCase {
         } catch (IllegalState e) {
             // Expected
         }
-        assertEquals("Should have alias unchanged after error", "kb.dk", d.getAliasInfo().getAliasOf());
-        assertEquals("Should have lastAliasUpdate unchanged after error", setTo, d.getAliasInfo().getLastChange());
+        assertEquals("kb.dk", d.getAliasInfo().getAliasOf(), "Should have alias unchanged after error");
+        assertEquals(setTo, d.getAliasInfo().getLastChange(), "Should have lastAliasUpdate unchanged after error");
 
         // Check that we cannot alias a domain to itself.
         try {
@@ -1001,12 +972,12 @@ public class DomainTester extends DataModelTestCase {
         // Check that we can set the domain to point to another (i.e. we're
         // not just blocking all updates after one has been set).
         d.updateAlias("statsbiblioteket.dk");
-        assertEquals("Domain should set other alias", "statsbiblioteket.dk", d.getAliasInfo().getAliasOf());
-        assertTrue("Should have lastUpdate set within time being set", d.getAliasInfo().getLastChange().after(after));
+        assertEquals("statsbiblioteket.dk", d.getAliasInfo().getAliasOf(), "Domain should set other alias");
+        assertTrue(d.getAliasInfo().getLastChange().after(after), "Should have lastUpdate set within time being set");
 
         // Check that we can unset alias
         d.updateAlias(null);
-        assertNull("Domain should now not be alias", d.getAliasInfo());
+        assertNull(d.getAliasInfo(), "Domain should now not be alias");
     }
 
     /**
@@ -1015,7 +986,7 @@ public class DomainTester extends DataModelTestCase {
      * getAllSeedListsAsSortedList(), getAllPasswordsAsSortedList() Note these methods uses Locale to sort according to
      * language
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetSortedSeedlistAndDomainConfigurationsAndPasswords() {
         Domain d = Domain.getDefaultDomain(TestInfo.DEFAULTNEWDOMAINNAME);
@@ -1029,15 +1000,15 @@ public class DomainTester extends DataModelTestCase {
         // now contains one seedlist named defaultseeds
         List<SeedList> allSeeds = d.getAllSeedListsAsSortedList(Locale.ENGLISH);
         SeedList s0 = allSeeds.get(0);
-        assertTrue("The one seedlist should be named defaultseeds", "defaultseeds".equals(s0.getName()));
-        assertTrue("Only one seedlist should exist now", allSeeds.size() == 1);
+        assertEquals("defaultseeds", s0.getName(), "The one seedlist should be named defaultseeds");
+        assertEquals(1, allSeeds.size(), "Only one seedlist should exist now");
         List<Password> allPasswords = d.getAllPasswordsAsSortedList(Locale.ENGLISH);
-        assertTrue("No passwords should exist now", allPasswords.size() == 0);
+        assertEquals(0, allPasswords.size(), "No passwords should exist now");
         List<DomainConfiguration> allConfigs = d.getAllConfigurationsAsSortedList(Locale.ENGLISH);
-        assertTrue("Only one DomainConfiguration should exist now", allConfigs.size() == 1);
+        assertEquals(1, allConfigs.size(), "Only one DomainConfiguration should exist now");
         // check default locale value
-        assertTrue("At 1. check Locale default value has change from " + origDefault.getLanguage() + " to "
-                + Locale.getDefault().getLanguage(), Locale.getDefault().getLanguage() == origDefault.getLanguage());
+        assertTrue(Locale.getDefault().getLanguage() == origDefault.getLanguage(), "At 1. check Locale default value has change from " + origDefault.getLanguage() + " to "
+                + Locale.getDefault().getLanguage());
 
         SeedList s1 = new SeedList("Plidderpladder", "http://plidder");
         SeedList s2 = new SeedList("ny liste", "http://plidder");
@@ -1073,15 +1044,15 @@ public class DomainTester extends DataModelTestCase {
 
         List<String> names = extractNamesFromItems(s4, s5, s3, defaultSeeds, s2, s1, s9, s8, s7, s6);
 
-        assertTrue(allSeeds.size() == names.size());
+        assertEquals(allSeeds.size(), names.size());
 
         for (int i = 0; i < allSeeds.size(); i++) {
-            assertEquals("Wrong entry at position " + i, allSeeds.get(i).getName(), names.get(i));
+            assertEquals(allSeeds.get(i).getName(), names.get(i), "Wrong entry at position " + i);
         }
 
         // check default locale value
-        assertTrue("At 2. check Locale default value has change from " + origDefault.getLanguage() + " to "
-                + Locale.getDefault().getLanguage(), Locale.getDefault().getLanguage() == origDefault.getLanguage());
+        assertTrue(Locale.getDefault().getLanguage() == origDefault.getLanguage(), "At 2. check Locale default value has change from " + origDefault.getLanguage() + " to "
+                + Locale.getDefault().getLanguage());
 
         // Now we check, that UK sequence is "abe liste", "Abe liste",
         // "Æble liste", "Anden liste", "åse liste", "Åse liste","ny liste",
@@ -1092,18 +1063,18 @@ public class DomainTester extends DataModelTestCase {
         names = extractNamesFromItems(s5, s4, s9, s3, s6, s7, defaultSeeds, s2, s1, s8);
 
         for (int i = 0; i < allSeeds.size(); i++) {
-            assertEquals("Wrong entry at position " + i, allSeeds.get(i).getName(), names.get(i));
+            assertEquals(allSeeds.get(i).getName(), names.get(i), "Wrong entry at position " + i);
         }
 
         // check default locale value
-        assertTrue("At 3. check Locale default value has change from " + origDefault.getLanguage() + " to "
-                + Locale.getDefault().getLanguage(), Locale.getDefault().getLanguage() == origDefault.getLanguage());
+        assertTrue(Locale.getDefault().getLanguage() == origDefault.getLanguage(), "At 3. check Locale default value has change from " + origDefault.getLanguage() + " to "
+                + Locale.getDefault().getLanguage());
 
         // Testing getAllConfigurationsAsSortedList()
         // Assuming currentconfig has name: "defaultconfig"
         DomainConfiguration defaultConfig = d.getDefaultConfiguration();
-        assertTrue("defaultConfig must have name 'defaultconfig', not " + defaultConfig.getName(), defaultConfig
-                .getName().equals("defaultconfig"));
+        assertTrue(defaultConfig
+                .getName().equals("defaultconfig"), "defaultConfig must have name 'defaultconfig', not " + defaultConfig.getName());
         // Add eight more configurations
         DomainConfiguration dc1 = cloneConfigWithNewName(defaultConfig, "SvendBent");
         DomainConfiguration dc2 = cloneConfigWithNewName(defaultConfig, "gurli");
@@ -1125,28 +1096,18 @@ public class DomainTester extends DataModelTestCase {
 
         DomainConfiguration dcDefault = d.getConfiguration("defaultconfig");
 
-        // With Java 5:
-        // Now we check DK sorting, that sequence is "abe", "cirkus",
-        // "defaultconfig", "gurli", "SvendBent", "æble"
-        // "ø", "åse", "Åse"
-
-        // With Java 6:
-        // Now we check DK sorting, that sequence is "abe", "cirkus",
-        // "defaultconfig", "gurli", "SvendBent", "æble"
-        // "ø", "Åse", "åse"
-
         List<DomainConfiguration> configsSortedbyDkLocale = d.getAllConfigurationsAsSortedList(dkLocale);
         names = extractNamesFromItems(dc7, dc3, dcDefault, dc2, dc1, dc8, dc5, dc6, dc4);
 
-        assertEquals("Mismatch", configsSortedbyDkLocale.size(), names.size());
+        assertEquals(configsSortedbyDkLocale.size(), names.size(), "Mismatch");
 
         for (int i = 0; i < configsSortedbyDkLocale.size(); i++) {
-            assertEquals("Wrong entry at position " + i, configsSortedbyDkLocale.get(i).getName(), names.get(i));
+            assertEquals(configsSortedbyDkLocale.get(i).getName(), names.get(i), "Wrong entry at position " + i);
         }
 
         // check default locale value
-        assertTrue("At 4. check Locale default value has change from " + origDefault.getLanguage() + " to "
-                + Locale.getDefault().getLanguage(), Locale.getDefault().getLanguage() == origDefault.getLanguage());
+        assertTrue(Locale.getDefault().getLanguage() == origDefault.getLanguage(), "At 4. check Locale default value has change from " + origDefault.getLanguage() + " to "
+                + Locale.getDefault().getLanguage());
 
         // Now we check UK sorting, that sequence is "abe", "æble", "åse",
         // "Åse", "cirkus", "defaultconfig", "gurli", "SvendBent", "ø"
@@ -1156,12 +1117,12 @@ public class DomainTester extends DataModelTestCase {
         names = extractNamesFromItems(dc7, dc8, dc4, dc6, dc3, dcDefault, dc2, dc1, dc5);
 
         for (int i = 0; i < configsSortedbyUkLocale.size(); i++) {
-            assertEquals("Wrong entry at position " + i, configsSortedbyUkLocale.get(i).getName(), names.get(i));
+            assertEquals(configsSortedbyUkLocale.get(i).getName(), names.get(i), "Wrong entry at position " + i);
         }
 
         // check default locale value
-        assertTrue("At 5. check Locale default value has change from " + origDefault.getLanguage() + " to "
-                + Locale.getDefault().getLanguage(), Locale.getDefault().getLanguage() == origDefault.getLanguage());
+        assertTrue(Locale.getDefault().getLanguage() == origDefault.getLanguage(), "At 5. check Locale default value has change from " + origDefault.getLanguage() + " to "
+                + Locale.getDefault().getLanguage());
 
         // Testing getAllPasswordsAsSortedList
         Password p1 = createDefaultPassword("defaultpassword");
@@ -1202,11 +1163,11 @@ public class DomainTester extends DataModelTestCase {
         names = extractNamesFromItems(p8, p1, p3, p4, p2, p9, p6, p5, p7, p10);
 
         for (int i = 0; i < passswordsSortedByDkLocale.size(); i++) {
-            assertEquals("Wrong entry at position " + i, passswordsSortedByDkLocale.get(i).getName(), names.get(i));
+            assertEquals(passswordsSortedByDkLocale.get(i).getName(), names.get(i), "Wrong entry at position " + i);
         }
         // check default locale value
-        assertTrue("At 6. check Locale default value has change from " + origDefault.getLanguage() + " to "
-                + Locale.getDefault().getLanguage(), Locale.getDefault().getLanguage() == origDefault.getLanguage());
+        assertTrue(Locale.getDefault().getLanguage() == origDefault.getLanguage(), "At 6. check Locale default value has change from " + origDefault.getLanguage() + " to "
+                + Locale.getDefault().getLanguage());
 
         // Correct sequence in UK: "AAseassword", "abePassword", "æblePassword",
         // "åsePassword", "ÅsePassword", "defaultpassword",
@@ -1216,12 +1177,12 @@ public class DomainTester extends DataModelTestCase {
         names = extractNamesFromItems(p5, p8, p9, p10, p7, p1, p3, p4, p2, p6);
 
         for (int i = 0; i < passswordsSortedByUkLocale.size(); i++) {
-            assertEquals("Wrong entry at position " + i, passswordsSortedByUkLocale.get(i).getName(), names.get(i));
+            assertEquals(passswordsSortedByUkLocale.get(i).getName(), names.get(i), "Wrong entry at position " + i);
         }
 
         // check default locale value
-        assertTrue("At 7. check Locale default value has change from " + origDefault.getLanguage() + " to "
-                + Locale.getDefault().getLanguage(), Locale.getDefault().getLanguage() == origDefault.getLanguage());
+        assertTrue(Locale.getDefault().getLanguage() == origDefault.getLanguage(), "At 7. check Locale default value has change from " + origDefault.getLanguage() + " to "
+                + Locale.getDefault().getLanguage());
     }
 
     private List<String> extractNamesFromItems(Named... items) {
@@ -1235,7 +1196,7 @@ public class DomainTester extends DataModelTestCase {
     /**
      * Make a clone of param config and let its name be nameOfClone.
      *
-     * @param config a given domainconfig
+     * @param config      a given domainconfig
      * @param nameOfClone The name of the cloned config
      * @return a clone of config
      */

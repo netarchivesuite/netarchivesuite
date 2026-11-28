@@ -22,17 +22,17 @@
  */
 package dk.netarkivet.archive.bitarchive;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 
 import org.archive.io.arc.ARCRecord;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.common.distribute.TestRemoteFile;
 import dk.netarkivet.common.utils.arc.ARCBatchJob;
@@ -56,12 +56,12 @@ public class BitarchiveTesterLog extends BitarchiveTestCase {
         return EXISTING_ARCHIVE_DIR;
     }
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         super.tearDown();
     }

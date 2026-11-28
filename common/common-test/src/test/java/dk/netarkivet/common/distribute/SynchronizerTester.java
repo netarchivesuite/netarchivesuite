@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - common - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,39 +22,31 @@
  */
 package dk.netarkivet.common.distribute;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.io.IOException;
-import java.util.Date;
+import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import dk.netarkivet.testutils.preconfigured.ReloadSettings;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 import javax.jms.Message;
 import javax.jms.MessageListener;
+import java.io.IOException;
+import java.util.Date;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
-
-import dk.netarkivet.common.exceptions.ArgumentNotValid;
-import dk.netarkivet.testutils.preconfigured.ReloadSettings;
+import static org.junit.jupiter.api.Assertions.*;
 
 @SuppressWarnings({"serial"})
 public class SynchronizerTester {
     private static final ChannelID toQ = Channels.getAnyBa();
     private static final ChannelID replyToQ = Channels.getError();
-    private JMSConnection con;
-
     private static final long DELAY_TIME = 20L;
     private static final int WAIT_TIME = 5;
     private static final long SHORT_TIME = 10L;
-
     ReloadSettings rs = new ReloadSettings();
+    private JMSConnection con;
 
-    @Before
+    @BeforeEach
     public void setUp() throws IOException {
         rs.setUp();
         JMSConnectionMockupMQ.useJMSConnectionMockupMQ();
@@ -62,7 +54,7 @@ public class SynchronizerTester {
         con = JMSConnectionFactory.getInstance();
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         rs.tearDown();
     }
@@ -85,7 +77,7 @@ public class SynchronizerTester {
      * Tests that everything works if the correct parameters are submitted to the Synchronizer.
      */
     @Test
-    @Ignore("A reply should have been received")
+    @Disabled("A reply should have been received")
     public void testNormalBehaviour() {
         NetarkivetMessage msg = new TestMessage(toQ, replyToQ);
         Synchronizer sync = new Synchronizer();
@@ -99,8 +91,8 @@ public class SynchronizerTester {
          * Pretest: Test everything is initialized.
          */
         // Test no messages have been received.
-        assertNull("A reply shouldn't have been received before " + "request/reply has been dispatched",
-                sr.getReceived());
+        assertNull(
+                sr.getReceived(), "A reply shouldn't have been received before " + "request/reply has been dispatched");
 
         /**
          * Send one message and check all queues
@@ -116,8 +108,8 @@ public class SynchronizerTester {
 
         // Check if a message have been received and its
         // the correct message.
-        assertNotNull("A reply should have been received", sr.getReceived());
-        assertEquals("The reply message should correspond to the request " + "message", msg, sr.getReceived());
+        assertNotNull(sr.getReceived(), "A reply should have been received");
+        assertEquals(msg, sr.getReceived(), "The reply message should correspond to the request " + "message");
     }
 
     /**
@@ -138,8 +130,8 @@ public class SynchronizerTester {
          * Pretest: Test everything is initialized.
          */
         // Test no messages have been received.
-        assertNull("A reply shouldn't have been received before " + "request/reply has been dispatched",
-                sr.getReceived());
+        assertNull(
+                sr.getReceived(), "A reply shouldn't have been received before " + "request/reply has been dispatched");
 
         /**
          * Send one message and check all queues.
@@ -149,7 +141,7 @@ public class SynchronizerTester {
         con.send(msgOther);
 
         // Check that no messages have been received.
-        assertNull("A reply shouldn't have been received before reply has " + "been dispatched", sr.getReceived());
+        assertNull(sr.getReceived(), "A reply shouldn't have been received before reply has " + "been dispatched");
 
         /**
          * Emulate a wrong message has been received by onMessage()
@@ -158,8 +150,8 @@ public class SynchronizerTester {
         waitUntilEnded(sr);
 
         // Check that no messages have been received.
-        assertNull("A reply shouldn't have been received when incorrect reply" + " has been dispatched",
-                sr.getReceived());
+        assertNull(
+                sr.getReceived(), "A reply shouldn't have been received when incorrect reply" + " has been dispatched");
     }
 
     /**
@@ -179,8 +171,8 @@ public class SynchronizerTester {
          * Pretest: Test everything is initialized.
          */
         // Test no messages have been received.
-        assertNull("A reply shouldn't have been received before " + "request/reply has been dispatched",
-                sr.getReceived());
+        assertNull(
+                sr.getReceived(), "A reply shouldn't have been received before " + "request/reply has been dispatched");
 
         /**
          * Send one message and check all queues
@@ -192,8 +184,8 @@ public class SynchronizerTester {
         waitUntilEnded(sr);
 
         // Check that no messages have been received.
-        assertNull("A reply shouldn't have been received when incorrect reply" + " has been dispatched",
-                sr.getReceived());
+        assertNull(
+                sr.getReceived(), "A reply shouldn't have been received when incorrect reply" + " has been dispatched");
     }
 
     /**
@@ -213,8 +205,8 @@ public class SynchronizerTester {
          * Pretest: Test everything is initialized.
          */
         // Test no messages have been received.
-        assertNull("A reply shouldn't have been received before " + "request/reply has been dispatched",
-                sr.getReceived());
+        assertNull(
+                sr.getReceived(), "A reply shouldn't have been received before " + "request/reply has been dispatched");
 
         /**
          * Send one message and check all queues
@@ -228,8 +220,8 @@ public class SynchronizerTester {
 
         // 3. Check if a message have been received and its
         // the correct message.
-        assertNotNull("A reply should have been received", sr.getReceived());
-        assertEquals("The reply message should correspond to the request " + "message", msg, sr.getReceived());
+        assertNotNull(sr.getReceived(), "A reply should have been received");
+        assertEquals(msg, sr.getReceived(), "The reply message should correspond to the request " + "message");
     }
 
     /**
@@ -245,7 +237,7 @@ public class SynchronizerTester {
      * DISABLED 20140528 as it failed intermittently.
      */
     @Test
-    @Ignore("FIXME: https://sbforge.org/jira/browse/NAS-2320")
+    @Disabled("FIXME: https://sbforge.org/jira/browse/NAS-2320")
     public void DISABLED_20140528_testWakingOnWrongNotify() {
         final NetarkivetMessage msg = new TestMessage(toQ, replyToQ) {
             int queries;
@@ -282,8 +274,8 @@ public class SynchronizerTester {
          * Pretest: Test everything is initialized.
          */
         // Test no messages have been received.
-        assertNull("A reply shouldn't have been received before " + "request/reply has been dispatched",
-                sr.getReceived());
+        assertNull(
+                sr.getReceived(), "A reply shouldn't have been received before " + "request/reply has been dispatched");
 
         /*
          * Send one message and check all queues
@@ -300,8 +292,8 @@ public class SynchronizerTester {
         } catch (InterruptedException e) {
 
         }
-        assertNull("A reply shouldn't have been received before " + "request/reply has been dispatched",
-                sr.getReceived());
+        assertNull(
+                sr.getReceived(), "A reply shouldn't have been received before " + "request/reply has been dispatched");
 
         con.reply(msg);
         // Wait for reply message
@@ -311,16 +303,16 @@ public class SynchronizerTester {
         // the correct message.
 
         // FIXME: Fails intermittently on Mac on home network.
-        assertNotNull("A reply should have been received", sr.getReceived());
+        assertNotNull(sr.getReceived(), "A reply should have been received");
 
-        assertEquals("The reply message should correspond to the request " + "message", msg, sr.getReceived());
+        assertEquals(msg, sr.getReceived(), "The reply message should correspond to the request " + "message");
     }
 
     /**
      * Tests that a timed-out synchronizer returns null. Disabled, fails occasionally in Jenkins.
      */
     @Test
-    @Ignore("fails occasionally in Jenkins")
+    @Disabled("fails occasionally in Jenkins")
     public void failingFestTimeout() throws Exception {
         NetarkivetMessage msg = new TestMessage(toQ, replyToQ);
         Synchronizer sync = new Synchronizer();
@@ -330,8 +322,8 @@ public class SynchronizerTester {
         SynchronizerRunner sr = new SynchronizerRunner(sync, msg, WAIT_TIME);
         sr.sendAndWaitForOneReply();
         waitUntilEnded(sr);
-        assertTrue("Should have returned from sendAndWaitForOneReply", sr.isEnded());
-        assertNull("Should have returned null, not " + sr.received, sr.received);
+        assertTrue(sr.isEnded(), "Should have returned from sendAndWaitForOneReply");
+        assertNull(sr.received, "Should have returned null, not " + sr.received);
     }
 
     /**

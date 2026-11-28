@@ -26,8 +26,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.common.distribute.JMSConnection;
 import dk.netarkivet.common.distribute.JMSConnectionMockupMQ;
@@ -42,7 +42,7 @@ public class HarvesterStatusReceiverTest {
     private JMSConnection jmsConnection;
     private HarvestChannelDAO harvestChannelDao;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         jobDispatcher = mock(JobDispatcher.class);
         jmsConnection = mock(JMSConnection.class);

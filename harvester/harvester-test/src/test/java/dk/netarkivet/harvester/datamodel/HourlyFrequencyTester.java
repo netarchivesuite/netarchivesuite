@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,16 +22,15 @@
  */
 package dk.netarkivet.harvester.datamodel;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import org.junit.jupiter.api.Test;
 
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
 
-import org.junit.Test;
-
-import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * Tests an hourly frequency.
@@ -44,8 +43,8 @@ public class HourlyFrequencyTester {
     @Test
     public void testTimeunitIsHourly() {
         HourlyFrequency freq = new HourlyFrequency(20);
-        assertEquals("Timeunit must be hourly.", freq.ordinal(), TimeUnit.HOURLY.ordinal());
-        assertEquals("Check TimeUnit hourly", TimeUnit.HOURLY, TimeUnit.fromOrdinal(TimeUnit.HOURLY.ordinal()));
+        assertEquals(freq.ordinal(), TimeUnit.HOURLY.ordinal(), "Timeunit must be hourly.");
+        assertEquals(TimeUnit.HOURLY, TimeUnit.fromOrdinal(TimeUnit.HOURLY.ordinal()), "Check TimeUnit hourly");
     }
 
     /**
@@ -60,7 +59,7 @@ public class HourlyFrequencyTester {
         cal.set(2005, Calendar.APRIL, 5, 22, 42);
         Date d1 = cal.getTime();
         Date d2 = freq.getFirstEvent(d1);
-        assertEquals("First event should happen at once.", d1, d2);
+        assertEquals(d1, d2, "First event should happen at once.");
     }
 
     /**
@@ -77,7 +76,7 @@ public class HourlyFrequencyTester {
         cal.add(Calendar.MINUTE, ((60 + 22) - 42));
         Date d3 = cal.getTime();
         Date d2 = freq.getFirstEvent(d1);
-        assertEquals("First event should happen on the 22nd minute.", d2, d3);
+        assertEquals(d2, d3, "First event should happen on the 22nd minute.");
     }
 
     /**
@@ -94,7 +93,7 @@ public class HourlyFrequencyTester {
         cal.add(Calendar.HOUR, 3);
         Date d3 = cal.getTime();
         Date d4 = freq.getNextEvent(d1);
-        assertEquals("Second event should happen three hours later", d3, d4);
+        assertEquals(d3, d4, "Second event should happen three hours later");
     }
 
     /**
@@ -112,7 +111,7 @@ public class HourlyFrequencyTester {
         cal.add(Calendar.MINUTE, ((60 + 23) - 42));
         Date d3 = cal.getTime();
         Date d4 = freq.getNextEvent(d1);
-        assertEquals("Second event should happen three hours later" + ", on the 23rd minute", d3, d4);
+        assertEquals(d3, d4, "Second event should happen three hours later" + ", on the 23rd minute");
     }
 
     /**
@@ -129,7 +128,7 @@ public class HourlyFrequencyTester {
         Calendar cal2 = new GregorianCalendar(2005, Calendar.APRIL, 5, 6, 22);
         Date d3 = cal2.getTime();
         Date d2 = freq.getNextEvent(d1);
-        assertEquals("Second event should happen three hours later", d2, d3);
+        assertEquals(d2, d3, "Second event should happen three hours later");
     }
 
     /**

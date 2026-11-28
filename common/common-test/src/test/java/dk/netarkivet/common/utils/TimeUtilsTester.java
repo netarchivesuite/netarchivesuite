@@ -22,12 +22,12 @@
  */
 package dk.netarkivet.common.utils;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Calendar;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Unit tests for the TimeUtils class.
@@ -39,17 +39,17 @@ public class TimeUtilsTester {
         long timeStart = System.currentTimeMillis();
         TimeUtils.exponentialBackoffSleep(2, Calendar.MILLISECOND);
         long waited = System.currentTimeMillis() - timeStart;
-        assertTrue("Should have waited at least 2^2 millis, but only waited " + waited, waited >= 4);
+        assertTrue(waited >= 4, "Should have waited at least 2^2 millis, but only waited " + waited);
 
         timeStart = System.currentTimeMillis();
         TimeUtils.exponentialBackoffSleep(3, Calendar.MILLISECOND);
         waited = System.currentTimeMillis() - timeStart;
-        assertTrue("Should have waited at least 2^3 millis, but only waited " + waited, waited >= 8);
+        assertTrue(waited >= 8, "Should have waited at least 2^3 millis, but only waited " + waited);
 
         timeStart = System.currentTimeMillis();
         TimeUtils.exponentialBackoffSleep(0, Calendar.SECOND);
         waited = System.currentTimeMillis() - timeStart;
-        assertTrue("Should have waited at least 2^0 seconds, but only waited " + waited, waited >= 1000);
+        assertTrue(waited >= 1000, "Should have waited at least 2^0 seconds, but only waited " + waited);
     }
 
     /**

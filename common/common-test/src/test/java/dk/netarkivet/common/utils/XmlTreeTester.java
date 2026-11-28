@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - common - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,27 +22,22 @@
  */
 package dk.netarkivet.common.utils;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import dk.netarkivet.common.exceptions.IllegalState;
+import dk.netarkivet.testutils.CollectionAsserts;
+import dk.netarkivet.testutils.ReflectUtils;
+import dk.netarkivet.testutils.preconfigured.MoveTestFiles;
+import org.dom4j.Document;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 
-import org.dom4j.Document;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
-import dk.netarkivet.common.exceptions.ArgumentNotValid;
-import dk.netarkivet.common.exceptions.IllegalState;
-import dk.netarkivet.testutils.CollectionAsserts;
-import dk.netarkivet.testutils.ReflectUtils;
-import dk.netarkivet.testutils.preconfigured.MoveTestFiles;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for the class XmlTree.
@@ -50,12 +45,12 @@ import dk.netarkivet.testutils.preconfigured.MoveTestFiles;
 public class XmlTreeTester {
     private MoveTestFiles mtf = new MoveTestFiles(TestInfo.DATADIR, TestInfo.TEMPDIR);
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         mtf.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         mtf.tearDown();
     }
@@ -63,7 +58,7 @@ public class XmlTreeTester {
     @Test
     public void testGetStringTree() {
         StringTree<String> tree1 = getTree();
-        assertNotNull("Should get non-null tree", tree1);
+        assertNotNull(tree1, "Should get non-null tree");
         // <dk>
         // <netarkivet>
         // <test>
@@ -72,8 +67,8 @@ public class XmlTreeTester {
         // <list1>item3</list1>
         // <q> what is the question </q>
         // </test> ...
-        assertEquals("Should have node from backing XML", "what is the question",
-                tree1.getSubTree("dk").getSubTrees("netarkivet").get(0).getSubTree("test").getSubTree("q").getValue());
+        assertEquals("what is the question",
+                tree1.getSubTree("dk").getSubTrees("netarkivet").get(0).getSubTree("test").getSubTree("q").getValue(), "Should have node from backing XML");
 
         try {
             XmlTree.getStringTree(null);
@@ -88,15 +83,15 @@ public class XmlTreeTester {
         StringTree<String> tree1 = getTree();
 
         tree1 = tree1.getSubTree("dk");
-        assertNotNull("Should have non-null direct subtree", tree1);
+        assertNotNull(tree1, "Should have non-null direct subtree");
         tree1 = tree1.getSubTrees("netarkivet").get(1).getSubTree("answer");
-        assertNotNull("Should have non-null direct subtree", tree1);
+        assertNotNull(tree1, "Should have non-null direct subtree");
 
         tree1 = getTree();
         // Test dotted paths
-        assertNotNull("Should have non-null dotted subtree", tree1.getSubTree("dk.heroes.hero"));
+        assertNotNull(tree1.getSubTree("dk.heroes.hero"), "Should have non-null dotted subtree");
         // Test it can find the right way to the subtree
-        assertNotNull("Should have non-null dotted subtree", tree1.getSubTree("dk.netarkivet.test"));
+        assertNotNull(tree1.getSubTree("dk.netarkivet.test"), "Should have non-null dotted subtree");
 
         tree1 = tree1.getSubTree("dk");
         try {
@@ -117,7 +112,7 @@ public class XmlTreeTester {
     public void testGetValue() {
         StringTree<String> tree1 = getTree();
         tree1 = tree1.getSubTree("dk").getSubTrees("netarkivet").get(0).getSubTree("answer");
-        assertEquals("Should have value in leaf node", "42", tree1.getValue());
+        assertEquals("42", tree1.getValue(), "Should have value in leaf node");
 
         tree1 = getTree();
         try {
@@ -143,7 +138,7 @@ public class XmlTreeTester {
         }
 
         // Test dotted paths
-        assertEquals("Should get value in unique leaf node", "Batman", tree1.getValue("dk.heroes.hero"));
+        assertEquals("Batman", tree1.getValue("dk.heroes.hero"), "Should get value in unique leaf node");
 
         try {
             tree1.getValue("dk.netarkivet.answer");
@@ -169,7 +164,7 @@ public class XmlTreeTester {
         tree1 = tree1.getSubTree("dk");
 
         tree1 = tree1.getSubTrees("netarkivet").get(0);
-        assertEquals("Should be possible to get value of subnode", "42", tree1.getValue("answer"));
+        assertEquals("42", tree1.getValue("answer"),"Should be possible to get value of subnode");
         try {
             tree1.getValue("test");
             fail("Should die when the named node is not a leaf");
@@ -191,7 +186,9 @@ public class XmlTreeTester {
 
     }
 
-    /** Get the default tree from the test.xml file */
+    /**
+     * Get the default tree from the test.xml file
+     */
     private StringTree<String> getTree() {
         Document doc = XmlUtils.getXmlDoc(TestInfo.TESTXML);
         StringTree<String> tree1 = XmlTree.getStringTree(doc);
@@ -202,24 +199,24 @@ public class XmlTreeTester {
     public void testIsLeaf() {
         StringTree<String> tree1 = getTree();
         tree1 = tree1.getSubTree("dk").getSubTrees("netarkivet").get(0).getSubTree("answer");
-        assertTrue("Should have true on leaf node", tree1.isLeaf());
+        assertTrue(tree1.isLeaf(), "Should have true on leaf node");
 
         tree1 = getTree();
-        assertFalse("Should have false on root node", tree1.isLeaf());
-        assertFalse("Should have false on non-leaf node", tree1.getSubTree("dk").isLeaf());
+        assertFalse(tree1.isLeaf(), "Should have false on root node");
+        assertFalse(tree1.getSubTree("dk").isLeaf(), "Should have false on non-leaf node");
     }
 
     @Test
     public void testGetSubTrees() {
         StringTree<String> tree1 = getTree();
         List<StringTree<String>> rootTrees = tree1.getSubTrees("dk");
-        assertEquals("Should get subtrees on root", 1, rootTrees.size());
+        assertEquals(1, rootTrees.size(), "Should get subtrees on root");
         List<StringTree<String>> subTrees = rootTrees.get(0).getSubTrees("netarkivet");
-        assertEquals("Should have found two netarkivet subtrees", 2, subTrees.size());
-        assertEquals("Tree one should have a 42 answer", "42", subTrees.get(0).getSubTree("answer").getValue());
-        assertEquals("Tree two should have a 43 answer", "43", subTrees.get(1).getSubTree("answer").getValue());
+        assertEquals(2, subTrees.size(), "Should have found two netarkivet subtrees");
+        assertEquals("42", subTrees.get(0).getSubTree("answer").getValue(), "Tree one should have a 42 answer");
+        assertEquals("43", subTrees.get(1).getSubTree("answer").getValue(), "Tree two should have a 43 answer");
         List<StringTree<String>> nonTrees = tree1.getSubTrees("fop");
-        assertEquals("Should have found no fop subtrees", 0, nonTrees.size());
+        assertEquals(0, nonTrees.size(), "Should have found no fop subtrees");
         try {
             tree1.getSubTree("dk").getSubTrees("netarkivet").get(0).getSubTree("answer").getSubTrees("foo");
             fail("Should throw IllegalState on asking for subtree in leaf");
@@ -227,41 +224,41 @@ public class XmlTreeTester {
             // expected
         }
 
-        assertEquals("Should find 2 netarkivet subtrees with dotted path", 2, tree1.getSubTrees("dk.netarkivet").size());
+        assertEquals(2, tree1.getSubTrees("dk.netarkivet").size(), "Should find 2 netarkivet subtrees with dotted path");
         subTrees = tree1.getSubTrees("dk.netarkivet.answer");
-        assertEquals("Should find 2 answer subtrees with dotted path", 2, subTrees.size());
-        assertEquals("The first answer should be 42", "42", subTrees.get(0).getValue());
-        assertEquals("The second answer should be 43", "43", subTrees.get(1).getValue());
+        assertEquals(2, subTrees.size(), "Should find 2 answer subtrees with dotted path");
+        assertEquals("42", subTrees.get(0).getValue(), "The first answer should be 42");
+        assertEquals("43", subTrees.get(1).getValue(), "The second answer should be 43");
 
         // This one taken from HTMLUtils
         Document doc = XmlUtils.getXmlDoc(TestInfo.SETTINGS_FILE);
         tree1 = XmlTree.getStringTree(doc);
         StringTree<String> subTree = tree1.getSubTree("settings");
-        assertNotNull("Should find settings subtree", subTree);
-        assertNotNull("Should find common subtree of settings in multimap", subTree.getChildMap().get("common"));
-        assertNotNull("Should find common subtree of settings", subTree.getSubTree("common"));
-        assertNotNull("Should find webinterface subtree of common",
-                subTree.getSubTree("common").getSubTrees("webinterface"));
+        assertNotNull(subTree, "Should find settings subtree");
+        assertNotNull(subTree.getChildMap().get("common"), "Should find common subtree of settings in multimap");
+        assertNotNull(subTree.getSubTree("common"), "Should find common subtree of settings");
+        assertNotNull(
+                subTree.getSubTree("common").getSubTrees("webinterface"), "Should find webinterface subtree of common");
 
         List<StringTree<String>> languages = tree1.getSubTree("settings.common.webinterface").getSubTrees("language");
-        assertEquals("Should have found two language objects", 2, languages.size());
+        assertEquals(2, languages.size(), "Should have found two language objects");
     }
 
     @Test
     public void testGetChildMultimap() {
         StringTree<String> tree1 = getTree();
         final Map<String, List<StringTree<String>>> rootChildren = tree1.getChildMultimap();
-        assertEquals("Should be able to get child map of the root element", 1, rootChildren.size());
+        assertEquals(1, rootChildren.size(), "Should be able to get child map of the root element");
         tree1 = tree1.getSubTree("dk");
         Map<String, List<StringTree<String>>> children = tree1.getChildMultimap();
-        assertEquals("Multimap should have one entry", 2, children.size());
-        assertEquals("Netarkivet child should have two entries", 2, children.get("netarkivet").size());
+        assertEquals(2, children.size(), "Multimap should have one entry");
+        assertEquals(2, children.get("netarkivet").size(), "Netarkivet child should have two entries");
         StringTree<String> tree2 = children.get("netarkivet").get(0);
         tree2 = tree2.getSubTree("test");
         children = tree2.getChildMultimap();
-        assertEquals("Multimap should have two entries", 2, children.size());
-        assertTrue("Should have list1 key", children.containsKey("list1"));
-        assertTrue("Should have q key", children.containsKey("q"));
+        assertEquals(2, children.size(), "Multimap should have two entries");
+        assertTrue(children.containsKey("list1"), "Should have list1 key");
+        assertTrue(children.containsKey("q"), "Should have q key");
         try {
             children.get("q").get(0).getChildMultimap();
             fail("Should have thrown error on leaf");
@@ -288,10 +285,10 @@ public class XmlTreeTester {
         }
         tree1 = tree1.getSubTree("test");
         Map<String, List<String>> leaves = tree1.getLeafMultimap();
-        assertEquals("Should have two leaves", 2, leaves.size());
-        assertTrue("Should have list1 key", leaves.containsKey("list1"));
-        assertTrue("Should have q key", leaves.containsKey("q"));
-        assertEquals("list1 should have three elements", 3, leaves.get("list1").size());
+        assertEquals(2, leaves.size(), "Should have two leaves");
+        assertTrue(leaves.containsKey("list1"), "Should have list1 key");
+        assertTrue(leaves.containsKey("q"), "Should have q key");
+        assertEquals(3, leaves.get("list1").size(), "list1 should have three elements");
         CollectionAsserts.assertListEquals("list1 should have right leaves", leaves.get("list1"), "item1", "item2",
                 "item3");
         CollectionAsserts.assertListEquals("q should have right leaf", leaves.get("q"), "what is the question");
@@ -308,7 +305,7 @@ public class XmlTreeTester {
     public void testGetChildMap() {
         StringTree<String> tree1 = getTree();
         final Map<String, StringTree<String>> rootChildren = tree1.getChildMap();
-        assertEquals("Should be able to get child map of the root element", 1, rootChildren.size());
+        assertEquals(1, rootChildren.size(), "Should be able to get child map of the root element");
         tree1 = tree1.getSubTree("dk");
         try {
             tree1.getChildMap();
@@ -318,9 +315,9 @@ public class XmlTreeTester {
         }
         StringTree<String> tree2 = tree1.getSubTrees("netarkivet").get(0);
         Map<String, StringTree<String>> children = tree2.getChildMap();
-        assertEquals("Map should have two entries", 2, children.size());
-        assertTrue("Should have test key", children.containsKey("test"));
-        assertTrue("Should have answer key", children.containsKey("answer"));
+        assertEquals(2, children.size(), "Map should have two entries");
+        assertTrue(children.containsKey("test"), "Should have test key");
+        assertTrue(children.containsKey("answer"), "Should have answer key");
         try {
             children.get("answer").getChildMap();
             fail("Should have thrown error on leaf");
@@ -349,9 +346,9 @@ public class XmlTreeTester {
         tree1 = getTree();
         tree1 = tree1.getSubTree("dk").getSubTrees("netarkivet").get(1);
         Map<String, String> leaves = tree1.getLeafMap();
-        assertEquals("Should have one leaf", 1, leaves.size());
-        assertTrue("Should have answer key", leaves.containsKey("answer"));
-        assertEquals("Should have right answer", "43", leaves.get("answer"));
+        assertEquals(1, leaves.size(), "Should have one leaf");
+        assertTrue(leaves.containsKey("answer"), "Should have answer key");
+        assertEquals("43", leaves.get("answer"), "Should have right answer");
         tree1 = tree1.getSubTree("answer");
         try {
             tree1.getLeafMap();
@@ -362,10 +359,10 @@ public class XmlTreeTester {
         tree1 = getTree();
         tree1 = tree1.getSubTree("dk").getSubTree("heroes");
         leaves = tree1.getLeafMap();
-        assertEquals("Should have three leaves", 3, leaves.size());
-        assertEquals("Should have right hero", "Batman", leaves.get("hero"));
-        assertEquals("Should have right sidekick", "Robin", leaves.get("sidekick"));
-        assertEquals("Should have right villain", "Dr. Evil", leaves.get("villain"));
+        assertEquals(3, leaves.size(), "Should have three leaves");
+        assertEquals( "Batman", leaves.get("hero"),"Should have right hero");
+        assertEquals( "Robin", leaves.get("sidekick"),"Should have right sidekick");
+        assertEquals( "Dr. Evil", leaves.get("villain"),"Should have right villain");
 
     }
 
@@ -373,8 +370,8 @@ public class XmlTreeTester {
     public void testSelectSingleNode() throws Exception {
         Method selectSingleNode = ReflectUtils.getPrivateMethod(XmlTree.class, "selectSingleNode", String.class);
         StringTree<String> tree1 = getTree();
-        assertNotNull("Should be able to get root node", selectSingleNode.invoke(tree1, "dk"));
-        assertNotNull("Should be able to get two levels of nodes", selectSingleNode.invoke(tree1, "dk.heroes"));
+        assertNotNull(selectSingleNode.invoke(tree1, "dk"), "Should be able to get root node");
+        assertNotNull(selectSingleNode.invoke(tree1, "dk.heroes"), "Should be able to get two levels of nodes");
         try {
             selectSingleNode.invoke(tree1, "dk/heroes");
             fail("Should fail on invalid syntax");

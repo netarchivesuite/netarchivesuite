@@ -22,7 +22,7 @@
  */
 package dk.netarkivet.archive.checksum;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.sleepycat.je.DatabaseException;
 

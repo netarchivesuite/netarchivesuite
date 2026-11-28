@@ -2,37 +2,25 @@
  * #%L
  * Netarchivesuite - archive - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
  * #L%
  */
 package dk.netarkivet.archive.tools;
-
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.io.File;
-
-import javax.jms.Message;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 import dk.netarkivet.archive.bitarchive.distribute.GetFileMessage;
 import dk.netarkivet.common.CommonSettings;
@@ -41,24 +29,28 @@ import dk.netarkivet.common.distribute.JMSConnectionFactory;
 import dk.netarkivet.common.distribute.NetarkivetMessage;
 import dk.netarkivet.common.utils.Settings;
 import dk.netarkivet.testutils.TestMessageListener;
-import dk.netarkivet.testutils.preconfigured.MockupJMS;
-import dk.netarkivet.testutils.preconfigured.MoveTestFiles;
-import dk.netarkivet.testutils.preconfigured.PreserveStdStreams;
-import dk.netarkivet.testutils.preconfigured.PreventSystemExit;
-import dk.netarkivet.testutils.preconfigured.ReloadSettings;
+import dk.netarkivet.testutils.preconfigured.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import javax.jms.Message;
+import java.io.File;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test the GetFile tool.
  */
 public class GetFileTester {
+    TestMessageListener listener;
+    ReloadSettings rs = new ReloadSettings();
     private PreventSystemExit pse = new PreventSystemExit();
     private PreserveStdStreams pss = new PreserveStdStreams(true);
     private MoveTestFiles mtf = new MoveTestFiles(TestInfo.DATA_DIR, TestInfo.WORKING_DIR);
     private MockupJMS mjms = new MockupJMS();
-    TestMessageListener listener;
-    ReloadSettings rs = new ReloadSettings();
 
-    @Before
+    @BeforeEach
     public void setUp() {
         Channels.reset();
         rs.setUp();
@@ -71,7 +63,7 @@ public class GetFileTester {
         pse.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         pse.tearDown();
         pss.tearDown();
@@ -86,7 +78,7 @@ public class GetFileTester {
      */
     @Test
     public void testMain() {
-        String[] args = new String[] {"test1.arc", new File(TestInfo.DATA_DIR, "download.arc").getPath()};
+        String[] args = new String[]{"test1.arc", new File(TestInfo.DATA_DIR, "download.arc").getPath()};
 
         try {
             GetFile.main(args);
@@ -98,14 +90,14 @@ public class GetFileTester {
         String errMsg = pss.getOut();
         int exitCode = pse.getExitValue();
 
-        assertEquals("Should have exit code 0, but was: " + exitCode, 0, exitCode);
-        assertTrue("The output message should claim to retrieve the file",
-                errMsg.contains("Retrieving file 'test1.arc' from replica 'BarOne' as file "));
+        assertEquals(0, exitCode, "Should have exit code 0, but was: " + exitCode);
+        assertTrue(errMsg.contains("Retrieving file 'test1.arc' from replica 'BarOne' as file "),
+                "The output message should claim to retrieve the file");
     }
 
     @Test
     public void testTooManyArguments() {
-        String[] args = new String[] {"arg1.arc", "arg2.arc", "arg3.arc"};
+        String[] args = new String[]{"arg1.arc", "arg2.arc", "arg3.arc"};
 
         try {
             GetFile.main(args);
@@ -117,14 +109,14 @@ public class GetFileTester {
         String errMsg = pss.getErr();
         int exitCode = pse.getExitValue();
 
-        assertEquals("Should have exit code 1, but was: " + exitCode, 1, exitCode);
-        assertTrue("Should contain a message for the usage of the tool.",
-                errMsg.contains(GetFile.class.getName() + " filename [destination-file]"));
+        assertEquals( 1, exitCode,"Should have exit code 1, but was: " + exitCode);
+        assertTrue(errMsg.contains(GetFile.class.getName() + " filename [destination-file]"),
+                "Should contain a message for the usage of the tool.");
     }
 
     @Test
     public void testNoArguments() {
-        String[] args = new String[] {};
+        String[] args = new String[]{};
 
         try {
             GetFile.main(args);
@@ -136,9 +128,9 @@ public class GetFileTester {
         String errMsg = pss.getErr();
         int exitCode = pse.getExitValue();
 
-        assertEquals("Should have exit code 1, but was: " + exitCode, 1, exitCode);
-        assertTrue("Should contain a message for the usage of the tool.",
-                errMsg.contains(GetFile.class.getName() + " filename [destination-file]"));
+        assertEquals( 1, exitCode,"Should have exit code 1, but was: " + exitCode);
+        assertTrue(errMsg.contains(GetFile.class.getName() + " filename [destination-file]"),
+                "Should contain a message for the usage of the tool.");
     }
 
     /**

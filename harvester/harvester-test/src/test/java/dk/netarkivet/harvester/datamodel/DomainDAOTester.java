@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,34 +22,23 @@
  */
 package dk.netarkivet.harvester.datamodel;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.lang.reflect.Field;
-import java.sql.Connection;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.Iterator;
-import java.util.List;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-
 import dk.netarkivet.common.exceptions.ArgumentNotValid;
 import dk.netarkivet.common.exceptions.PermissionDenied;
 import dk.netarkivet.common.exceptions.UnknownID;
 import dk.netarkivet.common.utils.IteratorUtils;
-import dk.netarkivet.common.utils.SlowTest;
 import dk.netarkivet.testutils.CollectionAsserts;
 import dk.netarkivet.testutils.ReflectUtils;
 import dk.netarkivet.testutils.StringAsserts;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Field;
+import java.sql.Connection;
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test the persistence framework for Domain.
@@ -58,12 +47,42 @@ public class DomainDAOTester extends DataModelTestCase {
 
     private static final int NUM_DOMAINS = 4;
 
-    @Before
+    /**
+     * Reset the domain DAO.
+     */
+    public static void resetDomainDAO() {
+        DomainDAO.resetSingleton();
+    }
+
+    /**
+     * Set the domain DAO to a specific object.
+     */
+    public static void setDomainDAO(DomainDAO dao) throws NoSuchFieldException, IllegalAccessException {
+        Field f = ReflectUtils.getPrivateField(DomainDAO.class, "instance");
+        f.set(null, dao);
+    }
+
+    /**
+     * Returns the domain object for the specified name. Creates the domain in the DB if it doesn't exist.
+     */
+    public static Domain getDomain(String domainName) {
+        DomainDAO dao = DomainDAO.getInstance();
+        if (!dao.exists(domainName)) {
+            Domain domain = Domain.getDefaultDomain(domainName);
+            domain.addSeedList(TestInfo.seedlist);
+            DomainConfiguration cfg1 = TestInfo.getDefaultConfig(domain);
+            domain.addConfiguration(cfg1);
+            dao.create(domain);
+        }
+        return dao.read(domainName);
+    }
+
+    @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         super.tearDown();
     }
@@ -72,7 +91,7 @@ public class DomainDAOTester extends DataModelTestCase {
      * Check that creation of a new Domain instance succeeds.
      */
     @Test
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     public void testCreateAndRead() {
         DomainDAO dao = DomainDAO.getInstance();
         Domain wd = TestInfo.getDefaultNewDomain();
@@ -96,19 +115,19 @@ public class DomainDAOTester extends DataModelTestCase {
         DomainConfiguration cfg2 = wd2.getConfiguration(TestInfo.DEFAULTCFGNAME);
 
         /* Verify that saved and loaded data identical */
-        assertEquals("Retrieved data must match stored data", wd.getName(), wd2.getName());
-        assertEquals("Retrieved data must match stored data", cfg1.getMaxObjects(), cfg2.getMaxObjects());
-        assertEquals("Retrieved data must match stored data", cfg1.getMaxRequestRate(), cfg2.getMaxRequestRate());
+        assertEquals(wd.getName(), wd2.getName(), "Retrieved data must match stored data");
+        assertEquals(cfg1.getMaxObjects(), cfg2.getMaxObjects(), "Retrieved data must match stored data");
+        assertEquals(cfg1.getMaxRequestRate(), cfg2.getMaxRequestRate(), "Retrieved data must match stored data");
         CollectionAsserts.assertIteratorEquals("Retrieved data must match stored data", cfg1.getSeedLists(),
                 cfg2.getSeedLists());
-        assertEquals("Retrieved data must match stored data", cfg1.getOrderXmlName(), cfg2.getOrderXmlName());
+        assertEquals( cfg1.getOrderXmlName(), cfg2.getOrderXmlName(),"Retrieved data must match stored data");
         CollectionAsserts.assertIteratorEquals("Retrieved data must match stored data", cfg1.getPasswords(),
                 cfg2.getPasswords());
 
         SeedList seedlist1 = wd.getSeedList(TestInfo.SEEDLISTNAME);
         SeedList seedlist2 = wd2.getSeedList(TestInfo.SEEDLISTNAME);
-        assertEquals("Retrieved data must match stored data", seedlist1.getSeedsAsString(),
-                seedlist2.getSeedsAsString());
+        assertEquals( seedlist1.getSeedsAsString(),
+                seedlist2.getSeedsAsString(),"Retrieved data must match stored data");
 
         // Test that we can't create it again.
         conn = HarvestDBConnection.get();
@@ -120,8 +139,10 @@ public class DomainDAOTester extends DataModelTestCase {
         }
     }
 
-    /** Check check updating of an existing entry. */
-    @Category(SlowTest.class)
+    /**
+     * Check check updating of an existing entry.
+     */
+    @Tag("SlowTest")
     @Test
     public void testUpdate() {
         DomainDAO dao = DomainDAO.getInstance();
@@ -162,7 +183,7 @@ public class DomainDAOTester extends DataModelTestCase {
     /**
      * Check that updating an entry that has already been modified results in an IOFailure.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testOptimisticLocking() {
         DomainDAO dao = DomainDAO.getInstance();
@@ -178,7 +199,7 @@ public class DomainDAOTester extends DataModelTestCase {
         Domain inst1 = dao.read(wd.getName());
         Domain inst2 = dao.read(wd.getName());
 
-        assertEquals("The instances should have the same edition number", inst2.getEdition(), inst1.getEdition());
+        assertEquals(inst2.getEdition(), inst1.getEdition(), "The instances should have the same edition number");
 
         // updating the first instance should succeed
         // notice that an update of an unmodified instance still
@@ -194,8 +215,10 @@ public class DomainDAOTester extends DataModelTestCase {
 
     }
 
-    /** Test retrieval of all domains. */
-    @Category(SlowTest.class)
+    /**
+     * Test retrieval of all domains.
+     */
+    @Tag("SlowTest")
     @Test
     public void testGetAllDomains() {
         DomainDAO dao = DomainDAO.getInstance();
@@ -228,20 +251,20 @@ public class DomainDAOTester extends DataModelTestCase {
 
         // not really the most stringent test but probably sufficient
         int added_domains = newDomains.size() - domains.size();
-        assertEquals(NUM_DOMAINS + " domains added, " + NUM_DOMAINS + " domains expected.\nOriginal domains: "
-                + domains + "\nNew domains: " + newDomains, NUM_DOMAINS, added_domains);
+        assertEquals(NUM_DOMAINS, added_domains, NUM_DOMAINS + " domains added, " + NUM_DOMAINS + " domains expected.\nOriginal domains: "
+                + domains + "\nNew domains: " + newDomains);
     }
 
     /**
      * Test for bug #121: Trying to access a non-existing domain creates part of the domain structure.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testAccessNonExisting() {
         DomainDAO dao = DomainDAO.getInstance();
 
-        assertFalse("Domain '" + TestInfo.DEFAULTNEWDOMAINNAME + "' should not exist",
-                dao.exists(TestInfo.DEFAULTNEWDOMAINNAME));
+        assertFalse(dao.exists(TestInfo.DEFAULTNEWDOMAINNAME),
+                "Domain '" + TestInfo.DEFAULTNEWDOMAINNAME + "' should not exist");
         try {
             dao.read(TestInfo.DEFAULTNEWDOMAINNAME);
             fail("Should not be able to read '" + TestInfo.DEFAULTNEWDOMAINNAME + "' before creating it");
@@ -249,29 +272,18 @@ public class DomainDAOTester extends DataModelTestCase {
             //
         }
 
-        assertFalse("Domain '" + TestInfo.DEFAULTNEWDOMAINNAME + "' should not exist after failed read",
-                dao.exists(TestInfo.DEFAULTNEWDOMAINNAME));
+        assertFalse(dao.exists(TestInfo.DEFAULTNEWDOMAINNAME),
+                "Domain '" + TestInfo.DEFAULTNEWDOMAINNAME + "' should not exist after failed read");
 
         Domain wd = TestInfo.getDefaultNewDomain();
         DomainConfiguration cfg1 = TestInfo.getDefaultConfig(wd);
         wd.addConfiguration(cfg1);
 
         dao.create(wd);
-        assertTrue("Domain '" + TestInfo.DEFAULTNEWDOMAINNAME + "' should exist",
-                dao.exists(TestInfo.DEFAULTNEWDOMAINNAME));
+        assertTrue(dao.exists(TestInfo.DEFAULTNEWDOMAINNAME),
+                "Domain '" + TestInfo.DEFAULTNEWDOMAINNAME + "' should exist");
 
         dao.read(TestInfo.DEFAULTNEWDOMAINNAME);
-    }
-
-    /** Reset the domain DAO. */
-    public static void resetDomainDAO() {
-        DomainDAO.resetSingleton();
-    }
-
-    /** Set the domain DAO to a specific object. */
-    public static void setDomainDAO(DomainDAO dao) throws NoSuchFieldException, IllegalAccessException {
-        Field f = ReflectUtils.getPrivateField(DomainDAO.class, "instance");
-        f.set(null, dao);
     }
 
     /**
@@ -279,25 +291,25 @@ public class DomainDAOTester extends DataModelTestCase {
      *
      * @throws Exception
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testRead() throws Exception {
         DomainDAO dao = DomainDAO.getInstance();
         Domain d = dao.read("dr.dk");
-        assertNotNull("Domain should exist", d);
-        assertEquals("Domain name should be correct", "dr.dk", d.getName());
-        assertEquals("Default configuration should be correct", "fuld_dybde", d.getDefaultConfiguration().getName());
+        assertNotNull(d, "Domain should exist");
+        assertEquals("dr.dk", d.getName(), "Domain name should be correct");
+        assertEquals("fuld_dybde", d.getDefaultConfiguration().getName(), "Default configuration should be correct");
         int count = 0;
         for (Iterator<DomainConfiguration> i = d.getAllConfigurations(); i.hasNext(); i.next(), count++) {
         }
-        assertEquals("Number of configurations should be 1", 1, count);
-        assertFalse("Number of password entries should be 0", d.getAllPasswords().hasNext());
-        assertEquals("Amount of domain owner info should be correct", 1, d.getAllDomainOwnerInfo().length);
+        assertEquals(1, count, "Number of configurations should be 1");
+        assertFalse(d.getAllPasswords().hasNext(), "Number of password entries should be 0");
+        assertEquals(1, d.getAllDomainOwnerInfo().length, "Amount of domain owner info should be correct");
         count = 0;
         for (Iterator<SeedList> i = d.getAllSeedLists(); i.hasNext(); i.next(), count++) {
         }
-        assertEquals("Number of seedlists should be 1", 1, count);
-        assertEquals("Amount of owner info should be 1", 1, d.getAllDomainOwnerInfo().length);
+        assertEquals(1, count, "Number of seedlists should be 1");
+        assertEquals(1, d.getAllDomainOwnerInfo().length, "Amount of owner info should be 1");
     }
 
     /**
@@ -305,14 +317,14 @@ public class DomainDAOTester extends DataModelTestCase {
      *
      * @throws Exception
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testReadAndWriteHarvestInfo() throws Exception {
         DomainDAO dao = DomainDAO.getInstance();
         Domain domain0 = dao.read("dr.dk");
 
         // Testinfo
-        HarvestInfo[] his = new HarvestInfo[] {
+        HarvestInfo[] his = new HarvestInfo[]{
                 new HarvestInfo(Long.valueOf(4), domain0.getName(), "fuld_dybde", new Date(400000L), 40, 1,
                         StopReason.DOWNLOAD_COMPLETE),
                 new HarvestInfo(Long.valueOf(2), domain0.getName(), "fuld_dybde", new Date(300000L), 30, 2,
@@ -324,7 +336,7 @@ public class DomainDAOTester extends DataModelTestCase {
 
         // clear history
         DomainHistory domainHistory0 = domain0.getHistory();
-        assertFalse("There should be 0 harvest infos before adding", domainHistory0.getHarvestInfo().hasNext());
+        assertFalse(domainHistory0.getHarvestInfo().hasNext(), "There should be 0 harvest infos before adding");
 
         domainHistory0.addHarvestInfo(his[0]);
         domainHistory0.addHarvestInfo(his[1]);
@@ -338,14 +350,14 @@ public class DomainDAOTester extends DataModelTestCase {
 
         List<HarvestInfo> readhislist = new ArrayList<HarvestInfo>();
 
-        for (Iterator<HarvestInfo> i = domainHistory1.getHarvestInfo(); i.hasNext();) {
+        for (Iterator<HarvestInfo> i = domainHistory1.getHarvestInfo(); i.hasNext(); ) {
             readhislist.add(i.next());
         }
 
         HarvestInfo[] readhis = readhislist.toArray(new HarvestInfo[0]);
 
-        assertTrue("The info read should be the same as the info stored:" + Arrays.asList(his) + "\n" + "but was: "
-                + Arrays.asList(readhis), Arrays.equals(his, readhis));
+        assertTrue(Arrays.equals(his, readhis), "The info read should be the same as the info stored:" + Arrays.asList(his) + "\n" + "but was: "
+                + Arrays.asList(readhis));
     }
 
     /**
@@ -353,7 +365,7 @@ public class DomainDAOTester extends DataModelTestCase {
      *
      * @throws Exception
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetHarvestInfoBasedOnPreviousHarvestDefinition() throws Exception {
         DomainDAO dao = DomainDAO.getInstance();
@@ -424,27 +436,29 @@ public class DomainDAOTester extends DataModelTestCase {
             tmp.add(i.next());
         }
         HarvestInfo[] hi = tmp.toArray(new HarvestInfo[0]);
-        assertEquals("There should be three pieces of HarvestInfo for harvest," + "but found " + Arrays.asList(hi), 3,
-                hi.length);
+        assertEquals(3,
+                hi.length, "There should be three pieces of HarvestInfo for harvest," + "but found " + Arrays.asList(hi));
 
-        assertTrue("One harvestinfo should be hi0" + hi[0] + "," + hi[1] + "," + hi[2],
-                hi[0].equals(hi0) || hi[1].equals(hi0) || hi[2].equals(hi0));
+        assertTrue(hi[0].equals(hi0) || hi[1].equals(hi0) || hi[2].equals(hi0),
+                "One harvestinfo should be hi0" + hi[0] + "," + hi[1] + "," + hi[2]);
 
-        assertTrue("One harvestinfo should be hi1" + hi[0] + "," + hi[1] + "," + hi[2],
-                hi[0].equals(hi1) || hi[1].equals(hi1) || hi[2].equals(hi1));
+        assertTrue(hi[0].equals(hi1) || hi[1].equals(hi1) || hi[2].equals(hi1),
+                "One harvestinfo should be hi1" + hi[0] + "," + hi[1] + "," + hi[2]);
 
-        assertTrue("One harvestinfo should be hi2" + hi[0] + "," + hi[1] + "," + hi[2],
-                hi[0].equals(hi2) || hi[1].equals(hi2) || hi[2].equals(hi2));
+        assertTrue(hi[0].equals(hi2) || hi[1].equals(hi2) || hi[2].equals(hi2),
+                "One harvestinfo should be hi2" + hi[0] + "," + hi[1] + "," + hi[2]);
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetCountDomains() throws Exception {
-        assertEquals("Must have expected number of domains", 4, DomainDAO.getInstance().getCountDomains());
+        assertEquals(4, DomainDAO.getInstance().getCountDomains(), "Must have expected number of domains");
     }
 
-    /** Test that crawler traps can be reread from DAO */
-    @Category(SlowTest.class)
+    /**
+     * Test that crawler traps can be reread from DAO
+     */
+    @Tag("SlowTest")
     @Test
     public void testReadWriteCrawlerTraps() {
         // Add some crawler traps
@@ -461,28 +475,14 @@ public class DomainDAOTester extends DataModelTestCase {
 
         // compare
         List<String> foundregexps = d2.getCrawlerTraps();
-        assertEquals("Crawler traps should be saved as given", definedregexps, foundregexps);
-    }
-
-    @Ignore ("Can't connect to the database")
-    @Test
-    public void testGetDomains() throws Exception {
-        DomainDAO dao = DomainDAO.getInstance();
-
-        checkDomainGlob(dao, "*", new String[] {"dr.dk", "kb.dk", "netarkivet.dk", "statsbiblioteket.dk"});
-
-        checkDomainGlob(dao, "*et.dk", new String[] {"netarkivet.dk", "statsbiblioteket.dk"});
-
-        checkDomainGlob(dao, "*r*", new String[] {"dr.dk", "netarkivet.dk"});
-
-        checkDomainGlob(dao, "??.dk", new String[] {"dr.dk", "kb.dk"});
+        assertEquals(definedregexps, foundregexps, "Crawler traps should be saved as given");
     }
 
     private void checkDomainGlob(DomainDAO dao, final String glob, final String[] domains) {
         List<String> match1 = dao.getDomains(glob);
         List<String> match1res = Arrays.asList(domains);
-        assertEquals("Should find " + domains.length + " domains total, only got " + match1, domains.length,
-                match1.size());
+        assertEquals(domains.length,
+                match1.size(), "Should find " + domains.length + " domains total, only got " + match1);
         int i = 0;
         for (String s : match1res) {
             assertEquals("Domain " + i + " should be " + s, s, match1.get(i));
@@ -490,7 +490,7 @@ public class DomainDAOTester extends DataModelTestCase {
         }
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetDomainHarvestInfo() throws Exception {
         DomainDAO dao = DomainDAO.getInstance();
@@ -505,11 +505,11 @@ public class DomainDAOTester extends DataModelTestCase {
         dao.update(d);
 
         Domain d2 = dao.read(domainName);
-        assertEquals("Domain should have harvest info after load", 1,
-                IteratorUtils.toList(d2.getHistory().getHarvestInfo()).size());
+        assertEquals(1,
+                IteratorUtils.toList(d2.getHistory().getHarvestInfo()).size(), "Domain should have harvest info after load");
         dc = d2.getDefaultConfiguration();
-        assertEquals("Default config should have harvest info for job 1", Long.valueOf(1), d2.getHistory()
-                .getMostRecentHarvestInfo(dc.getName()).getJobID());
+        assertEquals(Long.valueOf(1), d2.getHistory()
+                .getMostRecentHarvestInfo(dc.getName()).getJobID(), "Default config should have harvest info for job 1");
 
         // For bug 570, test if having some history info with no job id
         // generates too many entries.
@@ -520,14 +520,14 @@ public class DomainDAOTester extends DataModelTestCase {
         d2.updateConfiguration(dc);
         dao.update(d2);
         d2 = dao.read(domainName);
-        assertEquals("Domain should now have two more harvest infos", 3,
-                IteratorUtils.toList(d2.getHistory().getHarvestInfo()).size());
+        assertEquals(3,
+                IteratorUtils.toList(d2.getHistory().getHarvestInfo()).size(), "Domain should now have two more harvest infos");
     }
 
     /**
      * Test that we cannot store a domain that drops configs, seedlists or passwords that are in use.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testDeleteSubparts() {
         DomainDAO dao = DomainDAO.getInstance();
@@ -540,7 +540,7 @@ public class DomainDAOTester extends DataModelTestCase {
         dao.update(d);
         // Should not get a failure.
         d = dao.read(domainName);
-        assertFalse("Password should be deleted in stored version", d.hasPassword("alphapassword"));
+        assertFalse(d.hasPassword("alphapassword"), "Password should be deleted in stored version");
 
         try {
             d.removePassword("testpassword");
@@ -551,13 +551,13 @@ public class DomainDAOTester extends DataModelTestCase {
                     d.getConfiguration("fuld_dybde").getName(), e.getMessage());
         }
         d = dao.read(domainName);
-        assertTrue("Undeletable password should still exist in stored version", d.hasPassword("testpassword"));
+        assertTrue(d.hasPassword("testpassword"), "Undeletable password should still exist in stored version");
 
         // seedlists
         d.removeSeedList("deletable");
         dao.update(d);
         d = dao.read(domainName);
-        assertFalse("Seedlist should be deleted in stored version", d.hasSeedList("deletable"));
+        assertFalse(d.hasSeedList("deletable"), "Seedlist should be deleted in stored version");
 
         try {
             d.removeSeedList("default");
@@ -568,12 +568,12 @@ public class DomainDAOTester extends DataModelTestCase {
                     .getName(), e.getMessage());
         }
         d = dao.read(domainName);
-        assertTrue("Seedlist should still exist in stored version", d.hasSeedList("default"));
+        assertTrue(d.hasSeedList("default"), "Seedlist should still exist in stored version");
 
         // configurations
         final String defaultConfigName = d.getDefaultConfiguration().getName();
-        assertFalse("mayDelete should not allow deletion of default config " + defaultConfigName,
-                dao.mayDelete(d.getConfiguration(defaultConfigName)));
+        assertFalse(dao.mayDelete(d.getConfiguration(defaultConfigName)),
+                "mayDelete should not allow deletion of default config " + defaultConfigName);
         try {
             d.removeConfiguration(defaultConfigName);
             dao.update(d);
@@ -582,7 +582,7 @@ public class DomainDAOTester extends DataModelTestCase {
             // expected
         }
         d = dao.read(domainName);
-        assertTrue("Default config should still exist in stored version", d.hasConfiguration(defaultConfigName));
+        assertTrue(d.hasConfiguration(defaultConfigName), "Default config should still exist in stored version");
 
         HarvestDefinitionDAO hddao = HarvestDefinitionDAO.getInstance();
         PartialHarvest hd = (PartialHarvest) hddao.read(42L);
@@ -594,8 +594,8 @@ public class DomainDAOTester extends DataModelTestCase {
         hd.setDomainConfigurations(configs);
         hddao.update(hd);
 
-        assertFalse("mayDelete should not allow deletion of config '" + nonDefaultConfigName + "'",
-                dao.mayDelete(d.getConfiguration(nonDefaultConfigName)));
+        assertFalse(dao.mayDelete(d.getConfiguration(nonDefaultConfigName)),
+                "mayDelete should not allow deletion of config '" + nonDefaultConfigName + "'");
         try {
             d.removeConfiguration(nonDefaultConfigName);
             dao.update(d);
@@ -606,78 +606,82 @@ public class DomainDAOTester extends DataModelTestCase {
                     e.getMessage());
         }
         d = dao.read(domainName);
-        assertTrue("Used config should still exist", d.hasConfiguration(nonDefaultConfigName));
+        assertTrue(d.hasConfiguration(nonDefaultConfigName), "Used config should still exist");
 
         // Now take config out of harvest and see it go away
-        assertFalse("mayDelete should not yet allow deletion of " + nonDefaultConfigName,
-                dao.mayDelete(d.getConfiguration(nonDefaultConfigName)));
+        assertFalse(dao.mayDelete(d.getConfiguration(nonDefaultConfigName)),
+                "mayDelete should not yet allow deletion of " + nonDefaultConfigName);
         configs.clear();
         configs.add(d.getDefaultConfiguration());
         hddao.addDomainConfiguration(hd, new SparseDomainConfiguration(d.getDefaultConfiguration()));
         hd.setDomainConfigurations(configs);
 
         hddao.update(hd);
-        assertTrue("mayDelete should allow deletion of " + nonDefaultConfigName,
-                dao.mayDelete(d.getConfiguration(nonDefaultConfigName)));
+        assertTrue(dao.mayDelete(d.getConfiguration(nonDefaultConfigName)),
+                "mayDelete should allow deletion of " + nonDefaultConfigName);
         d.removeConfiguration(nonDefaultConfigName);
         dao.update(d);
         d = dao.read(domainName);
-        assertFalse("Deleted config should be gone from domain", d.hasConfiguration(nonDefaultConfigName));
+        assertFalse(d.hasConfiguration(nonDefaultConfigName), "Deleted config should be gone from domain");
     }
 
-    /** Test that we can add and retrieve owner info. */
-    @Category(SlowTest.class)
+    /**
+     * Test that we can add and retrieve owner info.
+     */
+    @Tag("SlowTest")
     @Test
     public void testInsertOwnerInfo() {
         DomainDAO dao = DomainDAO.getInstance();
         String domainName = "kb.dk";
         Domain d = dao.read(domainName);
-        assertTrue("Domain should not have ownerinfo before insertion", d.getAllDomainOwnerInfo().length == 0);
+        assertTrue(d.getAllDomainOwnerInfo().length == 0, "Domain should not have ownerinfo before insertion");
         final Date now = new Date();
         d.addOwnerInfo(new DomainOwnerInfo(now, "a string"));
         dao.update(d);
         Domain d2 = dao.read(d.getName());
         DomainOwnerInfo[] info = d2.getAllDomainOwnerInfo();
-        assertEquals("Should have one ownerinfo after insertion", 1, info.length);
-        assertEquals("Should have same date on ownerinfo", now, info[0].getDate());
-        assertEquals("Should have same info on ownerinfo", "a string", info[0].getInfo());
+        assertEquals(1, info.length, "Should have one ownerinfo after insertion");
+        assertEquals(now, info[0].getDate(), "Should have same date on ownerinfo");
+        assertEquals("a string", info[0].getInfo(), "Should have same info on ownerinfo");
         d2.addOwnerInfo(new DomainOwnerInfo(now, "another string"));
         dao.update(d2);
 
         Domain d3 = dao.read(d.getName());
         info = d3.getAllDomainOwnerInfo();
-        assertEquals("Should have two ownerinfo after insertion", 2, info.length);
+        assertEquals(2, info.length, "Should have two ownerinfo after insertion");
     }
 
-    /** Test that we can add and retrieve owner info. */
-    @Category(SlowTest.class)
+    /**
+     * Test that we can add and retrieve owner info.
+     */
+    @Tag("SlowTest")
     @Test
     public void testInsertPassword() {
         DomainDAO dao = DomainDAO.getInstance();
         String domainName = "dr.dk";
         Domain d = dao.read(domainName);
-        assertEquals("Domain should not have passwords before insertion", 0, IteratorUtils.toList(d.getAllPasswords())
-                .size());
+        assertEquals(0, IteratorUtils.toList(d.getAllPasswords())
+                .size(), "Domain should not have passwords before insertion");
         d.addPassword(new Password("foo", "bar", "baz", "qux", "quux", "quuux"));
         dao.update(d);
         Domain d2 = dao.read(d.getName());
         List<Password> info = IteratorUtils.toList(d2.getAllPasswords());
-        assertEquals("Should have one password after insertion", 1, info.size());
-        assertEquals("Should have same name on password", "foo", info.get(0).getName());
-        assertEquals("Should have same comment on password", "bar", info.get(0).getComments());
-        assertEquals("Should have same url on password", "baz", info.get(0).getPasswordDomain());
-        assertEquals("Should have same realm on password", "qux", info.get(0).getRealm());
-        assertEquals("Should have same username on password", "quux", info.get(0).getUsername());
-        assertEquals("Should have same password on password", "quuux", info.get(0).getPassword());
+        assertEquals(1, info.size(), "Should have one password after insertion");
+        assertEquals("foo", info.get(0).getName(), "Should have same name on password");
+        assertEquals("bar", info.get(0).getComments(), "Should have same comment on password");
+        assertEquals("baz", info.get(0).getPasswordDomain(), "Should have same url on password");
+        assertEquals("qux", info.get(0).getRealm(), "Should have same realm on password");
+        assertEquals("quux", info.get(0).getUsername(), "Should have same username on password");
+        assertEquals("quuux", info.get(0).getPassword(), "Should have same password on password");
         d2.addPassword(new Password("foo2", "bar", "baz", "qux", "quux", "quuux"));
         dao.update(d2);
 
         Domain d3 = dao.read(d.getName());
         info = IteratorUtils.toList(d3.getAllPasswords());
-        assertEquals("Should have two passwords after insertion", 2, info.size());
+        assertEquals(2, info.size(), "Should have two passwords after insertion");
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testReadSparse() {
         DomainDAO dao = DomainDAO.getInstance();
@@ -704,18 +708,18 @@ public class DomainDAOTester extends DataModelTestCase {
 
         String domainName = "dr.dk";
         SparseDomain d = dao.readSparse(domainName);
-        assertEquals("Name should be right", domainName, d.getName());
+        assertEquals(domainName, d.getName(), "Name should be right");
         Iterator<String> domainConfigurationNames = d.getDomainConfigurationNames().iterator();
-        assertTrue("Should have configs", domainConfigurationNames.hasNext());
-        assertEquals("Should have right config", "fuld_dybde", domainConfigurationNames.next());
-        assertFalse("Should have no more configs", domainConfigurationNames.hasNext());
+        assertTrue(domainConfigurationNames.hasNext(), "Should have configs");
+        assertEquals("fuld_dybde", domainConfigurationNames.next(), "Should have right config");
+        assertFalse(domainConfigurationNames.hasNext(), "Should have no more configs");
     }
 
     /**
      * Test getting all domains from database, but in the order that domains are sorted by - Default configuration
      * template - Default configuration max byte limit
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetAllDomainsInSnapshotHarvestOrder() {
         // First, make sure we have something interesting to sort...
@@ -744,18 +748,20 @@ public class DomainDAOTester extends DataModelTestCase {
             DomainConfiguration cfg1 = reference.getDefaultConfiguration();
             DomainConfiguration cfg2 = next.getDefaultConfiguration();
             assertTrue(
-                    "Order should be right, comparing " + cfg1 + " and " + cfg2 + ":\n(" + cfg1.getOrderXmlName() + ","
-                            + cfg1.getMaxBytes() + "," + cfg1.getDomainName() + ")" + "\n(" + cfg2.getOrderXmlName()
-                            + "," + cfg2.getMaxBytes() + "," + cfg2.getDomainName() + ")",
                     cfg1.getOrderXmlName().compareTo(cfg2.getOrderXmlName()) < 0
                             || (cfg1.getOrderXmlName().compareTo(cfg2.getOrderXmlName()) == 0)
-                            && cfg1.getMaxBytes() > cfg2.getMaxBytes());
+                            && cfg1.getMaxBytes() > cfg2.getMaxBytes(),
+                    "Order should be right, comparing " + cfg1 + " and " + cfg2 + ":\n(" + cfg1.getOrderXmlName() + ","
+                            + cfg1.getMaxBytes() + "," + cfg1.getDomainName() + ")" + "\n(" + cfg2.getOrderXmlName()
+                            + "," + cfg2.getMaxBytes() + "," + cfg2.getDomainName() + ")");
             reference = next;
         }
     }
 
-    /** Check constructor of DomainHarvestInfo(). */
-    @Category(SlowTest.class)
+    /**
+     * Check constructor of DomainHarvestInfo().
+     */
+    @Tag("SlowTest")
     @Test
     public void testDomainHarvestInfoConstructor() {
         long jobId = 42L;
@@ -784,17 +790,4 @@ public class DomainDAOTester extends DataModelTestCase {
         assertEquals(docsdownloaded, dhi.getDocsDownloaded());
         assertEquals(theReason, dhi.getStopReason());
     }
-
-    /** Returns the domain object for the specified name. Creates the domain in the DB if it doesn't exist. */
-    public static Domain getDomain(String domainName) {
-        DomainDAO dao = DomainDAO.getInstance();
-        if (!dao.exists(domainName)) {
-            Domain domain = Domain.getDefaultDomain(domainName);
-            domain.addSeedList(TestInfo.seedlist);
-            DomainConfiguration cfg1 = TestInfo.getDefaultConfig(domain);
-            domain.addConfiguration(cfg1);
-            dao.create(domain);
-        }
-        return dao.read(domainName);
-    }   
 }

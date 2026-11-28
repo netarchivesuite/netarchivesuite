@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - common - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,10 +22,15 @@
  */
 package dk.netarkivet.common.utils;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import dk.netarkivet.common.exceptions.IOFailure;
+import dk.netarkivet.common.exceptions.PermissionDenied;
+import dk.netarkivet.testutils.ReflectUtils;
+import dk.netarkivet.testutils.StringAsserts;
+import dk.netarkivet.testutils.TestFileUtils;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.io.FileFilter;
@@ -40,16 +45,7 @@ import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
-import dk.netarkivet.common.exceptions.ArgumentNotValid;
-import dk.netarkivet.common.exceptions.IOFailure;
-import dk.netarkivet.common.exceptions.PermissionDenied;
-import dk.netarkivet.testutils.ReflectUtils;
-import dk.netarkivet.testutils.StringAsserts;
-import dk.netarkivet.testutils.TestFileUtils;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for the class ZipUtils.
@@ -57,12 +53,12 @@ import dk.netarkivet.testutils.TestFileUtils;
 // @SuppressWarnings("resource")
 public class ZipUtilsTester {
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         TestFileUtils.copyDirectoryNonCVS(TestInfo.FILEUTILS_DATADIR, TestInfo.TEMPDIR);
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         FileUtils.removeRecursively(TestInfo.TEMPDIR);
     }
@@ -71,19 +67,19 @@ public class ZipUtilsTester {
     public void testZipDirectory() throws Exception {
         Set<String> files = getFileListNonDirectory();
         File zipFile = new File(TestInfo.TEMPDIR, "temp.zip");
-        assertFalse("Zip file should not exist before", zipFile.exists());
+        assertFalse(zipFile.exists(), "Zip file should not exist before");
         ZipUtils.zipDirectory(TestInfo.ZIPDIR, zipFile);
-        assertTrue("Zip file must exist afterwards", zipFile.exists());
+        assertTrue(zipFile.exists(), "Zip file must exist afterwards");
         ZipFile reader = new ZipFile(zipFile);
         Enumeration<? extends ZipEntry> entries = reader.entries();
         while (entries.hasMoreElements()) {
             ZipEntry entry = entries.nextElement();
-            assertTrue("Zipped file " + entry.getName() + " should be in dir", files.contains(entry.getName()));
+            assertTrue(files.contains(entry.getName()), "Zipped file " + entry.getName() + " should be in dir");
             File file = new File(TestInfo.ZIPDIR, entry.getName());
-            assertEquals("Should have same original size as the file", file.length(), entry.getSize());
+            assertEquals(file.length(), entry.getSize(), "Should have same original size as the file");
             files.remove(entry.getName());
         }
-        assertTrue("Should have zipped all files, but " + files + " remain", files.isEmpty());
+        assertTrue(files.isEmpty(), "Should have zipped all files, but " + files + " remain");
 
         try {
             ZipUtils.zipDirectory(null, zipFile);
@@ -116,40 +112,40 @@ public class ZipUtilsTester {
         // Should not fail on existing zipFile
         long beforeSize = zipFile.length();
         ZipUtils.zipDirectory(TestInfo.DATADIR, zipFile);
-        assertFalse("Zipfile should have been overwritten", beforeSize == zipFile.length());
+        assertFalse(beforeSize == zipFile.length(), "Zipfile should have been overwritten");
     }
 
     @Test
     public void testUnzip() throws IOException {
         File unzipDir = new File(TestInfo.TEMPDIR, "unzip");
-        assertFalse("Unzipdir should not exist beforehand", unzipDir.exists());
+        assertFalse(unzipDir.exists(), "Unzipdir should not exist beforehand");
         ZipUtils.unzip(TestInfo.ZIPPED_DIR, unzipDir);
-        assertTrue("Unzipdir should have been created", unzipDir.exists());
+        assertTrue(unzipDir.exists(), "Unzipdir should have been created");
         Set<String> files = getFileListNonDirectory();
         for (String s : new ArrayList<String>(files)) {
             if (!s.equals(TestInfo.ZIPPED_DIR.getName())) {
                 // Can't get zippedDir.zip to contain the right contents
                 // (at least not easily), so that one is skipped.
                 File unpackedFile = new File(unzipDir, s);
-                assertTrue("File " + s + " should exist in unpacked dir", unpackedFile.exists());
+                assertTrue(unpackedFile.exists(), "File " + s + " should exist in unpacked dir");
                 File originalFile = new File(TestInfo.ZIPDIR, s);
-                assertEquals("File " + s + " should have same size in unpacked dir", originalFile.length(),
-                        unpackedFile.length());
-                assertEquals("MD5 should be the same on old and new file",
-                        ChecksumCalculator.calculateMd5(originalFile), ChecksumCalculator.calculateMd5(unpackedFile));
+                assertEquals(originalFile.length(),
+                        unpackedFile.length(), "File " + s + " should have same size in unpacked dir");
+                assertEquals(
+                        ChecksumCalculator.calculateMd5(originalFile), ChecksumCalculator.calculateMd5(unpackedFile), "MD5 should be the same on old and new file");
             }
             files.remove(s);
         }
-        assertTrue("Should have no files left, but has " + files, files.isEmpty());
+        assertTrue(files.isEmpty(), "Should have no files left, but has " + files);
 
         FileUtils.removeRecursively(unzipDir);
         ZipUtils.unzip(TestInfo.ZIPPED_DIR_WITH_SUBDIRS, unzipDir);
-        assertTrue("Should have dir a", new File(unzipDir, "a").isDirectory());
-        assertTrue("Should have file b in a", new File(new File(unzipDir, "a"), "b").isFile());
-        assertEquals("File b should have length 4", 4, new File(new File(unzipDir, "a"), "b").length());
-        assertTrue("Should have dir c in b", new File(new File(unzipDir, "a"), "c").isDirectory());
-        assertTrue("Should have file d in c", new File(new File(new File(unzipDir, "a"), "c"), "d").isFile());
-        assertEquals("File b should have length 7", 7, new File(new File(new File(unzipDir, "a"), "c"), "d").length());
+        assertTrue(new File(unzipDir, "a").isDirectory(), "Should have dir a");
+        assertTrue(new File(new File(unzipDir, "a"), "b").isFile(), "Should have file b in a");
+        assertEquals(4, new File(new File(unzipDir, "a"), "b").length(), "File b should have length 4");
+        assertTrue(new File(new File(unzipDir, "a"), "c").isDirectory(), "Should have dir c in b");
+        assertTrue(new File(new File(new File(unzipDir, "a"), "c"), "d").isFile(), "Should have file d in c");
+        assertEquals(7, new File(new File(new File(unzipDir, "a"), "c"), "d").length(), "File b should have length 7");
 
         try {
             ZipUtils.unzip(null, unzipDir);
@@ -210,26 +206,26 @@ public class ZipUtilsTester {
         File testInputDir = new File(new File(TestInfo.TEMPDIR, "cache"), "cdxindex");
         File testOutputDir = new File(TestInfo.TEMPDIR, "gzipped");
         gzipFiles.invoke(null, testInputDir, testOutputDir);
-        assertTrue("Should have output file 1", new File(testOutputDir, "1-cache.gz").exists());
-        assertTrue("Should have output file 2", new File(testOutputDir, "4-cache.gz").exists());
-        assertEquals("Should have no tmpDir left", 0, testOutputDir.getParentFile().list(new FilenameFilter() {
+        assertTrue(new File(testOutputDir, "1-cache.gz").exists(), "Should have output file 1");
+        assertTrue(new File(testOutputDir, "4-cache.gz").exists(), "Should have output file 2");
+        assertEquals(0, testOutputDir.getParentFile().list(new FilenameFilter() {
             public boolean accept(File f, String name) {
                 return name.contains("tmpDir");
             }
-        }).length);
+        }).length, "Should have no tmpDir left");
 
         File internalDir = new File(testInputDir, "aDir");
         FileUtils.createDir(internalDir);
         FileUtils.removeRecursively(testOutputDir);
         gzipFiles.invoke(null, testInputDir, testOutputDir);
-        assertTrue("Should have output file 1", new File(testOutputDir, "1-cache.gz").exists());
-        assertTrue("Should have output file 2", new File(testOutputDir, "4-cache.gz").exists());
-        assertFalse("SHould not have output zipped dir", new File(testOutputDir, "aDir.gz").exists());
-        assertEquals("Should have no tmpDir left", 0, testOutputDir.getParentFile().list(new FilenameFilter() {
+        assertTrue(new File(testOutputDir, "1-cache.gz").exists(), "Should have output file 1");
+        assertTrue(new File(testOutputDir, "4-cache.gz").exists(), "Should have output file 2");
+        assertFalse(new File(testOutputDir, "aDir.gz").exists(), "SHould not have output zipped dir");
+        assertEquals(0, testOutputDir.getParentFile().list(new FilenameFilter() {
             public boolean accept(File f, String name) {
                 return name.contains("tmpDir");
             }
-        }).length);
+        }).length, "Should have no tmpDir left");
 
         try {
             gzipFiles.invoke(null, null, testOutputDir);
@@ -260,11 +256,11 @@ public class ZipUtilsTester {
                     .getMessage());
         }
 
-        assertEquals("Should have no tmpDir left", 0, testOutputDir.getParentFile().list(new FilenameFilter() {
+        assertEquals(0, testOutputDir.getParentFile().list(new FilenameFilter() {
             public boolean accept(File f, String name) {
                 return name.contains("tmpDir");
             }
-        }).length);
+        }).length, "Should have no tmpDir left");
     }
 
 }

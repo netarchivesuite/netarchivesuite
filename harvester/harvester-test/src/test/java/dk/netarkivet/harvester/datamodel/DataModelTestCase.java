@@ -23,8 +23,8 @@
 
 package dk.netarkivet.harvester.datamodel;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.io.File;
 import java.lang.reflect.Field;
@@ -40,8 +40,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.junit.After;
-import org.junit.Before;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -68,13 +68,13 @@ public class DataModelTestCase {
     ReloadSettings rs = new ReloadSettings();
     File commonTempdir = new File(TestInfo.TEMPDIR, "commontempdir");
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         rs.setUp();
 
         FileUtils.removeRecursively(TestInfo.TEMPDIR);
 
-        assertFalse("Tempdir '" + TestInfo.TEMPDIR.getAbsolutePath() + "' exists ", TestInfo.TEMPDIR.exists());
+        assertFalse(TestInfo.TEMPDIR.exists(), "Tempdir '" + TestInfo.TEMPDIR.getAbsolutePath() + "' exists ");
         TestFileUtils.copyDirectoryNonCVS(TestInfo.DATADIR, TestInfo.TEMPDIR);
 
         derbyLog.setUp();
@@ -93,10 +93,10 @@ public class DataModelTestCase {
         HarvestDAOUtils.resetDAOs();
         log.trace("setup() DatabaseTestUtils.getHDDB " + TestInfo.DBFILE + "  fullhddb " + TestInfo.TEMPDIR);
         DatabaseTestUtils.createHDDB(TestInfo.DBFILE, "fullhddb", TestInfo.TEMPDIR);
-        assertEquals("DBUrl wrong", Settings.get(CommonSettings.DB_BASE_URL), derbyDBUrl);
+        assertEquals( Settings.get(CommonSettings.DB_BASE_URL), derbyDBUrl,"DBUrl wrong");
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         log.trace("tearDown() DatabaseTestUtils.dropHDDB()");
         DatabaseTestUtils.dropHDDB();
@@ -173,8 +173,8 @@ public class DataModelTestCase {
         Job j2 = getNewNetarkivetJob(hd1, dcmap, false, defaultOrderXmlDocument, 0);
 
         JobDAO.getInstance().create(j2);
-        assertEquals("Job IDs in database have changed." + "Please update unit test to reflect.", startJobId,
-                j2.getJobID().longValue());
+        assertEquals( startJobId,
+                j2.getJobID().longValue(),"Job IDs in database have changed." + "Please update unit test to reflect.");
 
         Job j3 = getNewNetarkivetJob(hd1, dcmap, false, defaultOrderXmlDocument, 0);
         JobDAO.getInstance().create(j3);
@@ -202,8 +202,8 @@ public class DataModelTestCase {
         JobDAO.getInstance().create(j14);
         Job j15 = getNewNetarkivetJob(hd5, dcmap, true, defaultOrderXmlDocument, 0);
         JobDAO.getInstance().create(j15);
-        assertEquals("Job IDs in database have changed. " + "Please update unit test to reflect.", endJobId, j15
-                .getJobID().longValue());
+        assertEquals( endJobId, j15
+                .getJobID().longValue(),"Job IDs in database have changed. " + "Please update unit test to reflect.");
     }
 
     private static Job getNewNetarkivetJob(HarvestDefinition hd, Map<String, String> dcmap, boolean snapshot,

@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - common - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,26 +22,33 @@
  */
 package dk.netarkivet.common.utils;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import dk.netarkivet.testutils.StringAsserts;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
-import org.junit.Test;
-
-import dk.netarkivet.common.exceptions.ArgumentNotValid;
-import dk.netarkivet.testutils.StringAsserts;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for the class StringUtils.
  */
 public class StringUtilsTester {
+
+    /**
+     * Helper method that allows varargs.
+     */
+    private static <T> String conjoinList(String sep, T... objects) {
+        if (objects == null) {
+            // Can't do Arrays.asList(null)
+            return StringUtils.conjoin(sep, (Collection<String>) null);
+        } else {
+            return StringUtils.conjoin(sep, Arrays.asList(objects));
+        }
+    }
 
     @Test
     public final void testReplace() {
@@ -58,38 +65,30 @@ public class StringUtilsTester {
 
     @Test
     public void testConjoinStrings() throws Exception {
-        assertEquals("Should give correct conjoined list with strings", "a-b-c", conjoinList("-", "a", "b", "c"));
-        assertEquals("Should give simple string for single-element list", "c", conjoinList("-", "c"));
-        assertEquals("Should turn objects into strings", "1-2", conjoinList("-", 1, 2));
-        assertEquals("Should turn null elements into null strings", "1-null", conjoinList("-", 1, null));
+        assertEquals("a-b-c", conjoinList("-", "a", "b", "c"), "Should give correct conjoined list with strings");
+        assertEquals("c", conjoinList("-", "c"), "Should give simple string for single-element list");
+        assertEquals("1-2", conjoinList("-", 1, 2), "Should turn objects into strings");
+        assertEquals("1-null", conjoinList("-", 1, null), "Should turn null elements into null strings");
 
-        assertNull("Should get null on null list", conjoinList("-", (String[]) null));
-        assertEquals("Should be able to use different modifier", "d%e", conjoinList("%", 'd', 'e'));
+        assertNull(conjoinList("-", (String[]) null), "Should get null on null list");
+        assertEquals( "d%e", conjoinList("%", 'd', 'e'),"Should be able to use different modifier");
         String[] strings = null;
         assertEquals(null, StringUtils.conjoin(" ", strings));
     }
 
-    /** Helper method that allows varargs. */
-    private static <T> String conjoinList(String sep, T... objects) {
-        if (objects == null) {
-            // Can't do Arrays.asList(null)
-            return StringUtils.conjoin(sep, (Collection<String>) null);
-        } else {
-            return StringUtils.conjoin(sep, Arrays.asList(objects));
-        }
-    }
-
     @Test
     public void testSurjoin() throws Exception {
-        assertEquals("Should give correct surjoin for simple args", ":a/:b/:c/", surjoinList(":", "/", "a", "b", "c"));
-        assertEquals("Should give simple string for single-element list", "#dgee", surjoinList("#", "gee", "d"));
-        assertEquals("Should work with empty pre and post", "abc", surjoinList("", "", "a", "b", "c"));
-        assertEquals("Should turn nulls into string versions", "%a%null", surjoinList("%", "", "a", null));
-        assertNull("Should get null on null list", surjoinList("foo", "bar", (String[]) null));
-        assertEquals("Should do nothing for empty list", "", surjoinList("foo", "bar"));
+        assertEquals(":a/:b/:c/", surjoinList(":", "/", "a", "b", "c"), "Should give correct surjoin for simple args");
+        assertEquals("#dgee", surjoinList("#", "gee", "d"), "Should give simple string for single-element list");
+        assertEquals("abc", surjoinList("", "", "a", "b", "c"), "Should work with empty pre and post");
+        assertEquals("%a%null", surjoinList("%", "", "a", null), "Should turn nulls into string versions");
+        assertNull( surjoinList("foo", "bar", (String[]) null),"Should get null on null list");
+        assertEquals("", surjoinList("foo", "bar"), "Should do nothing for empty list");
     }
 
-    /** Helper method that allows varargs. */
+    /**
+     * Helper method that allows varargs.
+     */
     private String surjoinList(String pre, String post, String... strings) {
         if (strings == null) {
             return StringUtils.surjoin(null, pre, post);
@@ -100,8 +99,8 @@ public class StringUtilsTester {
 
     @Test
     public void testRepeat() throws Exception {
-        assertEquals("Should repeat single string three times with arg 3", "ababab", StringUtils.repeat("ab", 3));
-        assertEquals("Should give nothing on zero repeats", "", StringUtils.repeat("foo", 0));
+        assertEquals( "ababab", StringUtils.repeat("ab", 3),"Should repeat single string three times with arg 3");
+        assertEquals( "", StringUtils.repeat("foo", 0),"Should give nothing on zero repeats");
         try {
             StringUtils.repeat("foo", -1);
             fail("Should not be possible to repeat negative amount");
@@ -115,7 +114,7 @@ public class StringUtilsTester {
         String input = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aliquam volutpat euismod aliquet. Nullam vestibulum mollis arcu, quis laoreet nibh aliquet et. In at ligula pellentesque magna placerat luctus. Donec mauris nibh, lacinia non feugiat quis, dapibus id orci. Suspendisse sollicitudin suscipit sodales. Mauris interdum consectetur nunc sed interdum. Nulla facilisi. Quisque urna lectus, tempor ut feugiat sit amet, congue eget lectus. Duis eget interdum turpis. Morbi turpis arcu, venenatis ac venenatis nec, pretium ac tellus. Fusce condimentum iaculis sem. Cras eros dui, imperdiet vitae faucibus feugiat, pellentesque eu quam. In dignissim facilisis sollicitudin. Cras tincidunt arcu at lectus tincidunt a porta lorem accumsan. Pellentesque porta, est at viverra sagittis, est elit congue lorem, feugiat lobortis tellus nisl in augue.";
         String output = StringUtils.splitStringOnWhitespace(input, 50);
         // System.out.println(output);
-        assertTrue("Should have split String into multiple lines", output.split("\n").length > 5);
+        assertTrue(output.split("\n").length > 5, "Should have split String into multiple lines");
     }
 
     @Test
@@ -123,8 +122,8 @@ public class StringUtilsTester {
         String input = "Lorem ipsum dolor\n sit amet, consectetur\n adipiscing elit. Aliquam\n volutpat euismod aliquet.\n Nullam vestibulum mol";
         String output = StringUtils.splitStringOnWhitespace(input, 50);
         // System.out.println(output);
-        assertEquals("Splitter should not split already split string", output.split("\n").length,
-                input.split("\n").length);
+        assertEquals(output.split("\n").length,
+                input.split("\n").length, "Splitter should not split already split string");
     }
 
     /**
@@ -164,7 +163,9 @@ public class StringUtilsTester {
         assertEquals("abc\ndef\nghi\njkl", StringUtils.splitStringForce(input, 3));
     }
 
-    /** test of method {@link StringUtils.parseIntList} */
+    /**
+     * test of method {@link StringUtils.parseIntList}
+     */
     @Test
     public void testParseIntlist() {
         try {
@@ -174,7 +175,7 @@ public class StringUtilsTester {
             // Exception
         }
 
-        String[] stringInts = new String[] {"2", "53", "55"};
+        String[] stringInts = new String[]{"2", "53", "55"};
 
         List<Integer> targetList = new ArrayList<Integer>();
         targetList.add(Integer.valueOf(2));
@@ -184,7 +185,7 @@ public class StringUtilsTester {
         targetList.removeAll(StringUtils.parseIntList(stringInts));
         assertTrue(targetList.isEmpty());
 
-        String[] stringIntsWithUnparseableInt = new String[] {"2", "53", "55", "4#"};
+        String[] stringIntsWithUnparseableInt = new String[]{"2", "53", "55", "4#"};
 
         try {
             StringUtils.parseIntList(stringIntsWithUnparseableInt);
@@ -223,7 +224,9 @@ public class StringUtilsTester {
         assertEquals(expectedOutput, StringUtils.formatDate(aDateInMillis, defaultFormat));
     }
 
-    /** test the methods to format a double or a long percentage. */
+    /**
+     * test the methods to format a double or a long percentage.
+     */
     @Test
     public void testFormatPercentage() {
         long aLong = 10;
@@ -237,14 +240,18 @@ public class StringUtilsTester {
         // assertEquals("2.15%", StringUtils.formatPercentage(asecondDouble));
     }
 
-    /** Test boundary conditions for StringUtils.formatDuration method. */
+    /**
+     * Test boundary conditions for StringUtils.formatDuration method.
+     */
     @Test
     public void testFormatDuration() {
         assertEquals("0d 00:00:00", StringUtils.formatDuration(0L));
         assertEquals("-1", StringUtils.formatDuration(-12L));
     }
 
-    /** test the methods to format a double or a long. */
+    /**
+     * test the methods to format a double or a long.
+     */
     @Test
     public void testFormatNumber() {
         long aLong = 10;

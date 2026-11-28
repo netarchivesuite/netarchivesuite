@@ -11,8 +11,8 @@ import org.apache.hadoop.yarn.conf.YarnConfiguration;
 import org.apache.hadoop.yarn.server.MiniYARNCluster;
 import org.apache.hadoop.yarn.server.resourcemanager.scheduler.ResourceScheduler;
 import org.apache.hadoop.yarn.server.resourcemanager.scheduler.fifo.FifoScheduler;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 
 import dk.netarkivet.common.CommonSettings;
 import dk.netarkivet.common.utils.Settings;
@@ -24,7 +24,7 @@ public class HadoopMiniClusterTestCase {
     protected static MiniYARNCluster miniYarnCluster;
     protected static DistributedFileSystem fileSystem;
 
-    @BeforeClass
+    @BeforeAll
     public static void initCluster() throws IOException {
         setupConfiguration();
         startDFSCluster();
@@ -59,7 +59,7 @@ public class HadoopMiniClusterTestCase {
         miniYarnCluster.start();
     }
 
-    @AfterClass
+    @AfterAll
     public static void tearDownCluster() throws IOException {
         miniYarnCluster.stop();
         hdfsCluster.shutdown(true);

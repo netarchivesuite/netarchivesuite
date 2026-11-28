@@ -2,42 +2,25 @@
  * #%L
  * Netarchivesuite - archive - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
  * #L%
  */
 package dk.netarkivet.archive.bitarchive;
-
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.util.Arrays;
-import java.util.List;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 import dk.netarkivet.archive.ArchiveSettings;
 import dk.netarkivet.archive.bitarchive.distribute.BitarchiveServer;
@@ -50,23 +33,35 @@ import dk.netarkivet.common.exceptions.ArgumentNotValid;
 import dk.netarkivet.common.exceptions.IOFailure;
 import dk.netarkivet.common.exceptions.PermissionDenied;
 import dk.netarkivet.common.utils.Settings;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.util.Arrays;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit test for Bitarchive API. The upload method is tested
  */
 public class BitarchiveTesterUpload extends BitarchiveTestCase {
-    /** The external interface. */
-    private static BitarchiveServer server;
-
     /**
      * The directory from where we upload the ARC files.
      */
     private static final File ORIGINALS_DIR = new File(new File(TestInfo.DATA_DIR, "upload"), "originals");
-
     /**
      * The files that are uploaded during the tests and that must be removed afterwards.
      */
     private static final List<String> UPLOADED_FILES = Arrays.asList("Upload1.ARC", "Upload2.ARC", "Upload3.ARC");
+    /**
+     * The external interface.
+     */
+    private static BitarchiveServer server;
 
     protected File getOriginalsDir() {
         return ORIGINALS_DIR;
@@ -75,13 +70,13 @@ public class BitarchiveTesterUpload extends BitarchiveTestCase {
     /**
      * At start of test, set up an archive we can run against.
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(); 
-        try { 
-        	Channels.getAllBa();
-        } catch (Exception e){
-        	fail("Channels.getAllBa should not throw Exception " + e);
+        super.setUp();
+        try {
+            Channels.getAllBa();
+        } catch (Exception e) {
+            fail("Channels.getAllBa should not throw Exception " + e);
         }
         server = BitarchiveServer.getInstance();
     }
@@ -89,7 +84,7 @@ public class BitarchiveTesterUpload extends BitarchiveTestCase {
     /**
      * At end of test, remove any files we managed to upload.
      */
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         if (server != null) {
             server.close();
@@ -194,12 +189,12 @@ public class BitarchiveTesterUpload extends BitarchiveTestCase {
 
         String nameForFileToUpload = UPLOADED_FILES.get(2);
         long index = 0;
-        assertNull("File should not be in archive before upload", archive.get(nameForFileToUpload, index));
+        assertNull(archive.get(nameForFileToUpload, index), "File should not be in archive before upload");
 
         archive.upload(new TestRemoteFile(new File(ORIGINALS_DIR, nameForFileToUpload), false, false, false),
                 nameForFileToUpload);
         BitarchiveRecord record = archive.get(nameForFileToUpload, index);
-        assertNotNull("The newly uploaded file " + "should contain data.", record);
+        assertNotNull(record, "The newly uploaded file " + "should contain data.");
         assertEquals(nameForFileToUpload, record.getFile());
         // BitarchiveRecord.getData() now returns a InputStream
         // InputStream theData = record.getData();
@@ -209,7 +204,7 @@ public class BitarchiveTesterUpload extends BitarchiveTestCase {
             File tmp = File.createTempFile("uploadtest-", ".tmp");
             os = new FileOutputStream(tmp);
             record.getData(os);
-            assertEquals("Size of record should be equal to 1254", 1254, tmp.length());
+            assertEquals(1254, tmp.length(), "Size of record should be equal to 1254");
         } catch (IOException e) {
             fail("Unable to write record to disk: " + e);
         } finally {
@@ -218,9 +213,9 @@ public class BitarchiveTesterUpload extends BitarchiveTestCase {
             }
         }
         record = archive.get(nameForFileToUpload, 1573);
-        assertNotNull("The newly uploaded file " + "should contain a record at offset 1573.", record);
+        assertNotNull(record, "The newly uploaded file " + "should contain a record at offset 1573.");
 
-        assertNotNull("The newly uploaded file " + "should contain data.", record);
+        assertNotNull(record, "The newly uploaded file " + "should contain data.");
         assertEquals(nameForFileToUpload, record.getFile());
     }
 
@@ -230,11 +225,11 @@ public class BitarchiveTesterUpload extends BitarchiveTestCase {
     @Test
     public void testUploadUsesDir() {
         final File dir1 = new File(TestInfo.WORKING_DIR, "dir1");
-        setupBitarchiveWithDirs(new String[] {dir1.getAbsolutePath(),});
+        setupBitarchiveWithDirs(new String[]{dir1.getAbsolutePath(),});
         archive.upload(new TestRemoteFile(new File(ORIGINALS_DIR, UPLOADED_FILES.get(2)), false, false, false),
                 UPLOADED_FILES.get(2));
-        assertTrue("Should place file in directory " + dir1,
-                new File(new File(dir1, "filedir"), UPLOADED_FILES.get(2)).exists());
+        assertTrue(new File(new File(dir1, "filedir"), UPLOADED_FILES.get(2)).exists(),
+                "Should place file in directory " + dir1);
     }
 
     private void setupBitarchiveWithDirs(final String[] dirpaths) {

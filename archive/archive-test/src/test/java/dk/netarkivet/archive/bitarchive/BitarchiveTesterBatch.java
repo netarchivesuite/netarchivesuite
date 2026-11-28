@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - archive - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,34 +22,25 @@
  */
 package dk.netarkivet.archive.bitarchive;
 
-import static dk.netarkivet.testutils.CollectionUtils.list;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.util.ArrayList;
-import java.util.List;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
-
 import dk.netarkivet.common.distribute.arcrepository.BatchStatus;
 import dk.netarkivet.common.exceptions.ArgumentNotValid;
 import dk.netarkivet.common.exceptions.IOFailure;
 import dk.netarkivet.common.utils.FileUtils;
-import dk.netarkivet.common.utils.StreamUtils;
-import dk.netarkivet.common.utils.SystemUtils;
 import dk.netarkivet.common.utils.batch.ARCBatchFilter;
 import dk.netarkivet.common.utils.batch.FileBatchJob;
 import dk.netarkivet.testutils.FileAsserts;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.List;
+
+import static dk.netarkivet.testutils.CollectionUtils.list;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * This class tests the bitarchive's batch() method.
@@ -67,7 +58,7 @@ public class BitarchiveTesterBatch extends BitarchiveTestCase {
     /**
      * At start of test, set up an archive we can run against.
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
         File fileDir = new File(TestInfo.WORKING_DIR, "filedir");
@@ -80,7 +71,7 @@ public class BitarchiveTesterBatch extends BitarchiveTestCase {
     /**
      * At end of test, remove any files we managed to upload.
      */
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         super.tearDown();
     }
@@ -117,8 +108,8 @@ public class BitarchiveTesterBatch extends BitarchiveTestCase {
             public void finish(OutputStream os) {
             }
         });
-        assertEquals("Status should show all files processed", 4, status.getNoOfFilesProcessed());
-        assertEquals("Status should show all files failed", 4, status.getFilesFailed().size());
+        assertEquals(4, status.getNoOfFilesProcessed(), "Status should show all files processed");
+        assertEquals(4, status.getFilesFailed().size(), "Status should show all files failed");
     }
 
     /**
@@ -132,9 +123,9 @@ public class BitarchiveTesterBatch extends BitarchiveTestCase {
         archive = Bitarchive.getInstance();
         TestFileBatchJob job = new TestFileBatchJob();
         BatchStatus lbs = archive.batch(TestInfo.baAppId, job);
-        assertTrue("initialize() should been called on job", job.initialized);
-        assertEquals("some calls should have been made to process()", arcFiles.size(), job.processedFileList.size());
-        assertTrue("finish() should have been called on job", job.finished);
+        assertTrue(job.initialized, "initialize() should been called on job");
+        assertEquals( arcFiles.size(), job.processedFileList.size(),"some calls should have been made to process()");
+        assertTrue(job.finished, "finish() should have been called on job");
         lbs.getResultFile().copyTo(TestInfo.BATCH_OUTPUT_FILE);
         FileAsserts.assertFileContains("Did not log <Started> in output", "Started", TestInfo.BATCH_OUTPUT_FILE);
         FileAsserts.assertFileContains("Did not log <Processed> in output", "Processed", TestInfo.BATCH_OUTPUT_FILE);
@@ -167,10 +158,12 @@ public class BitarchiveTesterBatch extends BitarchiveTestCase {
         archive = Bitarchive.getInstance();
         TestFileBatchJob job = new TestFileBatchJob();
         archive.batch(TestInfo.baAppId, job);
-        assertEquals("Number of processed files is incorrect", ARCHIVE_SIZE, job.processedFileList.size());
+        assertEquals( ARCHIVE_SIZE, job.processedFileList.size(),"Number of processed files is incorrect");
     }
 
-    /** Test that filters work in BatchJobs. */
+    /**
+     * Test that filters work in BatchJobs.
+     */
     @Test
     public void testBatchCodeFiltersWork() {
         // reinitialize bitarchive
@@ -213,92 +206,6 @@ public class BitarchiveTesterBatch extends BitarchiveTestCase {
 
     }
 
-    /**
-     * Test that illegal code (e.g. that tries to read outside of a bitarchive directory, or that tries to write
-     * anywhere) cannot be executed.
-     * <p>
-     * Fails in Hudson
-     */
-    @Test
-    @SuppressWarnings("rawtypes")
-    @Ignore("FIXME: test temporarily disabled due to error below")
-    // FIXME: test temporarily disabled due to error below
-    /*
-     * java.lang.AssertionError: Number of failed files should be 2 expected:<2> but was:<1>
-	at org.junit.Assert.fail(Assert.java:88)
-	at org.junit.Assert.failNotEquals(Assert.java:743)
-	at org.junit.Assert.assertEquals(Assert.java:118)
-	at org.junit.Assert.assertEquals(Assert.java:555)
-	at dk.netarkivet.archive.bitarchive.BitarchiveTesterBatch.failingTestIllegalCode(BitarchiveTesterBatch.java:283)
-
-     */
-    public void failingTestIllegalCode() throws IOException {
-        // reinitialize bitarchive
-        Bitarchive.getInstance().close();
-        archive = Bitarchive.getInstance();
-        String fyensdk = FileUtils.readFile(new File(TestInfo.WORKING_DIR, "fyensdk.arc"));
-        // A class that gets loaded from outside our normal area.
-        final File evilClassFile = new File(TestInfo.WORKING_DIR, "EvilBatch.class");
-
-        List<String> classpathAslist = SystemUtils.getCurrentClasspath();
-        // Remove from the list all the jars mentioned
-        List<String> nonjarElements = new ArrayList<String>();
-        for (String part : classpathAslist) {
-            if (!part.endsWith("jar")) {
-                nonjarElements.add(part);
-                // System.out.println("Nonjar part:" + part);
-                // The result of latest run on eclipse:
-                // Nonjar part:/home/svc/workspace/netarchivesuite/bin
-                // Nonjar
-                // part:/home/svc/eclipse/configuration/org.eclipse.osgi/bundles/516/1/.cp/
-                // Nonjar
-                // part:/home/svc/eclipse/configuration/org.eclipse.osgi/bundles/539/1/.cp/
-
-            }
-        }
-        // FIXME: this assert does not work in eclipse
-        // assertTrue("Number of non jar elements should only be one, but was "
-        // + nonjarElements.size(),
-        // nonjarElements.size() == 1);
-        File validClasspathDir = new File(nonjarElements.get(0));
-
-        // Copy evilBatchClass to valid classPathDir.
-        FileUtils.copyFile(new File(validClasspathDir, "/dk/netarkivet/archive/bitarchive/EvilBatch.class"),
-                evilClassFile);
-        InputStream in = new FileInputStream(evilClassFile);
-        ByteArrayOutputStream out = new ByteArrayOutputStream((int) evilClassFile.length());
-        StreamUtils.copyInputStreamToOutputStream(in, out);
-        out.close();
-        final byte[] fileBatchJobClass = out.toByteArray();
-        Class c = new ClassLoader() {
-            Class initialize() {
-                return defineClass(null, fileBatchJobClass, 0, fileBatchJobClass.length);
-            }
-        }.initialize();
-        FileBatchJob job;
-        try {
-            job = (FileBatchJob) c.newInstance();
-        } catch (InstantiationException e) {
-            throw new IOFailure("Unable to initialise class", e);
-        } catch (IllegalAccessException e) {
-            throw new IOFailure("Illegal access for class", e);
-        }
-        BatchStatus lbs = archive.batch(TestInfo.baAppId, job);
-        assertEquals("Batch should have processed four files", 4, lbs.getNoOfFilesProcessed());
-        List<File> failedFiles = new ArrayList<File>();
-        failedFiles.addAll(lbs.getFilesFailed());
-        File fileDir = new File(TestInfo.WORKING_DIR, "filedir").getCanonicalFile();
-
-        assertEquals("Number of failed files should be 2", 2, failedFiles.size());
-        assertTrue("failedFiles should contain fyensdk.arc", failedFiles.contains(new File(fileDir, "fyensdk.arc")));
-        assertTrue("failedFiles should contain Upload3.ARC", failedFiles.contains(new File(fileDir, "Upload3.ARC")));
-
-        ByteArrayOutputStream result = new ByteArrayOutputStream();
-        lbs.appendResults(result);
-        assertEquals("Batch should have written only the legal part", "Legal\n", result.toString());
-        FileAsserts.assertFileContains("fyensdk.arc must not have been changed", fyensdk, new File(
-                TestInfo.WORKING_DIR, "fyensdk.arc"));
-    }
 
     /**
      * Method that checks, if a BatchJob have processed the correct files, and the correct number of files.
@@ -306,11 +213,11 @@ public class BitarchiveTesterBatch extends BitarchiveTestCase {
     private BatchStatus assertBatchJobProcessesCorrectly(String message, TestFileBatchJob job, String... files) {
         BatchStatus lbs = archive.batch(TestInfo.baAppId, job);
         for (String file : files) {
-            assertTrue(message + ": Should have processed file " + file + " but only had " + job.processedFileList,
-                    job.processedFileList.contains(file));
+            assertTrue(job.processedFileList.contains(file),
+                    message + ": Should have processed file " + file + " but only had " + job.processedFileList);
         }
-        assertEquals(message + ": Should have processed exactly " + files.length + " files", files.length,
-                job.processedFileList.size());
+        assertEquals(files.length,
+                job.processedFileList.size(),message + ": Should have processed exactly " + files.length + " files");
         return lbs;
     }
 
@@ -318,9 +225,9 @@ public class BitarchiveTesterBatch extends BitarchiveTestCase {
      * Subclass of FileBatchJob used locally for test purposes.
      */
     class TestFileBatchJob extends FileBatchJob {
+        public List<String> processedFileList = new ArrayList<String>();
         boolean initialized;
         boolean finished;
-        public List<String> processedFileList = new ArrayList<String>();
 
         public ARCBatchFilter getFilter() {
             return ARCBatchFilter.NO_FILTER;

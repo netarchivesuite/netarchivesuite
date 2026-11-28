@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - archive - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,27 +22,9 @@
  */
 package dk.netarkivet.archive.distribute;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
-
-import java.io.File;
-import java.io.IOException;
-import java.util.ArrayList;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 import dk.netarkivet.archive.arcrepository.bitpreservation.AdminDataMessage;
 import dk.netarkivet.archive.arcrepository.distribute.StoreMessage;
-import dk.netarkivet.archive.bitarchive.distribute.BatchEndedMessage;
-import dk.netarkivet.archive.bitarchive.distribute.BatchMessage;
-import dk.netarkivet.archive.bitarchive.distribute.BatchReplyMessage;
-import dk.netarkivet.archive.bitarchive.distribute.GetFileMessage;
-import dk.netarkivet.archive.bitarchive.distribute.GetMessage;
-import dk.netarkivet.archive.bitarchive.distribute.HeartBeatMessage;
-import dk.netarkivet.archive.bitarchive.distribute.RemoveAndGetFileMessage;
-import dk.netarkivet.archive.bitarchive.distribute.UploadMessage;
+import dk.netarkivet.archive.bitarchive.distribute.*;
 import dk.netarkivet.archive.checksum.distribute.CorrectMessage;
 import dk.netarkivet.archive.checksum.distribute.GetAllChecksumsMessage;
 import dk.netarkivet.archive.checksum.distribute.GetAllFilenamesMessage;
@@ -57,14 +39,24 @@ import dk.netarkivet.common.utils.FileUtils;
 import dk.netarkivet.common.utils.batch.ChecksumJob;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
 import dk.netarkivet.testutils.preconfigured.UseTestRemoteFile;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 public class ArchiveMessageHandlerTester {
 
-    private TestMessageHandler tmh;
     ReloadSettings rs = new ReloadSettings();
     UseTestRemoteFile rf = new UseTestRemoteFile();
+    private TestMessageHandler tmh;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         Channels.reset();
         // super.setUp();
@@ -76,7 +68,7 @@ public class ArchiveMessageHandlerTester {
         ApplicationUtils.dirMustExist(FileUtils.getTempDir());
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         // super.tearDown();
         rf.tearDown();
@@ -88,8 +80,8 @@ public class ArchiveMessageHandlerTester {
         TestMessage testMessage = new TestMessage(Channels.getTheRepos(), Channels.getTheBamon(), "42");
         JMSConnectionMockupMQ.updateMsgID(testMessage, "ID89");
         tmh.onMessage(JMSConnectionMockupMQ.getObjectMessage(testMessage));
-        assertEquals("Message should have been unpacked and accept() should have been called",
-                testMessage.acceptCalled, 1);
+        assertEquals(
+                testMessage.acceptCalled, 1, "Message should have been unpacked and accept() should have been called");
     }
 
     /*
@@ -297,8 +289,8 @@ public class ArchiveMessageHandlerTester {
 
     @SuppressWarnings({"unused", "serial"})
     private static class TestMessage extends ArchiveMessage {
-        private String testID;
         public int acceptCalled = 0;
+        private String testID;
 
         public TestMessage(ChannelID to, ChannelID replyTo, String testID) {
             super(to, replyTo);

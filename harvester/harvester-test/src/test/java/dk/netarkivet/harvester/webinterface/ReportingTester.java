@@ -2,36 +2,25 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
  * #L%
  */
 package dk.netarkivet.harvester.webinterface;
-
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.io.File;
-import java.util.List;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 import dk.netarkivet.common.CommonSettings;
 import dk.netarkivet.common.arcrepository.TrivialArcRepositoryClient;
@@ -46,6 +35,14 @@ import dk.netarkivet.testutils.StringAsserts;
 import dk.netarkivet.testutils.TestFileUtils;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
 import dk.netarkivet.testutils.preconfigured.UseTestRemoteFile;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for Reporting class.
@@ -58,7 +55,7 @@ public class ReportingTester {
     private File tempdir = new File(TestInfo.WORKING_DIR, "commontempdir");
     private File dir;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         rs.setUp();
         utrf.setUp();
@@ -82,7 +79,7 @@ public class ReportingTester {
         FileUtils.copyFile(source, dest);
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         if (tarc != null) {
             tarc.close();
@@ -130,7 +127,7 @@ public class ReportingTester {
             // Expected
         }
         List<CDXRecord> recordsForJob = Reporting.getMetadataCDXRecordsForJob(2);
-        assertEquals("Should return the expected number of records", 18, recordsForJob.size());
+        assertEquals(18, recordsForJob.size(), "Should return the expected number of records");
         StringAsserts.assertStringMatches("First record should be preharvester metadata dedup",
                 "^metadata://netarkivet.dk/crawl/setup/duplicatereductionjobs.*", recordsForJob.get(0).getURL());
         StringAsserts.assertStringMatches("Last record should be cdx", "^metadata://netarkivet.dk/crawl/index/cdx.*",
@@ -179,26 +176,25 @@ public class ReportingTester {
         // Find the crawl-log lines for domain netarkivet.dk in metadata file for job 2
         File file = Reporting.getCrawlLogForDomainInJob("netarkivet.dk", jobId);
         List<String> lines = FileUtils.readListFromFile(file);
-        assertTrue("Should have found a result, but found none", lines.size() > 0);
+        assertTrue(lines.size() > 0, "Should have found a result, but found none");
         StringAsserts.assertStringContains("First line should be dns", "dns:", lines.get(0));
-        assertEquals("Should have 126 lines (2 dns, 1 netarchive.dk, 121 netarkivet.dk, and 2 www.netarkivet.dk)", 126,
-                lines.size());
+        assertEquals(126,
+                lines.size(), "Should have 126 lines (2 dns, 1 netarchive.dk, 121 netarkivet.dk, and 2 www.netarkivet.dk)");
 
         // Find the crawl-log lines for domain kaarefc.dk in metadata file for job 2
         file = Reporting.getCrawlLogForDomainInJob("kaarefc.dk", jobId);
         lines = FileUtils.readListFromFile(file);
-        assertEquals("Should have 44 lines (1 dns, 40 kaarefc.dk, 3 others)", 44, lines.size());
-        // System.out.println(FileUtils.readFile(file));
+        assertEquals(44, lines.size(), "Should have 44 lines (1 dns, 40 kaarefc.dk, 3 others)");
 
         // Try to find the crawl-log lines for domain doesnotexist.dk in metadata file for job 2
         file = Reporting.getCrawlLogForDomainInJob("doesnotexist.dk", jobId);
         lines = FileUtils.readListFromFile(file);
-        assertEquals("Should be empty, no such domain", 0, lines.size());
+        assertEquals(0, lines.size(), "Should be empty, no such domain");
 
         int nonExistingJobId = 4;
         file = Reporting.getCrawlLogForDomainInJob("netarkivet.dk", nonExistingJobId);
         lines = FileUtils.readListFromFile(file);
-        assertEquals("Should be empty, no job 4", 0, lines.size());
+        assertEquals(0, lines.size(), "Should be empty, no job 4");
     }
 
 }

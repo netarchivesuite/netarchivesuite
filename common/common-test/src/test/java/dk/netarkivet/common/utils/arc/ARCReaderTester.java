@@ -30,7 +30,7 @@ import org.archive.io.arc.ARCReader;
 import org.archive.io.arc.ARCReaderFactory;
 import org.archive.io.arc.ARCRecord;
 import org.archive.util.FileUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.common.distribute.arcrepository.BitarchiveRecord;
 

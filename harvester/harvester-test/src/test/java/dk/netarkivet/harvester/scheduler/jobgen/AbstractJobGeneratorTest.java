@@ -1,59 +1,16 @@
 package dk.netarkivet.harvester.scheduler.jobgen;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.mockito.Mockito.mock;
-
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-
-import org.junit.Ignore;
-import org.junit.Test;
-
 import dk.netarkivet.common.utils.Settings;
 import dk.netarkivet.harvester.HarvesterSettings;
-import dk.netarkivet.harvester.datamodel.DataModelTestCase;
-import dk.netarkivet.harvester.datamodel.DomainConfiguration;
-import dk.netarkivet.harvester.datamodel.GlobalCrawlerTrapList;
-import dk.netarkivet.harvester.datamodel.GlobalCrawlerTrapListDAO;
-import dk.netarkivet.harvester.datamodel.HarvestDefinition;
-import dk.netarkivet.harvester.datamodel.Job;
-import dk.netarkivet.harvester.datamodel.JobTest;
-import dk.netarkivet.harvester.datamodel.TestInfo;
+import dk.netarkivet.harvester.datamodel.*;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 public abstract class AbstractJobGeneratorTest extends DataModelTestCase {
-    /**
-     * Tests that global crawler traps defined in the jobDAO are added to new jobs.
-     */
-    @Test
-    @Ignore
-    public void testCreateJobWithGlobalCrawlerTraps() throws FileNotFoundException {
-        GlobalCrawlerTrapList list1 = new GlobalCrawlerTrapList(new FileInputStream(new File(TestInfo.TOPDATADIR,
-                TestInfo.CRAWLER_TRAPS_01)), "list1", "A Description of list1", true);
-        GlobalCrawlerTrapList list2 = new GlobalCrawlerTrapList(new FileInputStream(new File(TestInfo.TOPDATADIR,
-                TestInfo.CRAWLER_TRAPS_02)), "list2", "A Description of list2", true);
-        GlobalCrawlerTrapListDAO trapDao = GlobalCrawlerTrapListDAO.getInstance();
-        trapDao.create(list1);
-        trapDao.create(list2);
-        HarvestDefinition harvestDefinition = mock(HarvestDefinition.class);
-        Job job = createJobGenerator().getNewJob(harvestDefinition, TestInfo.getDRConfiguration());
-        /*
-         * FIXME only appropriate for H1
-        Document doc = job.getOrderXMLdoc();
-        String TRAPS_XPATH = "/crawl-order/controller/newObject" + "/newObject[@name='decide-rules']"
-                             + "/map[@name='rules']/newObject[@name='" + Constants.GLOBAL_CRAWLER_TRAPS_ELEMENT_NAME + "']";
-        Node trapsNode = doc.selectSingleNode(TRAPS_XPATH);
-        assertNotNull("Should have added a node", trapsNode);
-
-        Element stringList = (Element) ((Element) trapsNode).elements("stringList").get(0);
-        assertTrue("Should be several crawler traps present", stringList.elements("string").size() > 2);
-        */
-    }
 
 
-    @Test ()
+    @Test()
     public void testAddConfigurationMinCountObjects() {
         // Note: The configurations have these expectations:
         // 500, 1400, 2400, 4000

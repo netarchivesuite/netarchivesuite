@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - common - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,17 +22,13 @@
  */
 package dk.netarkivet.common.utils;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 import dk.netarkivet.common.CommonSettings;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for the SettingsFactory class.
@@ -41,12 +37,12 @@ import dk.netarkivet.testutils.preconfigured.ReloadSettings;
 public class SettingsFactoryTester {
     ReloadSettings rs = new ReloadSettings();
 
-    @Before
+    @BeforeEach
     public void setUp() {
         rs.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         rs.tearDown();
     }
@@ -55,29 +51,29 @@ public class SettingsFactoryTester {
     public void testGetInstance() throws Exception {
         Settings.set(CommonSettings.ARC_REPOSITORY_CLIENT, Test1.class.getName());
         TestClass newClass = SettingsFactory.getInstance(CommonSettings.ARC_REPOSITORY_CLIENT);
-        assertNotNull("Should be able to create trivial class", newClass);
-        assertTrue("Class should have been made with getInstance", newClass.fromGetInstance);
+        assertNotNull(newClass, "Should be able to create trivial class");
+        assertTrue(newClass.fromGetInstance, "Class should have been made with getInstance");
 
         Settings.set(CommonSettings.ARC_REPOSITORY_CLIENT, Test2.class.getName());
         Test2 newClass2 = SettingsFactory.getInstance(CommonSettings.ARC_REPOSITORY_CLIENT, "FooBar", 23L);
-        assertNotNull("Should be able to create trivial class", newClass2);
-        assertTrue("Object should have been made with getInstance", newClass2.fromGetInstance);
-        assertEquals("Object should get string arg", "FooBar", newClass2.arg1);
-        assertEquals("Object should get long arg", 23, newClass2.arg2);
+        assertNotNull(newClass2, "Should be able to create trivial class");
+        assertTrue(newClass2.fromGetInstance, "Object should have been made with getInstance");
+        assertEquals("FooBar", newClass2.arg1,"Object should get string arg");
+        assertEquals(23, newClass2.arg2, "Object should get long arg");
 
         Settings.set(CommonSettings.ARC_REPOSITORY_CLIENT, Test2.class.getName());
         Test2 newClass3 = SettingsFactory.getInstance(CommonSettings.ARC_REPOSITORY_CLIENT, "Barfu");
-        assertNotNull("Should be able to create trivial class", newClass3);
-        assertFalse("Class should not have been made with getInstance", newClass3.fromGetInstance);
-        assertEquals("Object should get string arg", "Barfu", newClass3.arg1);
-        assertEquals("Object should get have default long value", 42, newClass3.arg2);
+        assertNotNull(newClass3, "Should be able to create trivial class");
+        assertFalse(newClass3.fromGetInstance, "Class should not have been made with getInstance");
+        assertEquals( "Barfu", newClass3.arg1,"Object should get string arg");
+        assertEquals(42, newClass3.arg2, "Object should get have default long value");
 
         Settings.set(CommonSettings.ARC_REPOSITORY_CLIENT, Test2.class.getName());
         Test2 newClass4 = SettingsFactory.getInstance(CommonSettings.ARC_REPOSITORY_CLIENT, 43L);
-        assertNotNull("Should be able to create trivial class", newClass4);
-        assertFalse("Class should not have been made with getInstance", newClass4.fromGetInstance);
-        assertEquals("Object should get default string arg", "foof", newClass4.arg1);
-        assertEquals("Object should get have set long value", 43, newClass4.arg2);
+        assertNotNull(newClass4, "Should be able to create trivial class");
+        assertFalse(newClass4.fromGetInstance, "Class should not have been made with getInstance");
+        assertEquals("foof", newClass4.arg1, "Object should get default string arg");
+        assertEquals(43, newClass4.arg2, "Object should get have set long value");
     }
 
     static class TestClass {

@@ -22,11 +22,11 @@
  */
 package dk.netarkivet.harvester.harvesting.distribute;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.common.exceptions.ArgumentNotValid;
 import dk.netarkivet.harvester.datamodel.StopReason;
@@ -44,7 +44,7 @@ public class DomainStatsTester {
     private final StopReason nullStopreason = null;
     private DomainStats domainstats;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         domainstats = new DomainStats(positiveInitObjectCount, positiveInitByteCount, downloadComplete);
     }

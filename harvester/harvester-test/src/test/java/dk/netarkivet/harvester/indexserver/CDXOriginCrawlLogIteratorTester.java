@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,11 +22,14 @@
  */
 package dk.netarkivet.harvester.indexserver;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import dk.netarkivet.common.utils.FileUtils;
+import dk.netarkivet.testutils.StringAsserts;
+import dk.netarkivet.testutils.TestFileUtils;
+import is.hi.bok.deduplicator.CrawlDataItem;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -37,15 +40,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.NoSuchElementException;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
-import dk.netarkivet.common.exceptions.ArgumentNotValid;
-import dk.netarkivet.common.utils.FileUtils;
-import dk.netarkivet.testutils.StringAsserts;
-import dk.netarkivet.testutils.TestFileUtils;
-import is.hi.bok.deduplicator.CrawlDataItem;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test-class for CDXOriginCrawlLogIterator.
@@ -53,12 +48,12 @@ import is.hi.bok.deduplicator.CrawlDataItem;
 @SuppressWarnings({"unused"})
 public class CDXOriginCrawlLogIteratorTester {
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         TestFileUtils.copyDirectoryNonCVS(TestInfo.ORIGINALS_DIR, TestInfo.WORKING_DIR);
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         FileUtils.removeRecursively(TestInfo.WORKING_DIR);
     }
@@ -69,26 +64,26 @@ public class CDXOriginCrawlLogIteratorTester {
 
         CDXOriginCrawlLogIterator it = new CDXOriginCrawlLogIterator(TestInfo.CRAWL_LOG_4_SORTED, cdx);
 
-        assertTrue("Should have at least one item", it.hasNext());
+        assertTrue(it.hasNext(), "Should have at least one item");
 
         // Test idempotency of hasNext()
         for (int i = 0; i < 2; i++) {
-            assertTrue("Should have next, still", it.hasNext());
+            assertTrue(it.hasNext(), "Should have next, still");
         }
 
         // Check double next()s
         // First item found in both cdx and crawl.log
         CrawlDataItem item1 = it.next();
         StringAsserts.assertStringContains("Must have found expected url", "fag_www_front.intro", item1.getURL());
-        assertEquals("Must have right origin from CDXReader for " + item1.getURL(),
-                "54-8-20050620183552-00016-kb-prod-har-001.kb.dk.arc,95054220,20050506114817000", item1.getOrigin());
+        assertEquals(
+                "54-8-20050620183552-00016-kb-prod-har-001.kb.dk.arc,95054220,20050506114817000", item1.getOrigin(), "Must have right origin from CDXReader for " + item1.getURL());
         // Second item found in both cdx and crawl.log
         CrawlDataItem item2 = it.next();
         StringAsserts.assertStringContains("Must have found expected url", "purl.org/robots.txt", item2.getURL());
-        assertEquals("Must have right other origin from CDXReader for " + item2.getURL(), "check-arc,43",
-                item2.getOrigin());
+        assertEquals("check-arc,43",
+                item2.getOrigin(), "Must have right other origin from CDXReader for " + item2.getURL());
 
-        assertTrue("Should have item 3 after next()'s", it.hasNext());
+        assertTrue(it.hasNext(), "Should have item 3 after next()'s");
 
         // Four items are missing in the CDX file compared to the crawl.log.
         // They should be silently skipped, and no items should contain their
@@ -96,18 +91,18 @@ public class CDXOriginCrawlLogIteratorTester {
         CrawlDataItem last = null;
         for (int i = 2; i < 13; i++) {
             last = it.next();
-            assertNotNull("Should have intervening items", last);
+            assertNotNull(last, "Should have intervening items");
             StringAsserts.assertStringNotContains("Should not have om_faget", "om_faget", last.getURL());
-            assertNotNull("Should have origin", last.getOrigin());
+            assertNotNull(last.getOrigin());
         }
-        assertEquals("Last item must have origin from CDXReader",
-                "54-8-20050620183552-00016-kb-prod-har-001.kb.dk.arc,95086720,20050506114822000", last.getOrigin());
-        assertFalse("Should have no more items now", it.hasNext());
+        assertEquals(
+                "54-8-20050620183552-00016-kb-prod-har-001.kb.dk.arc,95086720,20050506114822000", last.getOrigin(), "Last item must have origin from CDXReader");
+        assertFalse(it.hasNext(), "Should have no more items now");
         try {
             it.next();
             fail("Should throw exception on getting next() after last");
         } catch (NoSuchElementException e) {
-            assertEquals("Should have right message", "No more items", e.getMessage());
+            assertEquals("No more items", e.getMessage(), "Should have right message");
         }
 
         // Pathological cases
@@ -137,7 +132,7 @@ public class CDXOriginCrawlLogIteratorTester {
         for (int i = 0; i < TestInfo.VALID_ENTRIES_IN_CRAWL_LOG_1; i++) {
             CrawlDataItem item = it.next();
         }
-        assertFalse("Should have read all entries", it.hasNext());
+        assertFalse(it.hasNext(), "Should have read all entries");
     }
 
     public void testParseLine() throws Exception {
@@ -161,9 +156,9 @@ public class CDXOriginCrawlLogIteratorTester {
 
         for (int i = 0; i < TestInfo.VALID_ENTRIES_IN_CRAWL_LOG_4; i++) {
             CrawlDataItem item = it.next();
-            assertNotNull("Should have valid item", item);
+            assertNotNull(item, "Should have valid item");
         }
-        assertFalse("Should have read all entries", it.hasNext());
+        assertFalse(it.hasNext(), "Should have read all entries");
         cdx.close();
 
         List<String> cdxLines = new ArrayList<String>();
@@ -181,24 +176,24 @@ public class CDXOriginCrawlLogIteratorTester {
         // number of valid entries.
         for (int i = 0; i < TestInfo.VALID_ENTRIES_IN_CRAWL_LOG_4; i++) {
             CrawlDataItem item = it.next();
-            assertNotNull("Should have valid item", item);
+            assertNotNull(item, "Should have valid item");
         }
-        assertFalse("Should have read all entries", it.hasNext());
+        assertFalse(it.hasNext(), "Should have read all entries");
 
         // Test for bug #1004: Checksum now includes sha1. As a workaround, we
         // append it if needed.
         CrawlDataItem fromNonSha = it
                 .parseLine("2005-05-06T11:48:24.182Z   200       1410 http://www.kb.dk/bevarbogen/script.js LE http://www.kb.dk/bevarbogen/ application/x-javascript #020 20050506114824169+3 LLPRTJSSTYX4TCKRKGWG44NTPHUR2ZCH - deduplicate:\"check-arc,42\"");
-        assertNotNull("Must have correctly parsed item", fromNonSha);
-        assertNotNull("Must have content digest", fromNonSha.getContentDigest());
-        assertFalse("Checksum entry should not start with sha1: even if crawl log doesn't", fromNonSha
-                .getContentDigest().toLowerCase().startsWith("sha1:"));
+        assertNotNull(fromNonSha, "Must have correctly parsed item");
+        assertNotNull(fromNonSha.getContentDigest(), "Must have content digest");
+        assertFalse(fromNonSha
+                .getContentDigest().toLowerCase().startsWith("sha1:"), "Checksum entry should not start with sha1: even if crawl log doesn't");
         CrawlDataItem fromSha = it
                 .parseLine("2005-05-06T11:48:24.182Z   200       1410 http://www.kb.dk/bevarbogen/script.js LE http://www.kb.dk/bevarbogen/ application/x-javascript #020 20050506114824169+3 Sha1:LLPRTJSSTYX4TCKRKGWG44NTPHUR2ZCH - deduplicate:\"check-arc,42\"");
-        assertNotNull("Must have correctly parsed item", fromSha);
-        assertNotNull("Must have content digest", fromSha.getContentDigest());
-        assertFalse("Checksum entry should not start with sha1:",
-                fromSha.getContentDigest().toLowerCase().startsWith("sha1:"));
+        assertNotNull(fromSha, "Must have correctly parsed item");
+        assertNotNull(fromSha.getContentDigest(), "Must have content digest");
+        assertFalse(fromSha.getContentDigest().toLowerCase().startsWith("sha1:"),
+                "Checksum entry should not start with sha1:");
 
     }
 
@@ -224,7 +219,7 @@ public class CDXOriginCrawlLogIteratorTester {
 
         String privateUrl = "http://www.kaarefc.dk/private/";
 
-        assertTrue("Must contain at least one item", it.hasNext());
+        assertTrue(it.hasNext(), "Must contain at least one item");
         boolean foundPrivateUrl = false;
         CrawlDataItem item = null;
         while (!foundPrivateUrl && it.hasNext()) {
@@ -233,9 +228,9 @@ public class CDXOriginCrawlLogIteratorTester {
                 foundPrivateUrl = true;
             }
         }
-        assertTrue("Should have found the private url", foundPrivateUrl);
+        assertTrue(foundPrivateUrl, "Should have found the private url");
         String correctOrigin = "1-1-20071206233504-00000-dhcppc1.arc,10204,20071206233508000";
-        assertTrue("Wrong origin. Excepted: " + correctOrigin + ", Found: " + item.getOrigin(), item.getOrigin().equals(correctOrigin));
+        assertTrue(item.getOrigin().equals(correctOrigin), "Wrong origin. Excepted: " + correctOrigin + ", Found: " + item.getOrigin());
 
         // Introducing new set of testfiles based on job 9 run 27-12-2007
 
@@ -251,7 +246,7 @@ public class CDXOriginCrawlLogIteratorTester {
         cdx = new BufferedReader(new FileReader(sortedCDXFile));
         it = new CDXOriginCrawlLogIterator(sortedCrawlLogFile, cdx);
 
-        assertTrue("Must contain at least one item", it.hasNext());
+        assertTrue(it.hasNext(), "Must contain at least one item");
         foundPrivateUrl = false;
         item = null;
         while (!foundPrivateUrl && it.hasNext()) {
@@ -260,10 +255,10 @@ public class CDXOriginCrawlLogIteratorTester {
                 foundPrivateUrl = true;
             }
         }
-        assertTrue("Should have found the private url", foundPrivateUrl);
+        assertTrue(foundPrivateUrl, "Should have found the private url");
         correctOrigin = "9-2-20071227125128-00000-kb-test-har-002.kb.dk.arc,9167,20071227125134000";
-        assertTrue("Wrong Origin. Should have been '" + correctOrigin + "', but was '" + item.getOrigin() + "'.", item
-                .getOrigin().equals(correctOrigin));
+        assertTrue(item
+                .getOrigin().equals(correctOrigin), "Wrong Origin. Should have been '" + correctOrigin + "', but was '" + item.getOrigin() + "'.");
 
     }
 }

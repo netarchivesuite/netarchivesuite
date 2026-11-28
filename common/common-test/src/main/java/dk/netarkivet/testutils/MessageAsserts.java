@@ -24,7 +24,9 @@
 package dk.netarkivet.testutils;
 
 import dk.netarkivet.common.distribute.NetarkivetMessage;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * Assertions on JMS/Netarkivet messages
@@ -37,9 +39,10 @@ public class MessageAsserts {
      * @param s A string explaining what was expected to happen, e.g. "Get message on existing file should reply ok"
      * @param msg The message to check the status of
      */
+    @Test
     public static void assertMessageOk(String s, NetarkivetMessage msg) {
         if (!msg.isOk()) {
-            TestCase.fail(s + ": " + msg.getErrMsg());
+            fail(s + ": " + msg.getErrMsg());
         }
     }
 }

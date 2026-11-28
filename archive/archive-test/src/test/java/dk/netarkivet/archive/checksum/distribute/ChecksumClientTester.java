@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - archive - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,29 +22,10 @@
  */
 package dk.netarkivet.archive.checksum.distribute;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
-import dk.netarkivet.archive.bitarchive.distribute.BatchMessage;
-import dk.netarkivet.archive.bitarchive.distribute.GetFileMessage;
-import dk.netarkivet.archive.bitarchive.distribute.GetMessage;
-import dk.netarkivet.archive.bitarchive.distribute.RemoveAndGetFileMessage;
-import dk.netarkivet.archive.bitarchive.distribute.UploadMessage;
+import dk.netarkivet.archive.bitarchive.distribute.*;
 import dk.netarkivet.archive.distribute.ArchiveMessageHandler;
 import dk.netarkivet.common.CommonSettings;
-import dk.netarkivet.common.distribute.Channels;
-import dk.netarkivet.common.distribute.JMSConnectionFactory;
-import dk.netarkivet.common.distribute.JMSConnectionMockupMQ;
-import dk.netarkivet.common.distribute.NetarkivetMessage;
-import dk.netarkivet.common.distribute.RemoteFileFactory;
+import dk.netarkivet.common.distribute.*;
 import dk.netarkivet.common.distribute.arcrepository.ReplicaType;
 import dk.netarkivet.common.exceptions.IllegalState;
 import dk.netarkivet.common.utils.Settings;
@@ -53,6 +34,14 @@ import dk.netarkivet.testutils.ClassAsserts;
 import dk.netarkivet.testutils.preconfigured.MoveTestFiles;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
 import dk.netarkivet.testutils.preconfigured.UseTestRemoteFile;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class ChecksumClientTester {
 
@@ -62,7 +51,7 @@ public class ChecksumClientTester {
     MessageTestHandler handler;
     JMSConnectionMockupMQ con;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         rs.setUp();
         rf.setUp();
@@ -78,7 +67,7 @@ public class ChecksumClientTester {
         con.setListener(Channels.getTheCR(), handler);
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         JMSConnectionMockupMQ.clearTestQueues();
 
@@ -103,8 +92,8 @@ public class ChecksumClientTester {
             cc.sendBatchJob(bm);
             fail("This should not be allowed.");
         } catch (IllegalState e) {
-            assertTrue("The error should say that it is impossible to send " + "batch messages to a checksum replica: "
-                    + e.getMessage(), e.getMessage().contains("Trying to execute the batchjob"));
+            assertTrue(e.getMessage().contains("Trying to execute the batchjob"), "The error should say that it is impossible to send " + "batch messages to a checksum replica: "
+                    + e.getMessage());
         }
 
         // Test batch through batch function.
@@ -112,8 +101,8 @@ public class ChecksumClientTester {
             cc.sendBatchJob(Channels.getTheCR(), new ChecksumJob());
             fail("This should not be allowed.");
         } catch (IllegalState e) {
-            assertTrue("The error should say that it is impossible to send " + "batch messages to a checksum replica: "
-                    + e.getMessage(), e.getMessage().contains("Trying to execute the batchjob"));
+            assertTrue(e.getMessage().contains("Trying to execute the batchjob"), "The error should say that it is impossible to send " + "batch messages to a checksum replica: "
+                    + e.getMessage());
         }
 
         // Test GetMessage
@@ -122,8 +111,8 @@ public class ChecksumClientTester {
             cc.sendGetMessage(gm);
             fail("This should not be allowed.");
         } catch (IllegalState e) {
-            assertTrue("The error should say that it is impossible to send " + "GetMessages to a checksum replica: "
-                    + e.getMessage(), e.getMessage().contains("A checksum replica cannot handle a GetMessage"));
+            assertTrue(e.getMessage().contains("A checksum replica cannot handle a GetMessage"), "The error should say that it is impossible to send " + "GetMessages to a checksum replica: "
+                    + e.getMessage());
         }
 
         // Test GetFileMessage
@@ -133,8 +122,8 @@ public class ChecksumClientTester {
             cc.sendGetFileMessage(gfm);
             fail("This should not be allowed.");
         } catch (IllegalState e) {
-            assertTrue("The erro should say that it is impossible to send GetFileMessages to a checksum replica", e
-                    .getMessage().contains("A checksum replica cannot handle a GetFileMessage"));
+            assertTrue(e
+                    .getMessage().contains("A checksum replica cannot handle a GetFileMessage"), "The erro should say that it is impossible to send GetFileMessages to a checksum replica");
         }
 
         // Test RemoveAndGetFileMessage
@@ -144,8 +133,8 @@ public class ChecksumClientTester {
             cc.sendRemoveAndGetFileMessage(ragfm);
             fail("This should not be allowed.");
         } catch (IllegalState e) {
-            assertTrue("The erro should say that it is impossible to send GetFileMessages to a checksum replica", e
-                    .getMessage().contains("A checksum replica cannot handle a RemoveAndGetFileMessage"));
+            assertTrue(e
+                    .getMessage().contains("A checksum replica cannot handle a RemoveAndGetFileMessage"), "The erro should say that it is impossible to send GetFileMessages to a checksum replica");
         }
     }
 
@@ -153,20 +142,20 @@ public class ChecksumClientTester {
     public void testValid() {
         ChecksumClient cc = ChecksumClient.getInstance(Channels.getTheCR());
 
-        assertEquals("A checksum replica should be of the type CHECKSUM", cc.getType(), ReplicaType.CHECKSUM);
+        assertEquals(ReplicaType.CHECKSUM, cc.getType(), "A checksum replica should be of the type CHECKSUM");
 
         // check upload
         cc.sendUploadMessage(RemoteFileFactory.getInstance(TestInfo.UPLOADMESSAGE_TESTFILE_1, true, false, true), "dummy-checksum");
         con.waitForConcurrentTasksToFinish();
 
-        assertEquals("One upload message expected to be sent.", 1, handler.uploadMsg.size());
+        assertEquals(1, handler.uploadMsg.size(), "One upload message expected to be sent.");
 
         // check GetChecksum through function
         NetarkivetMessage msg = cc.sendGetChecksumMessage(Channels.getError(), "filename.arc");
         con.waitForConcurrentTasksToFinish();
 
-        assertEquals("One GetChecksumMessage expected to be sent.", 1, handler.getChecksumMsg.size());
-        assertEquals("The received message should be one returned by the function", msg, handler.getChecksumMsg.get(0));
+        assertEquals(1, handler.getChecksumMsg.size(), "One GetChecksumMessage expected to be sent.");
+        assertEquals(msg, handler.getChecksumMsg.get(0), "The received message should be one returned by the function");
 
         // check GetChecksum through message
         GetChecksumMessage csMsg = new GetChecksumMessage(Channels.getTheCR(), Channels.getError(), "filename.arc",
@@ -174,9 +163,9 @@ public class ChecksumClientTester {
         cc.sendGetChecksumMessage(csMsg);
         con.waitForConcurrentTasksToFinish();
 
-        assertEquals("Another GetChecksumMessage expected to be sent.", 2, handler.getChecksumMsg.size());
-        assertEquals("The received message should be one returned by the function", csMsg,
-                handler.getChecksumMsg.get(1));
+        assertEquals(2, handler.getChecksumMsg.size(), "Another GetChecksumMessage expected to be sent.");
+        assertEquals(csMsg,
+                handler.getChecksumMsg.get(1), "The received message should be one returned by the function");
 
         // check GetAllChecksums through message
         GetAllChecksumsMessage gcsMsg = new GetAllChecksumsMessage(Channels.getTheCR(), Channels.getError(),
@@ -184,8 +173,8 @@ public class ChecksumClientTester {
         cc.sendGetAllChecksumsMessage(gcsMsg);
         con.waitForConcurrentTasksToFinish();
 
-        assertEquals("One GetAllChecksumsMessage expected to be sent.", 1, handler.checksumsMsg.size());
-        assertEquals("The received message should be one returned by the function", gcsMsg, handler.checksumsMsg.get(0));
+        assertEquals(1, handler.checksumsMsg.size(), "One GetAllChecksumsMessage expected to be sent.");
+        assertEquals(gcsMsg, handler.checksumsMsg.get(0), "The received message should be one returned by the function");
 
         // check GetAllFilenames through message
         GetAllFilenamesMessage gfsMsg = new GetAllFilenamesMessage(Channels.getTheCR(), Channels.getError(),
@@ -193,8 +182,8 @@ public class ChecksumClientTester {
         cc.sendGetAllFilenamesMessage(gfsMsg);
         con.waitForConcurrentTasksToFinish();
 
-        assertEquals("One GetAllFilenamesMessage expected to be sent.", 1, handler.filenamesMsg.size());
-        assertEquals("The received message should be one returned by the function", gfsMsg, handler.filenamesMsg.get(0));
+        assertEquals(1, handler.filenamesMsg.size(), "One GetAllFilenamesMessage expected to be sent.");
+        assertEquals(gfsMsg, handler.filenamesMsg.get(0), "The received message should be one returned by the function");
 
         // check Correct through message
         CorrectMessage corMsg = new CorrectMessage(Channels.getTheCR(), Channels.getError(), "badChecksum",
@@ -203,8 +192,8 @@ public class ChecksumClientTester {
         cc.sendCorrectMessage(corMsg);
         con.waitForConcurrentTasksToFinish();
 
-        assertEquals("One CorrectMessage expected to be sent.", 1, handler.correctMsg.size());
-        assertEquals("The received message should be one returned by the function", corMsg, handler.correctMsg.get(0));
+        assertEquals(1, handler.correctMsg.size(), "One CorrectMessage expected to be sent.");
+        assertEquals(corMsg, handler.correctMsg.get(0), "The received message should be one returned by the function");
 
     }
 

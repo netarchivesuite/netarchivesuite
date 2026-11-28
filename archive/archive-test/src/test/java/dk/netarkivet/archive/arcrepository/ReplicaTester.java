@@ -2,33 +2,25 @@
  * #%L
  * Netarchivesuite - archive - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
  * #L%
  */
 package dk.netarkivet.archive.arcrepository;
-
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.util.Collection;
-
-import org.junit.Test;
 
 import dk.netarkivet.common.CommonSettings;
 import dk.netarkivet.common.distribute.Channels;
@@ -37,6 +29,11 @@ import dk.netarkivet.common.distribute.arcrepository.ReplicaType;
 import dk.netarkivet.common.exceptions.ArgumentNotValid;
 import dk.netarkivet.common.exceptions.UnknownID;
 import dk.netarkivet.common.utils.Settings;
+import org.junit.jupiter.api.Test;
+
+import java.util.Collection;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests of the Location class.
@@ -54,10 +51,10 @@ public class ReplicaTester {
     // getName() is tested in the test of get
     @Test
     public void testGet() {
-        assertTrue("Differences in sizes of replica maps", knownTestIds.length == Replica.getKnown().size());
+        assertTrue(knownTestIds.length == Replica.getKnown().size(), "Differences in sizes of replica maps");
         for (int i = 0; i < knownTestIds.length; i++) {
-            assertEquals("Replica id " + knownTestIds[i] + " not known in replica map.",
-                    Replica.getReplicaFromId(knownTestIds[i]).getId(), knownTestIds[i]);
+            assertEquals(
+                    Replica.getReplicaFromId(knownTestIds[i]).getId(), knownTestIds[i],"Replica id " + knownTestIds[i] + " not known in replica map.");
         }
         try {
             Replica.getReplicaFromId("XYZXYZ");
@@ -71,8 +68,8 @@ public class ReplicaTester {
     public void testIsKnownReplica() {
         // Replica ids
         for (int i = 0; i < knownTestIds.length; i++) {
-            assertTrue("Replica id " + knownTestIds[i] + " not known in Location map.",
-                    Replica.isKnownReplicaId(knownTestIds[i]));
+            assertTrue(Replica.isKnownReplicaId(knownTestIds[i]),
+                    "Replica id " + knownTestIds[i] + " not known in Location map.");
         }
         if (Replica.isKnownReplicaId("XYZXYZ")) {
             fail("Says it knows Replica id XYZXYZ");
@@ -92,8 +89,8 @@ public class ReplicaTester {
         // Replica names
         String[] knownTestNames = Replica.getKnownNames();
         for (int i = 0; i < knownTestNames.length; i++) {
-            assertTrue("Replica name " + knownTestNames[i] + " not known in Replica map.",
-                    Replica.isKnownReplicaName(knownTestNames[i]));
+            assertTrue(Replica.isKnownReplicaName(knownTestNames[i]),
+                    "Replica name " + knownTestNames[i] + " not known in Replica map.");
         }
         if (Replica.isKnownReplicaName("XYZXYZ")) {
             fail("Says it knows Replica name XYZXYZ");
@@ -119,7 +116,7 @@ public class ReplicaTester {
         Collection<Replica> col = Replica.getKnown();
 
         found = false;
-        assertTrue("Differences in sizes of count of known names", col.size() == knownTestIds.length);
+        assertTrue(col.size() == knownTestIds.length, "Differences in sizes of count of known names");
 
         for (i = 0; i < knownTestIds.length; i++) {
             for (Replica r : col) {
@@ -132,7 +129,7 @@ public class ReplicaTester {
                 }
             }
             ;
-            assertTrue("Location id " + knownTestIds[i] + " was not found in known replicas.", found);
+            assertTrue(found, "Location id " + knownTestIds[i] + " was not found in known replicas.");
         }
 
         found = false;
@@ -147,7 +144,7 @@ public class ReplicaTester {
                 }
             }
             ;
-            assertTrue("Replica id " + knownTestIds[i] + " was not found in test replicas.", found);
+            assertTrue(found, "Replica id " + knownTestIds[i] + " was not found in test replicas.");
         }
     }
 
@@ -158,7 +155,7 @@ public class ReplicaTester {
         int j;
         String[] ki = Replica.getKnownIds();
 
-        assertTrue("Differences in sizes of count of known ids", ki.length == knownTestIds.length);
+        assertTrue(ki.length == knownTestIds.length, "Differences in sizes of count of known ids");
 
         found = false;
         for (i = 0; i < knownTestIds.length; i++) {
@@ -172,7 +169,7 @@ public class ReplicaTester {
                 }
             }
             ;
-            assertTrue("Replica id " + knownTestIds[i] + " was not found in known ids for replica.", found);
+            assertTrue(found, "Replica id " + knownTestIds[i] + " was not found in known ids for replica.");
         }
         ;
 
@@ -188,7 +185,7 @@ public class ReplicaTester {
                 }
             }
             ;
-            assertTrue("Replica id " + knownTestIds[i] + " was not found in known ids for test replicas.", found);
+            assertTrue(found, "Replica id " + knownTestIds[i] + " was not found in known ids for test replicas.");
         }
         ;
     }
@@ -197,13 +194,13 @@ public class ReplicaTester {
     public void testGetChannelID() {
         for (Replica rep : Replica.getKnown()) {
             if (rep.getType() == ReplicaType.CHECKSUM) {
-                assertEquals("The identification channel for '" + rep + "' a checksum channel.",
-                        Channels.getTheCrForReplica(rep.getId()), rep.getIdentificationChannel());
+                assertEquals(
+                        Channels.getTheCrForReplica(rep.getId()), rep.getIdentificationChannel(), "The identification channel for '" + rep + "' a checksum channel.");
             } else {
-                assertEquals("If the replica type is not Checksum, then it must be Bitarchive", rep.getType(),
-                        ReplicaType.BITARCHIVE);
-                assertEquals("The identification channel for '" + rep + "' a bitarchive channel.",
-                        Channels.getBaMonForReplica(rep.getId()), rep.getIdentificationChannel());
+                assertEquals(rep.getType(),
+                        ReplicaType.BITARCHIVE, "If the replica type is not Checksum, then it must be Bitarchive");
+                assertEquals(
+                        Channels.getBaMonForReplica(rep.getId()), rep.getIdentificationChannel(), "The identification channel for '" + rep + "' a bitarchive channel.");
             }
         }
     }
@@ -211,12 +208,12 @@ public class ReplicaTester {
     @Test
     public void testToString() {
         for (Replica replica : Replica.getKnown()) {
-            assertTrue("The replica.toString() must contain the replica type for replica: " + replica, replica
-                    .toString().contains(replica.getType().name()));
-            assertTrue("The replica.toString() must contain the replica name for replica: " + replica, replica
-                    .toString().contains(replica.getId()));
-            assertTrue("The replica.toString() must contain the replica id for replica: " + replica, replica.toString()
-                    .contains(replica.getName()));
+            assertTrue(replica
+                    .toString().contains(replica.getType().name()), "The replica.toString() must contain the replica type for replica: " + replica);
+            assertTrue(replica
+                    .toString().contains(replica.getId()), "The replica.toString() must contain the replica name for replica: " + replica);
+            assertTrue(replica.toString()
+                    .contains(replica.getName()), "The replica.toString() must contain the replica id for replica: " + replica);
         }
     }
 }

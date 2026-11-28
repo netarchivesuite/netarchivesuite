@@ -22,13 +22,13 @@
  */
 package dk.netarkivet.testutils;
 
-import static org.junit.Assert.assertEquals;
-
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Methods that help in doing common reflection tasks.
@@ -84,23 +84,23 @@ public class ReflectUtils {
     public static void testUtilityConstructor(Class c) {
         Constructor[] constructors = c.getConstructors();
 
-        assertEquals("There should be no public constructors.", 0, constructors.length);
+        assertEquals( 0, constructors.length,"There should be no public constructors.");
 
         constructors = c.getDeclaredConstructors();
-        assertEquals("There should be one constructor.", 1, constructors.length);
+        assertEquals(1, constructors.length,"There should be one constructor.");
 
         for (Constructor con : constructors) {
-            Assert.assertFalse("The constructor should not be accessible.", con.isAccessible());
+            assertFalse( con.isAccessible(),"The constructor should not be accessible.");
 
             con.setAccessible(true);
-            Assert.assertTrue("The constructor should now be accessible.", con.isAccessible());
+            assertTrue(con.isAccessible(),"The constructor should now be accessible.");
 
             try {
                 Object instance = con.newInstance((Object[]) null);
-                Assert.assertNotNull("It should be possible to instatiate now.", instance);
+                assertNotNull(instance,"It should be possible to instatiate now.");
             } catch (Throwable e) {
                 e.printStackTrace();
-                Assert.fail(e.getMessage());
+                fail(e.getMessage());
             }
         }
     }

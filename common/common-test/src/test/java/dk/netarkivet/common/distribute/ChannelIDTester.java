@@ -22,10 +22,10 @@
  */
 package dk.netarkivet.common.distribute;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotSame;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -33,9 +33,9 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.common.CommonSettings;
 import dk.netarkivet.common.exceptions.PermissionDenied;
@@ -49,7 +49,7 @@ import dk.netarkivet.testutils.preconfigured.ReloadSettings;
 public class ChannelIDTester {
     ReloadSettings rs = new ReloadSettings();
 
-    @Before
+    @BeforeEach
     public void setUp() {
         rs.setUp();
         Settings.set(CommonSettings.APPLICATION_NAME, "dk.netarkivet.archive.indexserver.IndexServerApplication");
@@ -74,7 +74,7 @@ public class ChannelIDTester {
         ObjectInputStream ois = new ObjectInputStream(new ByteArrayInputStream(baos.toByteArray()));
         q1 = (ChannelID) ois.readObject();
         // Finally, compare their visible states:
-        assertEquals("The two channels should have the same name", q1.getName(), q2.getName());
+        assertEquals( q1.getName(), q2.getName(),"The two channels should have the same name");
     }
 
     /**
@@ -95,7 +95,7 @@ public class ChannelIDTester {
         ObjectInputStream ois = new ObjectInputStream(new ByteArrayInputStream(baos.toByteArray()));
         q1 = (ChannelID) ois.readObject();
         // Finally, compare their visible states:
-        assertEquals("The two channels should have the same name", q1.getName(), q2.getName());
+        assertEquals( q1.getName(), q2.getName(),"The two channels should have the same name");
     }
 
     /**
@@ -162,8 +162,8 @@ public class ChannelIDTester {
             if (BAMONs[i] == null) {
                 continue;
             }
-            assertTrue("ChannelID.getAllArchives_BAMONs() returned a channel without BAMON " + "in its name: "
-                    + BAMONs[i].getName(), BAMONs[i].getName().indexOf("BAMON") != -1);
+            assertTrue(BAMONs[i].getName().indexOf("BAMON") != -1, "ChannelID.getAllArchives_BAMONs() returned a channel without BAMON " + "in its name: "
+                                + BAMONs[i].getName());
             for (int j = 0; j < BAMONs.length; j++) {
                 // Ignore the channels for the checksum replicas.
                 if (BAMONs[j] == null) {
@@ -190,8 +190,8 @@ public class ChannelIDTester {
                 continue;
             }
             assertTrue(
-                    "ChannelID.getAllArchives_BAMONs() returned a channel without BAMON " + "in its name: "
-                            + CRs[i].getName(), CRs[i].getName().indexOf("THE_CR") != -1);
+                    CRs[i].getName().indexOf("THE_CR") != -1, "ChannelID.getAllArchives_BAMONs() returned a channel without BAMON " + "in its name: "
+                                        + CRs[i].getName());
             for (int j = 0; j < CRs.length; j++) {
                 // Ignore the channels for the checksum replicas.
                 if (CRs[j] == null) {
@@ -213,13 +213,13 @@ public class ChannelIDTester {
     public void testClients() {
         ChannelID client = Channels.getThisReposClient();
         assertTrue(
-                "ChannelID.getThisClient() returned a channel without " + "THIS_REPOS_CLIENT in its name: "
-                        + client.getName(), client.getName().indexOf("THIS_REPOS_CLIENT") != -1);
-        assertTrue("ChannelID.getThisClient() returned a channel without " + "application settings in its name: "
-                + client.getName(), client.getName().indexOf("_IS") != -1);
-        assertTrue("ChannelID.getThisClient() returned a channel without "
-                        + "application instance settings in its name: " + client.getName(),
-                client.getName().indexOf("_XXX") != -1);
+                client.getName().indexOf("THIS_REPOS_CLIENT") != -1, "ChannelID.getThisClient() returned a channel without " + "THIS_REPOS_CLIENT in its name: "
+                                + client.getName());
+        assertTrue(client.getName().indexOf("_IS") != -1, "ChannelID.getThisClient() returned a channel without " + "application settings in its name: "
+                        + client.getName());
+        assertTrue(client.getName().indexOf("_XXX") != -1,
+                "ChannelID.getThisClient() returned a channel without "
+                                + "application instance settings in its name: " + client.getName());
     }
 
     /**
@@ -227,7 +227,7 @@ public class ChannelIDTester {
      * ArcRepository application, so this functionality cannot be implemented (or tested).
      */
     @Test
-    @Ignore("no ArcRepository application yet")
+    @Disabled("no ArcRepository application yet")
     public void excludedtesttestALL_ALL_BAsAccess() {
         try {
             Channels.getAllArchives_ALL_BAs();

@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,37 +22,42 @@
  */
 package dk.netarkivet.harvester.datamodel;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.GregorianCalendar;
-import java.util.Iterator;
-import java.util.List;
-
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-
 import dk.netarkivet.common.exceptions.ArgumentNotValid;
 import dk.netarkivet.common.exceptions.PermissionDenied;
 import dk.netarkivet.common.exceptions.UnknownID;
 import dk.netarkivet.common.utils.IteratorUtils;
-import dk.netarkivet.common.utils.SlowTest;
 import dk.netarkivet.testutils.CollectionAsserts;
 import dk.netarkivet.testutils.LogbackRecorder;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.sql.SQLException;
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for the class HarvestDefinitionDAO class.
  */
 public class HarvestDefinitionDAOTester extends DataModelTestCase {
-    @Category(SlowTest.class)
+    /**
+     * Reset the current instance of the DAO.
+     */
+    public static void resetDAO() {
+        HarvestDefinitionDAO.reset();
+    }
+
+    public static void ensureHarvestDefinitionExists(long id) {
+        if (!HarvestDefinitionDAO.getInstance().exists(id)) {
+            try {
+                DataModelTestCase.addHarvestDefinitionToDatabaseWithId(id);
+            } catch (SQLException e) {
+                throw new RuntimeException(e);
+            }
+        }
+    }
+
+    @Tag("SlowTest")
     @Test
     public void testCreateAndRead() {
         HarvestDefinitionDAO hdDAO = HarvestDefinitionDAO.getInstance();
@@ -68,16 +73,16 @@ public class HarvestDefinitionDAOTester extends DataModelTestCase {
         PartialHarvest harvestDef2 = (PartialHarvest) hdDAO2.read(harvestDef.getOid());
 
         /* Verify that saved and loaded data identical */
-        assertEquals("Retrieved data must match stored data", harvestDef.getName(), harvestDef2.getName());
-        assertEquals("Retrieved data must match stored data", harvestDef.getComments(), harvestDef2.getComments());
-        assertEquals("Retrieved data must match stored data", harvestDef.getSubmissionDate(),
-                harvestDef2.getSubmissionDate());
+        assertEquals(harvestDef.getName(), harvestDef2.getName(), "Retrieved data must match stored data");
+        assertEquals(harvestDef.getComments(), harvestDef2.getComments(), "Retrieved data must match stored data");
+        assertEquals(harvestDef.getSubmissionDate(),
+                harvestDef2.getSubmissionDate(), "Retrieved data must match stored data");
         CollectionAsserts.assertIteratorNamedEquals("Retrieved data must match stored data",
                 harvestDef.getDomainConfigurations(), harvestDef2.getDomainConfigurations());
 
-        assertEquals("Retrieved data must match stored data", harvestDef.getSchedule(), harvestDef2.getSchedule());
-        assertEquals("Retrieved data must match stored data", harvestDef.getNextDate(), harvestDef2.getNextDate());
-        assertEquals("Retrieved data must match stored data", harvestDef.getNumEvents(), harvestDef2.getNumEvents());
+        assertEquals(harvestDef.getSchedule(), harvestDef2.getSchedule(), "Retrieved data must match stored data");
+        assertEquals(harvestDef.getNextDate(), harvestDef2.getNextDate(), "Retrieved data must match stored data");
+        assertEquals(harvestDef.getNumEvents(), harvestDef2.getNumEvents(), "Retrieved data must match stored data");
 
         /* Test with FullHarvest */
         FullHarvest fHD1 = HarvestDefinition.createFullHarvest("Full Harvest 1", "Test of full harvest", null, 2000,
@@ -95,20 +100,20 @@ public class HarvestDefinitionDAOTester extends DataModelTestCase {
         FullHarvest fHD2_2 = (FullHarvest) hdDAO2.read(fHD2.getOid());
 
         /* Verify that saved and loaded data identical */
-        assertEquals("Retrieved data must match stored data", fHD2.getName(), fHD2_2.getName());
-        assertEquals("Retrieved data must match stored data", fHD2.getComments(), fHD2_2.getComments());
-        assertEquals("Retrieved data must match stored data", fHD2.getSubmissionDate(), fHD2_2.getSubmissionDate());
+        assertEquals(fHD2.getName(), fHD2_2.getName(), "Retrieved data must match stored data");
+        assertEquals(fHD2.getComments(), fHD2_2.getComments(), "Retrieved data must match stored data");
+        assertEquals(fHD2.getSubmissionDate(), fHD2_2.getSubmissionDate(), "Retrieved data must match stored data");
         CollectionAsserts.assertIteratorNamedEquals("Retrieved data must match stored data",
                 fHD2.getDomainConfigurations(), fHD2_2.getDomainConfigurations());
-        assertEquals("Retrieved data must match stored data", fHD2.getNumEvents(), fHD2_2.getNumEvents());
-        assertEquals("Retrieved data must match stored data", fHD2.getPreviousHarvestDefinition(),
-                fHD2_2.getPreviousHarvestDefinition());
+        assertEquals(fHD2.getNumEvents(), fHD2_2.getNumEvents(), "Retrieved data must match stored data");
+        assertEquals(fHD2.getPreviousHarvestDefinition(),
+                fHD2_2.getPreviousHarvestDefinition(), "Retrieved data must match stored data");
     }
 
     /**
-     * Verify that updating an already modified harvestdefinition throws an exception.
+     * Verify that updating an already modified harvest definition throws an exception.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testOptimisticLocking() {
         HarvestDefinitionDAO hdDAO = HarvestDefinitionDAO.getInstance();
@@ -123,7 +128,7 @@ public class HarvestDefinitionDAOTester extends DataModelTestCase {
         HarvestDefinition harvestDef2 = hdDAO2.read(harvestDef.getOid());
         HarvestDefinition harvestDef3 = hdDAO2.read(harvestDef.getOid());
 
-        assertEquals("The 2 instances should be identical editions", harvestDef2.getEdition(), harvestDef3.getEdition());
+        assertEquals(harvestDef2.getEdition(), harvestDef3.getEdition(), "The 2 instances should be identical editions");
 
         // the first update should succeed
         // Notice that the edition number is incremented even though no changes
@@ -141,15 +146,15 @@ public class HarvestDefinitionDAOTester extends DataModelTestCase {
     /**
      * Check updating of an existing entry.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testUpdate() {
         HarvestDefinitionDAO hdDAO = HarvestDefinitionDAO.getInstance();
         Long oid = Long.valueOf(42);
         HarvestDefinition hd = hdDAO.read(oid);
-        assertEquals("Name should be the original before changing", "Testhøstning", hd.getName());
-        assertEquals("Comments should be the original before changing", "Test dette", hd.getComments());
-        assertTrue("Expecting active definition (default)", hd.getActive());
+        assertEquals("Testhøstning", hd.getName(), "Name should be the original before changing");
+        assertEquals("Test dette", hd.getComments(), "Comments should be the original before changing");
+        assertTrue(hd.getActive(), "Expecting active definition (default)");
 
         hd.setComments("Nu ny og bedre");
         hd.setActive(false);
@@ -172,22 +177,22 @@ public class HarvestDefinitionDAOTester extends DataModelTestCase {
         hdDAO.update(hd);
 
         HarvestDefinition hd2 = hdDAO.read(oid);
-        assertEquals("Name should be the same after changing", "Testhøstning", hd2.getName());
-        assertEquals("Comments should be changed after changing", "Nu ny og bedre", hd2.getComments());
-        assertFalse("Changed to inactive", hd2.getActive());
+        assertEquals("Testhøstning", hd2.getName(), "Name should be the same after changing");
+        assertEquals("Nu ny og bedre", hd2.getComments(), "Comments should be changed after changing");
+        assertFalse(hd2.getActive(), "Changed to inactive");
 
         if (!hd.isSnapShot()) {
             // Check that date was changed
-            assertEquals("nextDate should be changed after changing", testDate, ((PartialHarvest) hd2).getNextDate());
+            assertEquals(testDate, ((PartialHarvest) hd2).getNextDate(), "nextDate should be changed after changing");
         }
         // Check that number of events were changed
-        assertEquals("numEvents should be changed after changing", numEvents, hd2.getNumEvents());
+        assertEquals(numEvents, hd2.getNumEvents(), "numEvents should be changed after changing");
     }
 
     /**
      * Test for bug #120: HD's seem to be missing after creating a new HD.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testMissingHarvestDefinitionAfterCreate() {
         HarvestDefinitionDAO hdDAO = HarvestDefinitionDAO.getInstance();
@@ -201,7 +206,7 @@ public class HarvestDefinitionDAOTester extends DataModelTestCase {
         while (i.hasNext()) {
             l.add(i.next());
         }
-        assertEquals("Should find the harvest definitions available (2 old, 1 new) in " + l, 3, l.size());
+        assertEquals(3, l.size(), "Should find the harvest definitions available (2 old, 1 new) in " + l);
     }
 
     private PartialHarvest makePartialHarvestInstance() {
@@ -223,14 +228,7 @@ public class HarvestDefinitionDAOTester extends DataModelTestCase {
                 "Everybody");
     }
 
-    /**
-     * Reset the current instance of the DAO.
-     */
-    public static void resetDAO() {
-        HarvestDefinitionDAO.reset();
-    }
-
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetHarvestDefinition() throws Exception {
         HarvestDefinitionDAO dao = HarvestDefinitionDAO.getInstance();
@@ -242,18 +240,18 @@ public class HarvestDefinitionDAOTester extends DataModelTestCase {
         }
         HarvestDefinition hd1 = dao.getHarvestDefinition("Testhøstning");
         HarvestDefinition hd2 = dao.read(Long.valueOf(42L));
-        assertEquals("Should read correct harvest defintition", hd2, hd1);
+        assertEquals(hd2, hd1, "Should read correct harvest definition");
         hd2 = dao.read(Long.valueOf(43L));
         hd1 = dao.getHarvestDefinition("Tværhøstning");
-        assertEquals("Should read correct harvest defintition", hd2, hd1);
+        assertEquals(hd2, hd1, "Should read correct harvest definition");
         hd1 = dao.getHarvestDefinition("Ukendt");
-        assertNull("Should get null on no known harvest definition", hd1);
+        assertNull(hd1, "Should get null on no known harvest definition");
     }
 
     /**
      * Test that we obey the editions and doesn't allow update of non-existing HDs. Tests bug #468 as well.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testUpdateEditions() {
         LogbackRecorder lr = LogbackRecorder.startRecorder();
@@ -269,7 +267,7 @@ public class HarvestDefinitionDAOTester extends DataModelTestCase {
         dao.update(hd1);
 
         HarvestDefinition hd3 = dao.read(42L);
-        assertEquals("HD should have updated numevents", 1, hd3.getNumEvents());
+        assertEquals(1, hd3.getNumEvents(), "HD should have updated numevents");
 
         try {
             dao.update(hd2);
@@ -296,7 +294,7 @@ public class HarvestDefinitionDAOTester extends DataModelTestCase {
     /**
      * Test that HDs with null next date can be read and updated. Test for bug #478.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testNullNextDate() {
         HarvestDefinitionDAO dao = HarvestDefinitionDAO.getInstance();
@@ -305,15 +303,15 @@ public class HarvestDefinitionDAOTester extends DataModelTestCase {
         hd1.setNextDate(null);
         dao.update(hd1);
         PartialHarvest hd2 = (PartialHarvest) dao.read(42L);
-        assertEquals("Should be the same HD before and after saving", hd1, hd2);
+        assertEquals(hd1, hd2, "Should be the same HD before and after saving");
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetHarvestRunInfo() throws Exception {
         // Migrate
         TemplateDAO tdao = TemplateDAO.getInstance();
-        assertNotNull("TemplateDAO should never be null", tdao);
+        assertNotNull(tdao, "TemplateDAO should never be null");
         HarvestDefinitionDAO hddao = HarvestDefinitionDAO.getInstance();
 
         ensureHarvestDefinitionExists(TestInfo.HARVESTID);
@@ -350,48 +348,47 @@ public class HarvestDefinitionDAOTester extends DataModelTestCase {
 
         // Should have no info for unharvested HD
         List<HarvestRunInfo> runInfos = hddao.getHarvestRunInfo(43L);
-        assertEquals("Should have no runinfos on unrun hd, not " + runInfos, 0, runInfos.size());
+        assertEquals(0, runInfos.size(), "Should have no runinfos on unrun hd, not " + runInfos);
 
         runInfos = hddao.getHarvestRunInfo(newHd.getOid());
-        assertEquals("Should have info on 4 runs", 4, runInfos.size());
+        assertEquals(4, runInfos.size(), "Should have info on 4 runs");
 
         // Sanity checks
 
         for (HarvestRunInfo runInfo : runInfos) {
-            assertEquals("Should be for hd " + newHd, (Long) newHd.getOid(), (Long) runInfo.getHarvestID());
-            assertEquals("Should have right HD name ", newHd.getName(), runInfo.getHarvestName());
+            assertEquals((Long) newHd.getOid(), (Long) runInfo.getHarvestID(), "Should be for hd " + newHd);
+            assertEquals(newHd.getName(), runInfo.getHarvestName(), "Should have right HD name ");
             assertEquals(
-                    "Job states should sum up",
                     runInfo.getJobCount(),
                     runInfo.getJobCount(JobStatus.NEW) + runInfo.getJobCount(JobStatus.SUBMITTED)
                             + runInfo.getJobCount(JobStatus.STARTED) + runInfo.getJobCount(JobStatus.DONE)
-                            + runInfo.getJobCount(JobStatus.FAILED) + runInfo.getJobCount(JobStatus.RESUBMITTED));
-            assertFalse("Should not have end date without start date",
-                    runInfo.getStartDate() == null && runInfo.getEndDate() != null);
-            assertTrue("If done, stop should be after start", runInfo.getEndDate() == null
-                    || runInfo.getStartDate().before(runInfo.getEndDate()));
+                            + runInfo.getJobCount(JobStatus.FAILED) + runInfo.getJobCount(JobStatus.RESUBMITTED), "Job states should sum up");
+            assertFalse(runInfo.getStartDate() == null && runInfo.getEndDate() != null,
+                    "Should not have end date without start date");
+            assertTrue(runInfo.getEndDate() == null
+                    || runInfo.getStartDate().before(runInfo.getEndDate()), "If done, stop should be after start");
         }
 
         HarvestRunInfo i2 = runInfos.get(3);
-        assertEquals("Should have 21 docs", 21, i2.getDocsHarvested());
-        assertEquals("Should have 200 bytes", 200, i2.getBytesHarvested());
-        assertEquals("Should have 2 done jobs", 2, i2.getJobCount(JobStatus.DONE));
-        assertEquals("Should have no failed jobs", 0, i2.getJobCount(JobStatus.FAILED));
-        assertEquals("Should have 2 jobs total", 2, i2.getJobCount());
-        assertEquals("Should start at minimum date", getDate(2005, 2, 11), i2.getStartDate());
-        assertEquals("Should end at maximum date", getDate(2005, 2, 18), i2.getEndDate());
+        assertEquals(21, i2.getDocsHarvested(), "Should have 21 docs");
+        assertEquals(200, i2.getBytesHarvested(), "Should have 200 bytes");
+        assertEquals(2, i2.getJobCount(JobStatus.DONE), "Should have 2 done jobs");
+        assertEquals(0, i2.getJobCount(JobStatus.FAILED), "Should have no failed jobs");
+        assertEquals(2, i2.getJobCount(), "Should have 2 jobs total");
+        assertEquals(getDate(2005, 2, 11), i2.getStartDate(), "Should start at minimum date");
+        assertEquals(getDate(2005, 2, 18), i2.getEndDate(), "Should end at maximum date");
 
         HarvestRunInfo i4 = runInfos.get(1);
-        assertEquals("Should have 1 jobs total", 1, i4.getJobCount());
-        assertEquals("One job should be submitted", 1, i4.getJobCount(JobStatus.SUBMITTED));
-        assertNull("Should not be marked as started", i4.getStartDate());
-        assertNull("Should not be marked as ended", i4.getEndDate());
+        assertEquals(1, i4.getJobCount(), "Should have 1 jobs total");
+        assertEquals(1, i4.getJobCount(JobStatus.SUBMITTED), "One job should be submitted");
+        assertNull(i4.getStartDate(), "Should not be marked as started");
+        assertNull(i4.getEndDate(), "Should not be marked as ended");
 
         HarvestRunInfo i5 = runInfos.get(0);
-        assertEquals("Should have 2 jobs total", 2, i5.getJobCount());
-        assertEquals("One job should be started", 1, i5.getJobCount(JobStatus.STARTED));
-        assertEquals("Should start at minimum date", getDate(2005, 2, 11), i5.getStartDate());
-        assertNull("Should not be marked as ended", i5.getEndDate());
+        assertEquals(2, i5.getJobCount(), "Should have 2 jobs total");
+        assertEquals(1, i5.getJobCount(JobStatus.STARTED), "One job should be started");
+        assertEquals(getDate(2005, 2, 11), i5.getStartDate(), "Should start at minimum date");
+        assertNull(i5.getEndDate(), "Should not be marked as ended");
     }
 
     /**
@@ -416,7 +413,7 @@ public class HarvestDefinitionDAOTester extends DataModelTestCase {
         return j;
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetSparseDomainConfigurations() throws Exception {
         final HarvestDefinitionDAO hddao = HarvestDefinitionDAO.getInstance();
@@ -428,98 +425,98 @@ public class HarvestDefinitionDAOTester extends DataModelTestCase {
         }
 
         Iterator<SparseDomainConfiguration> it = hddao.getSparseDomainConfigurations(12345L).iterator();
-        assertFalse("Should return empty iterator on unknown HD", it.hasNext());
+        assertFalse(it.hasNext(), "Should return empty iterator on unknown HD");
         it = hddao.getSparseDomainConfigurations(42L).iterator();
-        assertTrue("Should return the config from known HD", it.hasNext());
+        assertTrue(it.hasNext(), "Should return the config from known HD");
         SparseDomainConfiguration sdc = it.next();
-        assertEquals("Should be the right domain", "netarkivet.dk", sdc.getDomainName());
-        assertEquals("Should be the right config", "Dansk_netarkiv_fuld_dybde", sdc.getConfigurationName());
-        assertFalse("Should return no more configs", it.hasNext());
+        assertEquals("netarkivet.dk", sdc.getDomainName(), "Should be the right domain");
+        assertEquals("Dansk_netarkiv_fuld_dybde", sdc.getConfigurationName(), "Should be the right config");
+        assertFalse(it.hasNext(), "Should return no more configs");
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetSparsePartialHarvest() throws Exception {
         final HarvestDefinitionDAO hddao = HarvestDefinitionDAO.getInstance();
         SparsePartialHarvest sph = hddao.getSparsePartialHarvest("Testhøstning");
-        assertTrue("Should find a SparsePartialHarvest for harvestname: " + "Tværhøstning", sph != null);
-        assertEquals("Should be the right partial harvest", Long.valueOf(42L), sph.getOid());
-        assertEquals("Should be the right partial harvest", "Testhøstning", sph.getName());
-        assertEquals("Should be the right partial harvest", true, sph.isActive());
-        assertEquals("Should be the right partial harvest", 1, sph.getEdition());
-        assertEquals("Should be the right partial harvest", null, sph.getNextDate());
-        assertEquals("Should be the right partial harvest", 0, sph.getNumEvents());
-        assertEquals("Should be the right partial harvest", "DefaultSchedule", sph.getScheduleName());
-        assertEquals("Should be the right partial harvest", 1129043502426L, sph.getSubmissionDate().getTime());
-        assertNull("Should be null on unknown", hddao.getSparsePartialHarvest("Fnord"));
+        assertTrue(sph != null, "Should find a SparsePartialHarvest for harvestname: " + "Tværhøstning");
+        assertEquals(Long.valueOf(42L), sph.getOid(), "Should be the right partial harvest");
+        assertEquals("Testhøstning", sph.getName(), "Should be the right partial harvest");
+        assertEquals(true, sph.isActive(), "Should be the right partial harvest");
+        assertEquals(1, sph.getEdition(), "Should be the right partial harvest");
+        assertEquals(null, sph.getNextDate(), "Should be the right partial harvest");
+        assertEquals(0, sph.getNumEvents(), "Should be the right partial harvest");
+        assertEquals("DefaultSchedule", sph.getScheduleName(), "Should be the right partial harvest");
+        assertEquals(1129043502426L, sph.getSubmissionDate().getTime(), "Should be the right partial harvest");
+        assertNull(hddao.getSparsePartialHarvest("Fnord"), "Should be null on unknown");
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetSparsePartialHarvestDefinitions() throws Exception {
         final HarvestDefinitionDAO hddao = HarvestDefinitionDAO.getInstance();
         boolean excludeInactive = true;
         Iterator<SparsePartialHarvest> it = hddao.getSparsePartialHarvestDefinitions(excludeInactive).iterator();
-        assertTrue("Should return iterator of known partial HDs", it.hasNext());
+        assertTrue(it.hasNext(), "Should return iterator of known partial HDs");
         SparsePartialHarvest sph = it.next();
-        assertEquals("Should be the right partial harvest", Long.valueOf(42L), sph.getOid());
-        assertEquals("Should be the right partial harvest", "Testhøstning", sph.getName());
-        assertEquals("Should be the right partial harvest", true, sph.isActive());
-        assertEquals("Should be the right partial harvest", 1, sph.getEdition());
-        assertEquals("Should be the right partial harvest", null, sph.getNextDate());
-        assertEquals("Should be the right partial harvest", 0, sph.getNumEvents());
-        assertEquals("Should be the right partial harvest", "DefaultSchedule", sph.getScheduleName());
-        assertEquals("Should be the right partial harvest", 1129043502426L, sph.getSubmissionDate().getTime());
-        assertFalse("Should return no more hds", it.hasNext());
+        assertEquals(Long.valueOf(42L), sph.getOid(), "Should be the right partial harvest");
+        assertEquals("Testhøstning", sph.getName(), "Should be the right partial harvest");
+        assertEquals(true, sph.isActive(), "Should be the right partial harvest");
+        assertEquals(1, sph.getEdition(), "Should be the right partial harvest");
+        assertEquals(null, sph.getNextDate(), "Should be the right partial harvest");
+        assertEquals(0, sph.getNumEvents(), "Should be the right partial harvest");
+        assertEquals("DefaultSchedule", sph.getScheduleName(), "Should be the right partial harvest");
+        assertEquals(1129043502426L, sph.getSubmissionDate().getTime(), "Should be the right partial harvest");
+        assertFalse(it.hasNext(), "Should return no more hds");
 
         // Deactivate the harvest and verify the HD isn't listed with inactive
         // filter enabled
         hddao.flipActive(sph);
         excludeInactive = false;
-        assertEquals("Should have returned the inactive HD 42L", Long.valueOf(42L), hddao
-                .getSparsePartialHarvestDefinitions(excludeInactive).iterator().next().getOid());
+        assertEquals(Long.valueOf(42L), hddao
+                .getSparsePartialHarvestDefinitions(excludeInactive).iterator().next().getOid(), "Should have returned the inactive HD 42L");
         it = hddao.getSparsePartialHarvestDefinitions(true).iterator();
         if (it.hasNext()) {
-            assertEquals("Should not have returned the inactive HD 42L", Long.valueOf(42L), it.next().getOid());
+            assertEquals(Long.valueOf(42L), it.next().getOid(), "Should not have returned the inactive HD 42L");
         }
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetSparseFullHarvest() throws Exception {
         final HarvestDefinitionDAO hddao = HarvestDefinitionDAO.getInstance();
         final String harvestName = "Tværhøstning";
         SparseFullHarvest sph = hddao.getSparseFullHarvest(harvestName);
-        assertTrue("Should find a SparseFullHarvest for harvestname: " + harvestName, sph != null);
-        assertEquals("Should be the right full harvest", Long.valueOf(43L), sph.getOid());
-        assertEquals("Should be the right full harvest", harvestName, sph.getName());
-        assertEquals("Should be the right full harvest", true, sph.isActive());
-        assertEquals("Should be the right full harvest", 1, sph.getEdition());
-        assertEquals("Should be the right full harvest", 0, sph.getNumEvents());
-        assertEquals("Should be the right object limit", 2000L, sph.getMaxCountObjects());
-        assertEquals("Should be the right byte limit", 500000000, sph.getMaxBytes());
-        assertEquals("Should be the right previous harvest", null, sph.getPreviousHarvestDefinitionOid());
-        assertEquals("Should be the right full harvest", "Test dette", sph.getComments());
+        assertNotNull(sph, "Should find a SparseFullHarvest for harvestname: " + harvestName);
+        assertEquals(Long.valueOf(43L), sph.getOid(), "Should be the right full harvest");
+        assertEquals(harvestName, sph.getName(), "Should be the right full harvest");
+        assertTrue(sph.isActive(), "Should be the right full harvest");
+        assertEquals(1, sph.getEdition(), "Should be the right full harvest");
+        assertEquals(0, sph.getNumEvents(), "Should be the right full harvest");
+        assertEquals(2000L, sph.getMaxCountObjects(), "Should be the right object limit");
+        assertEquals(500000000, sph.getMaxBytes(), "Should be the right byte limit");
+        assertNull(sph.getPreviousHarvestDefinitionOid(), "Should be the right previous harvest");
+        assertEquals("Test dette", sph.getComments(), "Should be the right full harvest");
 
-        assertNull("Should be null on unknown harvestdefinition", hddao.getSparseFullHarvest("Fnord"));
+        assertNull(hddao.getSparseFullHarvest("Fnord"), "Should be null on unknown harvestdefinition");
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetAllSparseFullHarvestDefinitions() throws Exception {
         final HarvestDefinitionDAO hddao = HarvestDefinitionDAO.getInstance();
         Iterator<SparseFullHarvest> it = hddao.getAllSparseFullHarvestDefinitions().iterator();
-        assertTrue("Should return iterator of known full HDs", it.hasNext());
+        assertTrue(it.hasNext(), "Should return iterator of known full HDs");
         SparseFullHarvest sph = it.next();
-        assertEquals("Should be the right partial harvest", Long.valueOf(43L), sph.getOid());
-        assertEquals("Should be the right partial harvest", "Tværhøstning", sph.getName());
-        assertEquals("Should be the right partial harvest", true, sph.isActive());
-        assertEquals("Should be the right partial harvest", 1, sph.getEdition());
-        assertEquals("Should be the right partial harvest", 0, sph.getNumEvents());
-        assertEquals("Should be the right object limit", 2000L, sph.getMaxCountObjects());
-        assertEquals("Should be the right byte limit", 500000000, sph.getMaxBytes());
-        assertEquals("Should be the right previous harvest", null, sph.getPreviousHarvestDefinitionOid());
-        assertFalse("Should return no more hds", it.hasNext());
+        assertEquals(Long.valueOf(43L), sph.getOid(), "Should be the right partial harvest");
+        assertEquals("Tværhøstning", sph.getName(), "Should be the right partial harvest");
+        assertTrue(sph.isActive(), "Should be the right partial harvest");
+        assertEquals(1, sph.getEdition(), "Should be the right partial harvest");
+        assertEquals(0, sph.getNumEvents(), "Should be the right partial harvest");
+        assertEquals(2000L, sph.getMaxCountObjects(), "Should be the right object limit");
+        assertEquals(500000000, sph.getMaxBytes(), "Should be the right byte limit");
+        assertNull(sph.getPreviousHarvestDefinitionOid(), "Should be the right previous harvest");
+        assertFalse(it.hasNext(), "Should return no more hds");
     }
 
     /**
@@ -530,54 +527,62 @@ public class HarvestDefinitionDAOTester extends DataModelTestCase {
         return cal.getTime();
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetHarvestName() throws Exception {
         final HarvestDefinitionDAO hddao = HarvestDefinitionDAO.getInstance();
-        assertEquals("Should find Tværhøstning for ID 42", hddao.read(42L).getName(), hddao.getHarvestName(42L));
-        assertEquals("Should find Tværhøstning for ID 43", hddao.read(43L).getName(), hddao.getHarvestName(43L));
-    }
-    @Category(SlowTest.class)
-    @Test (expected = ArgumentNotValid.class)
-    public void testGetHarvestNameNullHD() {
-        HarvestDefinitionDAO.getInstance().getHarvestName(null);
-    }
-    @Category(SlowTest.class)
-    @Test (expected = UnknownID.class)
-    public void testGetHarvestNameUnknownHD() {
-        HarvestDefinitionDAO.getInstance().getHarvestName(44L);
+        assertEquals(hddao.read(42L).getName(), hddao.getHarvestName(42L), "Should find Tværhøstning for ID 42");
+        assertEquals(hddao.read(43L).getName(), hddao.getHarvestName(43L), "Should find Tværhøstning for ID 43");
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
+    @Test
+    public void testGetHarvestNameNullHD() {
+        assertThrows(ArgumentNotValid.class,
+                () -> HarvestDefinitionDAO.getInstance().getHarvestName(null));
+    }
+
+    @Tag("SlowTest")
+    @Test
+    public void testGetHarvestNameUnknownHD() {
+        assertThrows(UnknownID.class,
+                () -> HarvestDefinitionDAO.getInstance().getHarvestName(44L));
+    }
+
+    @Tag("SlowTest")
     @Test
     public void testIsSnapshot() {
         final HarvestDefinitionDAO hddao = HarvestDefinitionDAO.getInstance();
-        assertFalse("Should find selective harvest for ID 42", hddao.isSnapshot(42L));
-        assertTrue("Should find snapshot harvest for ID 43", hddao.isSnapshot(43L));
-    }
-    @Category(SlowTest.class)
-    @Test (expected = ArgumentNotValid.class)
-    public void testIsSnapshotNullHD() {
-        HarvestDefinitionDAO.getInstance().isSnapshot(null);
-    }
-    @Category(SlowTest.class)
-    @Test (expected = UnknownID.class)
-    public void testIsSnapshotUnknownHD() {
-        HarvestDefinitionDAO.getInstance().isSnapshot(44L);
+        assertFalse(hddao.isSnapshot(42L), "Should find selective harvest for ID 42");
+        assertTrue(hddao.isSnapshot(43L), "Should find snapshot harvest for ID 43");
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
+    @Test
+    public void testIsSnapshotNullHD() {
+        assertThrows(ArgumentNotValid.class,
+                () -> HarvestDefinitionDAO.getInstance().isSnapshot(null));
+    }
+
+    @Tag("SlowTest")
+    @Test
+    public void testIsSnapshotUnknownHD() {
+        assertThrows(UnknownID.class,
+                () -> HarvestDefinitionDAO.getInstance().isSnapshot(44L));
+    }
+
+    @Tag("SlowTest")
     @Test
     public void testGetDomains() {
         HarvestDefinitionDAO hddao = HarvestDefinitionDAO.getInstance();
         List<String> domains = hddao.getListOfDomainsOfHarvestDefinition(TestInfo.DEFAULT_HARVEST_NAME);
-        assertTrue("List of domains in harvestdefinition '" + TestInfo.DEFAULT_HARVEST_NAME + "' shouldn't be null",
-                domains != null);
-        assertTrue("List of domains in harvestdefinition '" + TestInfo.DEFAULT_HARVEST_NAME + "' should be 0 but was "
-                + domains.size(), domains.size() == 0);
+        assertTrue(domains != null,
+                "List of domains in harvestdefinition '" + TestInfo.DEFAULT_HARVEST_NAME + "' shouldn't be null");
+        assertTrue(domains.size() == 0, "List of domains in harvestdefinition '" + TestInfo.DEFAULT_HARVEST_NAME + "' should be 0 but was "
+                + domains.size());
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testExists() {
         final HarvestDefinitionDAO hddao = HarvestDefinitionDAO.getInstance();
@@ -585,24 +590,28 @@ public class HarvestDefinitionDAOTester extends DataModelTestCase {
         long harvestexistsnotid = 44L;
         String nameShouldExist = hddao.getHarvestName(harvestexistsid);
         String nameShouldNotExist = "Ciceros collected works";
-        assertTrue("Should exist harvest w/ name " + nameShouldExist, hddao.exists(nameShouldExist));
-        assertFalse("Should not exist harvest w/ name " + nameShouldNotExist, hddao.exists(nameShouldNotExist));
-        assertTrue("Should exist harvest w/ id " + harvestexistsid, hddao.exists(harvestexistsid));
-        assertFalse("Should not exist harvest w/ id " + harvestexistsnotid, hddao.exists(harvestexistsnotid));
+        assertTrue(hddao.exists(nameShouldExist), "Should exist harvest w/ name " + nameShouldExist);
+        assertFalse(hddao.exists(nameShouldNotExist), "Should not exist harvest w/ name " + nameShouldNotExist);
+        assertTrue(hddao.exists(harvestexistsid), "Should exist harvest w/ id " + harvestexistsid);
+        assertFalse(hddao.exists(harvestexistsnotid), "Should not exist harvest w/ id " + harvestexistsnotid);
 
     }
-    @Category(SlowTest.class)
-    @Test (expected = ArgumentNotValid.class)
+
+    @Tag("SlowTest")
+    @Test
     public void testExistsWithNullName() {
-        HarvestDefinitionDAO.getInstance().exists((String)null);
-    }
-    @Category(SlowTest.class)
-    @Test (expected = ArgumentNotValid.class)
-    public void testExistsWithEmptyName() {
-        HarvestDefinitionDAO.getInstance().exists("");
+        assertThrows(ArgumentNotValid.class,
+                () -> HarvestDefinitionDAO.getInstance().exists((String) null));
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
+    @Test
+    public void testExistsWithEmptyName() {
+        assertThrows(ArgumentNotValid.class,
+                () -> HarvestDefinitionDAO.getInstance().exists(""));
+    }
+
+    @Tag("SlowTest")
     @Test
     public void testRemoveDomainConfiguration() {
         HarvestDefinitionDAO hddao = HarvestDefinitionDAO.getInstance();
@@ -613,16 +622,16 @@ public class HarvestDefinitionDAOTester extends DataModelTestCase {
         }
         PartialHarvest ph = (PartialHarvest) hd;
         List<DomainConfiguration> configList = IteratorUtils.toList(ph.getDomainConfigurations());
-        assertTrue("Should exist domainfigurations, but doesn't", configList.size() > 0);
+        assertTrue(configList.size() > 0, "Should exist domainfigurations, but doesn't");
         int configsize = configList.size();
         DomainConfiguration dc = configList.get(0);
         hddao.removeDomainConfiguration(ph.getOid(), new SparseDomainConfiguration(dc));
         PartialHarvest ph1 = (PartialHarvest) hddao.read(partialharvestId);
         configList = IteratorUtils.toList(ph1.getDomainConfigurations());
-        assertTrue("DC should have been removed", configList.size() == configsize - 1);
+        assertTrue(configList.size() == configsize - 1, "DC should have been removed");
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testUpdateNextDate() {
         HarvestDefinitionDAO hddao = HarvestDefinitionDAO.getInstance();
@@ -635,15 +644,6 @@ public class HarvestDefinitionDAOTester extends DataModelTestCase {
         Date now = new Date();
         hddao.updateNextdate(ph.getOid(), now);
         PartialHarvest ph1 = (PartialHarvest) hddao.read(partialharvestId);
-        assertTrue("The date should have been updated in the database", ph1.getNextDate().equals(now));
-    }
-    public static void ensureHarvestDefinitionExists(long id) {
-        if (!HarvestDefinitionDAO.getInstance().exists(id)) {
-            try {
-                DataModelTestCase.addHarvestDefinitionToDatabaseWithId(id);
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
-            }
-        }
+        assertTrue(ph1.getNextDate().equals(now), "The date should have been updated in the database");
     }
 }

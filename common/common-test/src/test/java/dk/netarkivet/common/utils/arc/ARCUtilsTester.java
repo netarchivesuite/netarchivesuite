@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - common - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,40 +22,28 @@
  */
 package dk.netarkivet.common.utils.arc;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.io.PrintStream;
-import java.util.Date;
-import java.util.Iterator;
-import java.util.concurrent.atomic.AtomicInteger;
-
-import org.archive.format.arc.ARCConstants;
-import org.archive.io.ArchiveReader;
-import org.archive.io.ArchiveRecord;
-import org.archive.io.ArchiveRecordHeader;
-import org.archive.io.WriterPoolSettings;
-import org.archive.io.arc.ARCReader;
-import org.archive.io.arc.ARCReaderFactory;
-import org.archive.io.arc.ARCRecord;
-import org.archive.io.arc.ARCWriter;
-import org.archive.io.arc.WriterPoolSettingsData;
-import org.archive.util.ArchiveUtils;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 import dk.netarkivet.common.exceptions.ArgumentNotValid;
 import dk.netarkivet.common.exceptions.IOFailure;
 import dk.netarkivet.common.utils.FileUtils;
 import dk.netarkivet.testutils.FileAsserts;
 import dk.netarkivet.testutils.TestFileUtils;
+import org.archive.format.arc.ARCConstants;
+import org.archive.io.ArchiveReader;
+import org.archive.io.ArchiveRecord;
+import org.archive.io.ArchiveRecordHeader;
+import org.archive.io.WriterPoolSettings;
+import org.archive.io.arc.*;
+import org.archive.util.ArchiveUtils;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.*;
+import java.util.Date;
+import java.util.Iterator;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for class ARCUtils.
@@ -70,12 +58,36 @@ public class ARCUtilsTester {
     private static File INPUT_2_ARC = new File(TestInfo.WORKING_DIR, "input-2.arc");
     private static File INPUT_3_ARC = new File(TestInfo.WORKING_DIR, "input-3.arc");
 
-    @Before
+    /**
+     * Encapsulate ARCWriter creation for test-purposes.
+     *
+     * @param stream  the PrintStream
+     * @param arcfile the destination arcfile
+     * @return new ARCWriter
+     * @throws IOException
+     */
+    public static ARCWriter getTestARCWriter(PrintStream stream, File arcfile) throws IOException {
+    	/*
+        return new ARCWriter(new AtomicInteger(), stream, arcfile, false, // Don't
+                // compress
+                ArchiveUtils.get14DigitDate(System.currentTimeMillis()), // Use
+                // current
+                // time
+                null // No particular file metadata to add
+        );
+        */
+        WriterPoolSettings settings = new WriterPoolSettingsData(
+                ARCConstants.ARC_FILE_EXTENSION, null, ARCConstants.DEFAULT_MAX_ARC_FILE_SIZE, false, null, null);
+        return new ARCWriter(new AtomicInteger(), stream, arcfile, settings);
+
+    }
+
+    @BeforeEach
     public void setUp() throws Exception {
         TestFileUtils.copyDirectoryNonCVS(TestInfo.ORIGINALS_DIR, TestInfo.WORKING_DIR);
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         FileUtils.removeRecursively(TestInfo.WORKING_DIR);
     }
@@ -200,7 +212,7 @@ public class ARCUtilsTester {
         if (ar == null) {
             fail("required record not found");
         }
-        assertEquals("inserted record has wrong date in header", "20060203105426", ar.getHeader().getDate());
+        assertEquals("20060203105426", ar.getHeader().getDate(), "inserted record has wrong date in header");
     }
 
     private ArchiveRecord findFirstRecordWithUri(File f, String uri) throws IOException {
@@ -258,18 +270,15 @@ public class ARCUtilsTester {
         String headerDate = record.getHeader().getDate();
         Date recordDate = ArchiveUtils.getDate(headerDate);
         Date lastModifiedDate = new Date(lastmodified);
-        assertEquals("Lastmodified of inserted file should be same as getHeader().getDate()", lastModifiedDate, recordDate);
+        assertEquals(lastModifiedDate, recordDate, "Lastmodified of inserted file should be same as getHeader().getDate()");
 
 
         // Verify, that payload object is identical with INPUT_1_ARC
         OutputStream os = new FileOutputStream(OUTFILE1_ARC);
         record.dump(os);
-        assertEquals("inserted record should have same size as dumped record", OUTFILE1_ARC.length(),
-                INPUT_1_ARC.length());
-        assertTrue(
-                "inserted record should have same contents as dumped record",
-                FileUtils.readFile(OUTFILE1_ARC.getAbsoluteFile()).equals(
-                        FileUtils.readFile(INPUT_1_ARC.getAbsoluteFile())));
+        assertEquals(OUTFILE1_ARC.length(),
+                INPUT_1_ARC.length(), "inserted record should have same size as dumped record");
+        assertEquals(FileUtils.readFile(OUTFILE1_ARC.getAbsoluteFile()), FileUtils.readFile(INPUT_1_ARC.getAbsoluteFile()), "inserted record should have same contents as dumped record");
     }
 
     /**
@@ -283,9 +292,9 @@ public class ARCUtilsTester {
         aw.close();
         ARCReader r = ARCReaderFactory.get(OUTFILE_ARC);
         ArchiveRecordHeader arh = r.iterator().next().getHeader();
-        assertFalse("Date in ARC header should never be the string 'null'", arh.getDate().equals("null"));
+        assertFalse(arh.getDate().equals("null"), "Date in ARC header should never be the string 'null'");
         // todo: check that written date is close to current date
-        assertTrue("Header-mimetype should be text/plain", arh.getMimetype().equals("text/plain"));
+        assertEquals("text/plain", arh.getMimetype(), "Header-mimetype should be text/plain");
     }
 
     /**
@@ -302,33 +311,9 @@ public class ARCUtilsTester {
         aw.close();
         ARCReader r = ARCReaderFactory.get(OUTFILE_ARC);
         ArchiveRecordHeader arh = r.iterator().next().getHeader();
-        assertFalse("Date in ARC header should never be the string 'null'", arh.getDate().equals("null"));
+        assertFalse(arh.getDate().equals("null"), "Date in ARC header should never be the string 'null'");
         // todo: check that written date is close to current date
-        assertTrue("Header-mimetype should be text/plain", arh.getMimetype().equals("text/plain"));
-    }
-
-    /**
-     * Encapsulate ARCWriter creation for test-purposes.
-     *
-     * @param stream the PrintStream
-     * @param arcfile the destination arcfile
-     * @return new ARCWriter
-     * @throws IOException
-     */
-    public static ARCWriter getTestARCWriter(PrintStream stream, File arcfile) throws IOException {
-    	/*
-        return new ARCWriter(new AtomicInteger(), stream, arcfile, false, // Don't
-                // compress
-                ArchiveUtils.get14DigitDate(System.currentTimeMillis()), // Use
-                // current
-                // time
-                null // No particular file metadata to add
-        );
-        */
-        WriterPoolSettings settings = new WriterPoolSettingsData(
-        		ARCConstants.ARC_FILE_EXTENSION, null, ARCConstants.DEFAULT_MAX_ARC_FILE_SIZE, false, null, null);
-        return new ARCWriter(new AtomicInteger(), stream, arcfile, settings);
-
+        assertTrue(arh.getMimetype().equals("text/plain"), "Header-mimetype should be text/plain");
     }
 
 }

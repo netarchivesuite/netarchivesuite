@@ -1,9 +1,9 @@
 package dk.netarkivet.common.utils.warc;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -17,13 +17,13 @@ import org.archive.io.ArchiveReader;
 import org.archive.io.ArchiveRecord;
 import org.archive.io.arc.ARCRecord;
 import org.archive.io.warc.WARCReaderFactory;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.common.distribute.arcrepository.BitarchiveRecord;
 import dk.netarkivet.common.utils.service.WarcRecordClient;
 
-@Ignore
+@Disabled
 public class WarcRecordClientTester {
 
     /**
@@ -38,8 +38,8 @@ public class WarcRecordClientTester {
         final URI  baseUri = new URI("http://localhost:8883/cgi-bin2/py1.cgi");
         WarcRecordClient warcRecordClient = new WarcRecordClient(baseUri);
         BitarchiveRecord bitarchiveRecord = warcRecordClient.getBitarchiveRecord("10-4-20161218234343407-00000-kb-test-har-003.kb.dk.warc.gz", 3442L);
-        assertNotNull("Should have non null BitarchiveRecord", bitarchiveRecord);
-        assertTrue("Expect a non-zero length bitarchiveRecord",IOUtils.toByteArray(bitarchiveRecord.getData()).length > 100);
+        assertNotNull(bitarchiveRecord,"Should have non null BitarchiveRecord");
+        assertTrue(IOUtils.toByteArray(bitarchiveRecord.getData()).length > 100, "Expect a non-zero length bitarchiveRecord");
     }
 
     // test read first existing warc record from file thisisa.warc
@@ -78,7 +78,7 @@ public class WarcRecordClientTester {
         BitarchiveRecord warcRecord  = warcRecordClient.getBitarchiveRecord(filename, offset);
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         warcRecord.getData(baos);
-        assertTrue("Should have significant data", baos.size() > 10);
+        assertTrue(baos.size() > 10, "Should have significant data");
     }
 
     @Test
@@ -89,10 +89,10 @@ public class WarcRecordClientTester {
         WarcRecordClient warcRecordClient = new WarcRecordClient(HOST);
         for (int i = 0; i < 40; i++) {
             BitarchiveRecord bitarchiveRecord = warcRecordClient.getBitarchiveRecord(filename, offset);
-            assertNotNull("Expect non null record", bitarchiveRecord);
+            assertNotNull(bitarchiveRecord,"Expect non null record");
             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
             bitarchiveRecord.getData(byteArrayOutputStream);
-            assertTrue("Expect significantly sized output", byteArrayOutputStream.toByteArray().length > 10);
+            assertTrue(byteArrayOutputStream.toByteArray().length > 10, "Expect significantly sized output");
             System.out.println(i);
         }
     }
@@ -114,7 +114,7 @@ public class WarcRecordClientTester {
             System.out.println("Nullpointer Exception caused by offset errror");
             fail = true;
         }
-        assertFalse("Exception", fail);
+        assertFalse(fail, "Exception");
     }
 
     // ************** Negative tests ****************
@@ -135,7 +135,7 @@ public class WarcRecordClientTester {
                 System.out.println(("Error in reading arc record"));
                 fail = true;
             }
-        assertTrue("Exception", fail);
+        assertTrue(fail, "Exception");
     }
 
     // Test for offset not atFirstRecord
@@ -165,7 +165,7 @@ public class WarcRecordClientTester {
             System.out.println(("Error in reading arc record"));
             fail = true;
         }
-        assertTrue("Exception", fail);
+        assertTrue(fail, "Exception");
     }
 
     // Testing for invalid offset
@@ -224,7 +224,7 @@ public class WarcRecordClientTester {
             fail = true;
             System.out.println(Boolean.parseBoolean("Expect IOException: " + e.getMessage()));
         }
-        assertTrue("Exception: ", fail);
+        assertTrue(fail, "Exception: ");
     }
 
     @Test
@@ -236,7 +236,7 @@ public class WarcRecordClientTester {
         BitarchiveRecord bitarchiveRecord = warcRecordClient.getBitarchiveRecord(filename, offset);
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         bitarchiveRecord.getData(baos);
-        assertTrue("Should have non-zero length output", baos.size() > 10);
+        assertTrue(baos.size() > 10, "Should have non-zero length output");
     }
 
 }

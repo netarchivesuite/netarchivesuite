@@ -2,50 +2,25 @@
  * #%L
  * Netarchivesuite - common - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
  * #L%
  */
 package dk.netarkivet.common.distribute;
-
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.io.Serializable;
-import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
-import java.util.Enumeration;
-import java.util.Map;
-
-import javax.jms.Destination;
-import javax.jms.JMSException;
-import javax.jms.MapMessage;
-import javax.jms.Message;
-import javax.jms.MessageConsumer;
-import javax.jms.MessageListener;
-import javax.jms.MessageProducer;
-import javax.jms.ObjectMessage;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 import dk.netarkivet.common.CommonSettings;
 import dk.netarkivet.common.exceptions.ArgumentNotValid;
@@ -55,26 +30,37 @@ import dk.netarkivet.common.utils.Settings;
 import dk.netarkivet.testutils.preconfigured.MockupJMS;
 import dk.netarkivet.testutils.preconfigured.PreventSystemExit;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import javax.jms.*;
+import java.io.Serializable;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.Enumeration;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests JMSConnection, the class that handles all JMS operations for Netarkivet.
  */
 @SuppressWarnings({"unchecked", "rawtypes", "unused", "serial"})
 public class JMSConnectionTester {
-    private SecurityManager originalSecurityManager;
-
     ReloadSettings rs = new ReloadSettings();
     PreventSystemExit pse = new PreventSystemExit();
     MockupJMS mj = new MockupJMS();
+    private SecurityManager originalSecurityManager;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         rs.setUp();
         pse.setUp();
         mj.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         mj.tearDown();
         pse.tearDown();
@@ -88,8 +74,8 @@ public class JMSConnectionTester {
     public void testFakeJMSConnection() {
         JMSConnectionMockupMQ.useJMSConnectionMockupMQ();
 
-        assertTrue("Fake JMS connection must be of type JMSConnectionMockupMQ",
-                JMSConnectionFactory.getInstance() instanceof JMSConnectionMockupMQ);
+        assertTrue(JMSConnectionFactory.getInstance() instanceof JMSConnectionMockupMQ,
+                "Fake JMS connection must be of type JMSConnectionMockupMQ");
     }
 
     /**
@@ -223,18 +209,18 @@ public class JMSConnectionTester {
         /**
          * The actual test.
          */
-        assertEquals("Server should not have received any messages", 0, serverErrorQueue.msgReceived);
-        assertEquals("Server should not have received any messages", 0, serverTheBamonQueue.msgReceived);
-        assertEquals("Server should not have received any messages", 0, serverTheArcreposQueue.msgReceived);
+        assertEquals(0, serverErrorQueue.msgReceived, "Server should not have received any messages");
+        assertEquals(0, serverTheBamonQueue.msgReceived, "Server should not have received any messages");
+        assertEquals(0, serverTheArcreposQueue.msgReceived, "Server should not have received any messages");
 
         NetarkivetMessage msg = new TestMessage(Channels.getTheRepos(), Channels.getTheBamon(), "testMSG");
         con.resend(msg, Channels.getError());
 
         ((JMSConnectionMockupMQ) con).waitForConcurrentTasksToFinish();
 
-        assertEquals("Server should not have received any messages", 0, serverTheArcreposQueue.msgReceived);
-        assertEquals("Server should not have received any messages", 0, serverTheBamonQueue.msgReceived);
-        assertEquals("Server should have received 1 message", 1, serverErrorQueue.msgReceived);
+        assertEquals(0, serverTheArcreposQueue.msgReceived, "Server should not have received any messages");
+        assertEquals(0, serverTheBamonQueue.msgReceived, "Server should not have received any messages");
+        assertEquals(1, serverErrorQueue.msgReceived, "Server should have received 1 message");
     }
 
     /**
@@ -249,8 +235,8 @@ public class JMSConnectionTester {
          */
         Settings.set(CommonSettings.JMS_BROKER_CLASS, "dk.netarkivet.common.distribute.JMSConnectionMockupMQ");
         JMSConnection con = JMSConnectionFactory.getInstance();
-        assertTrue("Should have started the queue connection",
-                ((JMSConnectionMockupMQ.TestConnection) con.connection).isStarted);
+        assertTrue(((JMSConnectionMockupMQ.TestConnection) con.connection).isStarted,
+                "Should have started the queue connection");
     }
 
     @Test
@@ -271,11 +257,11 @@ public class JMSConnectionTester {
         JMSConnectionMockupMQ.TestMessageProducer queueSender = (JMSConnectionMockupMQ.TestMessageProducer) con.producers
                 .get(sendName);
 
-        assertNotNull("Should have created a sender for " + sendName, queueSender);
+        assertNotNull(queueSender, "Should have created a sender for " + sendName);
         ObjectMessage sentSerialMsg = queueSender.messages.get(0);
-        assertNotNull("Should have a sent message", sentSerialMsg);
-        assertEquals("Received message should be the same as was sent", sentSerialMsg.getObject(), msg);
-        assertNotNull("Message should now have an id", msg.getID());
+        assertNotNull(sentSerialMsg, "Should have a sent message");
+        assertEquals(sentSerialMsg.getObject(), msg, "Received message should be the same as was sent");
+        assertNotNull(msg.getID(), "Message should now have an id");
     }
 
     @Test
@@ -297,11 +283,11 @@ public class JMSConnectionTester {
         JMSConnectionMockupMQ.TestMessageProducer topicPublisher = (JMSConnectionMockupMQ.TestMessageProducer) publishersMap
                 .get(sendName);
 
-        assertNotNull("Should have created a publisher for " + sendName, topicPublisher);
+        assertNotNull(topicPublisher, "Should have created a publisher for " + sendName);
         ObjectMessage sentSerialMsg = topicPublisher.messages.get(0);
-        assertNotNull("Should have a published message", sentSerialMsg);
-        assertEquals("Received message should be the same as was published", sentSerialMsg.getObject(), msg);
-        assertNotNull("Message should now have an id", msg.getID());
+        assertNotNull(sentSerialMsg, "Should have a published message");
+        assertEquals(sentSerialMsg.getObject(), msg, "Received message should be the same as was published");
+        assertNotNull(msg.getID(), "Message should now have an id");
     }
 
     @Test
@@ -332,19 +318,19 @@ public class JMSConnectionTester {
         con.setListener(anyBa, listener1);
         Map<String, MessageConsumer> consumerMap = con.consumers;
         MessageConsumer messageConsumer = consumerMap.get(anyBa.getName() + "##listener1");
-        assertEquals("Should have added listener for queue", listener1, messageConsumer.getMessageListener());
+        assertEquals(listener1, messageConsumer.getMessageListener(), "Should have added listener for queue");
 
         ChannelID allBa = Channels.getAllBa();
         con.setListener(allBa, listener2);
         messageConsumer = consumerMap.get(allBa.getName() + "##listener2");
-        assertEquals("Should have added listener for topic", listener2, messageConsumer.getMessageListener());
+        assertEquals(listener2, messageConsumer.getMessageListener(), "Should have added listener for topic");
 
         con.removeListener(anyBa, listener1);
-        assertFalse("Should have lost the listener", consumerMap.containsKey(anyBa.getName() + "##listener1"));
+        assertFalse(consumerMap.containsKey(anyBa.getName() + "##listener1"), "Should have lost the listener");
         messageConsumer = consumerMap.get(allBa.getName() + "##listener2");
-        assertEquals("Should still have listener for topic", listener2, messageConsumer.getMessageListener());
+        assertEquals(listener2, messageConsumer.getMessageListener(), "Should still have listener for topic");
         con.setListener(anyBa, listener1);
-        assertEquals("Should have two listeners now", 2, consumerMap.size());
+        assertEquals(2, consumerMap.size(), "Should have two listeners now");
     }
 
     @Test
@@ -359,11 +345,11 @@ public class JMSConnectionTester {
                 return "ourListener";
             }
         };
-        assertEquals("Should have expected key for topic", Channels.getAllBa().getName() + "##" + listener.toString(),
-                JMSConnection.getConsumerKey(Channels.getAllBa().getName(), listener));
-        assertEquals("Should have expected key for queue",
+        assertEquals(Channels.getAllBa().getName() + "##" + listener.toString(),
+                JMSConnection.getConsumerKey(Channels.getAllBa().getName(), listener), "Should have expected key for topic");
+        assertEquals(
                 Channels.getTheBamon().getName() + "##" + listener.toString(),
-                JMSConnection.getConsumerKey(Channels.getTheBamon().getName(), listener));
+                JMSConnection.getConsumerKey(Channels.getTheBamon().getName(), listener), "Should have expected key for queue");
     }
 
     @Test
@@ -386,12 +372,12 @@ public class JMSConnectionTester {
 
         String replyName = Channels.getTheBamon().getName();
         queueSender = (JMSConnectionMockupMQ.TestMessageProducer) sendersMap.get(replyName);
-        assertNotNull("Should have a sender for " + replyName, queueSender);
+        assertNotNull(queueSender, "Should have a sender for " + replyName);
 
         ObjectMessage receivedSerialMsg = queueSender.messages.get(0);
         NetarkivetMessage received = (NetarkivetMessage) receivedSerialMsg.getObject();
-        assertEquals("Should have sent a message on " + queueSender, received, msg);
-        assertFalse("Message should now be notOk", received.isOk());
+        assertEquals(received, msg, "Should have sent a message on " + queueSender);
+        assertFalse(received.isOk(), "Message should now be notOk");
 
         msg = new TestMessage(Channels.getTheRepos(), Channels.getTheBamon(), "testMSG");
         try {
@@ -412,7 +398,7 @@ public class JMSConnectionTester {
     private void assertMethodIsFinal(Class aClass, String name, Class[] parameterTypes) {
         try {
             Method m = aClass.getMethod(name, parameterTypes);
-            assertTrue(name + "() in JMSConnection is not declared final!", Modifier.isFinal(m.getModifiers()));
+            assertTrue(Modifier.isFinal(m.getModifiers()), name + "() in JMSConnection is not declared final!");
         } catch (Exception e) {
             fail("Method " + name + " in JMSConnection doesn't exist!");
         }
@@ -425,7 +411,7 @@ public class JMSConnectionTester {
 
         /*
          * (non-Javadoc)
-         * 
+         *
          * @see javax.jms.MessageListener#onMessage(javax.jms.Message)
          */
         public void onMessage(Message msg) {
@@ -551,11 +537,11 @@ public class JMSConnectionTester {
         public void setJMSCorrelationIDAsBytes(byte[] arg0) throws JMSException {
         }
 
-        public void setJMSCorrelationID(String arg0) throws JMSException {
-        }
-
         public String getJMSCorrelationID() throws JMSException {
             return null;
+        }
+
+        public void setJMSCorrelationID(String arg0) throws JMSException {
         }
 
         public Destination getJMSReplyTo() throws JMSException {

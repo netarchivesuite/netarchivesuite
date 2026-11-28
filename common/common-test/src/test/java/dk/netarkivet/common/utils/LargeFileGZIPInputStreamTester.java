@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - common - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,16 +22,14 @@
  */
 package dk.netarkivet.common.utils;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.fail;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 
-import org.junit.After;
-import org.junit.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test the worked-around GZIPInputStream on some small files.
@@ -41,7 +39,7 @@ public class LargeFileGZIPInputStreamTester {
     private final static File ORIGINALS = new File(BASE_DIR, "data");
     private final static File WORKING = new File(BASE_DIR, "working");
 
-    @After
+    @AfterEach
     public void tearDown() {
         FileUtils.removeRecursively(WORKING);
     }
@@ -58,9 +56,9 @@ public class LargeFileGZIPInputStreamTester {
         LargeFileGZIPInputStream largeFileGZIPInputStream = new LargeFileGZIPInputStream(new FileInputStream(new File(
                 ORIGINALS, "smallFile/smallFile.gz")));
         byte[] buffer = new byte[10];
-        assertEquals("Should read 5 bytes", 5, largeFileGZIPInputStream.read(buffer));
-        assertEquals("Should be the right string", "test\n", new String(buffer, 0, 5));
-        assertEquals("Should be at EOF", -1, largeFileGZIPInputStream.read(buffer));
+        assertEquals(5, largeFileGZIPInputStream.read(buffer), "Should read 5 bytes");
+        assertEquals("test\n", new String(buffer, 0, 5), "Should be the right string");
+        assertEquals(-1, largeFileGZIPInputStream.read(buffer), "Should be at EOF");
 
         int bytesRead;
 
@@ -74,8 +72,8 @@ public class LargeFileGZIPInputStreamTester {
             largeFileGZIPInputStream.close();
             fail("Should throw exception on wrong CRC");
         } catch (IOException e) {
-            assertEquals("Must be the right exception, not " + ExceptionUtils.getStackTrace(e), "Corrupt GZIP trailer",
-                    e.getMessage());
+            assertEquals("Corrupt GZIP trailer",
+                    e.getMessage(), "Must be the right exception, not " + ExceptionUtils.getStackTrace(e));
             // expected
         }
 
@@ -89,8 +87,8 @@ public class LargeFileGZIPInputStreamTester {
             largeFileGZIPInputStream.close();
             fail("Should throw exception on wrong Length");
         } catch (IOException e) {
-            assertEquals("Must be the right exception, not " + ExceptionUtils.getStackTrace(e), "Corrupt GZIP trailer",
-                    e.getMessage());
+            assertEquals("Corrupt GZIP trailer",
+                    e.getMessage(), "Must be the right exception, not " + ExceptionUtils.getStackTrace(e));
             // expected
         }
 

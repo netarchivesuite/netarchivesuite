@@ -1,12 +1,12 @@
 package dk.netarkivet.harvester.datamodel;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.common.exceptions.ArgumentNotValid;
 import dk.netarkivet.common.exceptions.IllegalState;
@@ -25,7 +25,7 @@ public class H3HeritrixTemplateTester {
 	    File basedir = new File(url.getFile());
 	    File beansWithPlaceholders = new File(basedir, correctTemplateName);
 		H3HeritrixTemplate template = new H3HeritrixTemplate(100L, FileUtils.readFile(beansWithPlaceholders));
-		assertTrue("Should be dedup enabled.", template.IsDeduplicationEnabled());
+		assertTrue(template.IsDeduplicationEnabled(), "Should be dedup enabled.");
 	}
 
 	@Test
@@ -34,13 +34,13 @@ public class H3HeritrixTemplateTester {
 	    File basedir = new File(url.getFile());
 	    File beansWithPlaceholders = new File(basedir, incorrectTemplateName);
 		H3HeritrixTemplate template = new H3HeritrixTemplate(100L, FileUtils.readFile(beansWithPlaceholders));
-		assertFalse("Should not be dedup enabled", template.IsDeduplicationEnabled());
+		assertFalse(template.IsDeduplicationEnabled(), "Should not be dedup enabled");
 	}
 
 	@Test
 	public void testArchiveFilePrefixSetter() {
 		URL url = this.getClass().getClassLoader().getResource("heritrix3");
-		assertFalse("Link til Heritrix3 ressources is broken", url == null);
+		assertFalse(url == null, "Link til Heritrix3 ressources is broken");
 	    File basedir = new File(url.getFile());
 	    //System.out.println("Heritrix3-ressources found at: " + file.getAbsolutePath());
 	    File beansWithNoPlaceholders = new File(basedir, incorrectTemplateName);
@@ -48,8 +48,8 @@ public class H3HeritrixTemplateTester {
 	    
 		HeritrixTemplate tBad = HeritrixTemplate.read(beansWithNoPlaceholders);
 		HeritrixTemplate tOk = HeritrixTemplate.read(beansWithPlaceholders);
-		assertTrue(tOk instanceof H3HeritrixTemplate);
-		assertTrue(tBad instanceof H3HeritrixTemplate);
+        assertInstanceOf(H3HeritrixTemplate.class, tOk);
+        assertInstanceOf(H3HeritrixTemplate.class, tBad);
 		try {
 			H3HeritrixTemplate h3Template = (H3HeritrixTemplate) tBad;
 			h3Template.setArchiveFilePrefix(basicArchiveFilePrefix);
@@ -69,7 +69,7 @@ public class H3HeritrixTemplateTester {
 	@Test
 	public void test() {
 		URL url = this.getClass().getClassLoader().getResource("heritrix3");
-		assertFalse("Link til Heritrix3 ressources is broken", url == null);
+		assertFalse(url == null, "Link til Heritrix3 ressources is broken");
 	    File basedir = new File(url.getFile());
 		File beansWithOutH3Signature = new File(basedir, incorrectSignature);
 		try { 

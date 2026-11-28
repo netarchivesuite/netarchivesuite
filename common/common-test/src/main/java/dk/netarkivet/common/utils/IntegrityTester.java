@@ -23,7 +23,7 @@
 
 package dk.netarkivet.common.utils;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -36,8 +36,8 @@ import java.io.OutputStream;
 import java.util.zip.GZIPOutputStream;
 
 import org.apache.commons.io.IOUtils;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.common.CommonSettings;
 import dk.netarkivet.common.Constants;
@@ -51,7 +51,7 @@ import dk.netarkivet.testutils.preconfigured.ReloadSettings;
 /**
  * Integrity tests for the package dk.netarkivet.common.utils.
  */
-@Ignore("Needs to be run in deploy-test module according to junit 3 test suite")
+@Disabled("Needs to be run in deploy-test module according to junit 3 test suite")
 public class IntegrityTester {
     ReloadSettings rs = new ReloadSettings();
     private static final File BASE_DIR = new File("tests/dk/netarkivet/common/utils");
@@ -114,7 +114,7 @@ public class IntegrityTester {
             FileUtils.copyDirectory(SUBDIR, SUBDIR2);
             File file1 = new File(SUBDIR, LARGE_FILE);
             File file2 = new File(SUBDIR2, LARGE_FILE);
-            assertEquals("Should have same file sizes", file1.length(), file2.length());
+            assertEquals( file1.length(), file2.length(),"Should have same file sizes");
         } finally {
             IOUtils.closeQuietly(os);
         }
@@ -148,12 +148,12 @@ public class IntegrityTester {
                 read = is.read(buf, totalRead, buf.length - totalRead);
                 totalRead += read;
             }
-            assertEquals("Should have read full length of block " + l, block.length, totalRead);
+            assertEquals(block.length, totalRead,"Should have read full length of block " + l);
             for (int i = 0; i < 8; i++) {
-                assertEquals("Read block " + l + " should be equals at " + i, block[i], buf[i]);
+                assertEquals(block[i], buf[i],"Read block " + l + " should be equals at " + i);
             }
         }
-        assertEquals("This should be the end of the stream.", -1, is.read());
+        assertEquals(-1, is.read(),"This should be the end of the stream.");
         is.close();
     }
 
@@ -176,7 +176,7 @@ public class IntegrityTester {
             ZipUtils.gunzipFiles(SUBDIR2, SUBDIR3);
             File file1 = new File(SUBDIR, LARGE_FILE);
             File file2 = new File(SUBDIR3, LARGE_FILE);
-            assertEquals("Should have same file sizes", file1.length(), file2.length());
+            assertEquals(file1.length(), file2.length(),"Should have same file sizes");
         } finally {
             IOUtils.closeQuietly(os);
         }

@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - archive - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,16 +22,13 @@
  */
 package dk.netarkivet.archive.bitarchive;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.fail;
+import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.io.IOException;
 
-import org.junit.Test;
-
-import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for the class BitarchiveARCFile.
@@ -71,14 +68,14 @@ public class BitarchiveARCFileTester {
         }
 
         BitarchiveARCFile f = new BitarchiveARCFile("Test1", NON__EXISTING__FILE);
-        assertEquals("File names should be the same", f.getName(), "Test1");
-        assertEquals("File paths should be the same", f.getFilePath().getCanonicalPath(),
-                NON__EXISTING__FILE.getCanonicalPath());
-        assertFalse("File should not exist", f.exists());
+        assertEquals(f.getName(), "Test1", "File names should be the same");
+        assertEquals(f.getFilePath().getCanonicalPath(),
+                NON__EXISTING__FILE.getCanonicalPath(), "File paths should be the same");
+        assertFalse(f.exists(), "File should not exist");
 
         BitarchiveARCFile f2 = new BitarchiveARCFile("Test1", EXISTING_FILE);
-        assertFalse("File should exist", f.exists());
-        assertEquals("Should get right file size", 136663, f2.getSize());
+        assertFalse(f.exists(), "File should exist");
+        assertEquals(136663, f2.getSize(), "Should get right file size");
 
     }
 }
