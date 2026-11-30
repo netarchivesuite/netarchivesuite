@@ -202,8 +202,8 @@ public class IntegrityTester {
         } catch (IOException e) {
             // expected... but
             // Unfortunately this doesn't work. Let's look forward to Java 1.6.0.
-            assertEquals("Must be the right exception, not " + ExceptionUtils.getStackTrace(e), "Corrupt GZIP trailer",
-                    e.getMessage());
+            assertEquals( "Corrupt GZIP trailer",
+                    e.getMessage(),"Must be the right exception, not " + ExceptionUtils.getStackTrace(e));
         }
 
         largeFileGZIPInputStream = new LargeFileGZIPInputStream(new FileInputStream(new File(BASE_DIR,
