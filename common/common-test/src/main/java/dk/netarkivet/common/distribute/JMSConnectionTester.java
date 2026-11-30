@@ -74,8 +74,7 @@ public class JMSConnectionTester {
     public void testFakeJMSConnection() {
         JMSConnectionMockupMQ.useJMSConnectionMockupMQ();
 
-        assertTrue(JMSConnectionFactory.getInstance() instanceof JMSConnectionMockupMQ,
-                "Fake JMS connection must be of type JMSConnectionMockupMQ");
+        assertInstanceOf(JMSConnectionMockupMQ.class, JMSConnectionFactory.getInstance(), "Fake JMS connection must be of type JMSConnectionMockupMQ");
     }
 
     /**
