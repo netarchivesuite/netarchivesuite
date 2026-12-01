@@ -129,7 +129,7 @@ public class JMSConnectionTester {
         TestMessage testMessage = new TestMessage(Channels.getTheRepos(), Channels.getTheBamon(), testID);
         JMSConnectionMockupMQ.updateMsgID(testMessage, "ID89");
         TestMessage msg = (TestMessage) JMSConnection.unpack(new JMSConnectionMockupMQ.TestObjectMessage(testMessage));
-        assertEquals("Unpacking should have given correct ID", msg.testID, testID);
+        assertEquals( msg.testID, testID,"Unpacking should have given correct ID");
     }
 
     /**
