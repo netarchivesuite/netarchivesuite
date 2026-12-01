@@ -332,7 +332,7 @@
       <dependency>
           <groupId>org.netarchivesuite</groupId>
           <artifactId>rest-api</artifactId>
-          <version>8.4-SNAPSHOT</version>
+          <version>${project.version}</version>
           <scope>compile</scope>
       </dependency>
   </dependencies>
