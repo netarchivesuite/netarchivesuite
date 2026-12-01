@@ -200,7 +200,7 @@ public class LocalArcRepositoryClientTester {
         FileUtils.copyFile(res, test1);
         File badTest1 = arcrep.correct("ONE", csTest1, test1, "credentials");
 
-        assertNotSame("The checksum of test1.arc should have changed.", csTest1, arcrep.getChecksum("ONE", "test1.arc"));
+        assertNotSame( csTest1, arcrep.getChecksum("ONE", "test1.arc"),"The checksum of test1.arc should have changed.");
         assertEquals( csTest1,
                 dk.netarkivet.common.utils.ChecksumCalculator.calculateMd5(badTest1),"test1.arc should have old checksum.");
     }
