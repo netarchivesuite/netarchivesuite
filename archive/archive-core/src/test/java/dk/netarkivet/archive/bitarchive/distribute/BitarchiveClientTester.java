@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - archive - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,10 +22,30 @@
  */
 package dk.netarkivet.archive.bitarchive.distribute;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import dk.netarkivet.archive.ArchiveSettings;
+import dk.netarkivet.archive.checksum.distribute.CorrectMessage;
+import dk.netarkivet.archive.checksum.distribute.GetAllChecksumsMessage;
+import dk.netarkivet.archive.checksum.distribute.GetAllFilenamesMessage;
+import dk.netarkivet.archive.checksum.distribute.GetChecksumMessage;
+import dk.netarkivet.archive.distribute.ArchiveMessageHandler;
+import dk.netarkivet.common.CommonSettings;
+import dk.netarkivet.common.distribute.*;
+import dk.netarkivet.common.distribute.arcrepository.BitarchiveRecord;
+import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import dk.netarkivet.common.utils.FileUtils;
+import dk.netarkivet.common.utils.PrintNotifications;
+import dk.netarkivet.common.utils.Settings;
+import dk.netarkivet.common.utils.StreamUtils;
+import dk.netarkivet.common.utils.batch.FileBatchJob;
+import dk.netarkivet.testutils.FileAsserts;
+import dk.netarkivet.testutils.MessageAsserts;
+import dk.netarkivet.testutils.TestFileUtils;
+import dk.netarkivet.testutils.preconfigured.ReloadSettings;
+import dk.netarkivet.testutils.preconfigured.UseTestRemoteFile;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -35,42 +55,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import dk.netarkivet.common.utils.*;
-import dk.netarkivet.common.utils.FailsOnJenkins;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
-import dk.netarkivet.archive.ArchiveSettings;
-import dk.netarkivet.archive.checksum.distribute.CorrectMessage;
-import dk.netarkivet.archive.checksum.distribute.GetAllChecksumsMessage;
-import dk.netarkivet.archive.checksum.distribute.GetAllFilenamesMessage;
-import dk.netarkivet.archive.checksum.distribute.GetChecksumMessage;
-import dk.netarkivet.archive.distribute.ArchiveMessageHandler;
-import dk.netarkivet.common.CommonSettings;
-import dk.netarkivet.common.distribute.ChannelID;
-import dk.netarkivet.common.distribute.Channels;
-import dk.netarkivet.common.distribute.JMSConnectionFactory;
-import dk.netarkivet.common.distribute.JMSConnectionMockupMQ;
-import dk.netarkivet.common.distribute.NetarkivetMessage;
-import dk.netarkivet.common.distribute.RemoteFileFactory;
-import dk.netarkivet.common.distribute.arcrepository.BitarchiveRecord;
-import dk.netarkivet.common.exceptions.ArgumentNotValid;
-import dk.netarkivet.common.utils.batch.FileBatchJob;
-import dk.netarkivet.testutils.FileAsserts;
-import dk.netarkivet.testutils.MessageAsserts;
-import dk.netarkivet.testutils.TestFileUtils;
-import dk.netarkivet.testutils.preconfigured.ReloadSettings;
-import dk.netarkivet.testutils.preconfigured.UseTestRemoteFile;
-import org.junit.experimental.categories.Category;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test bitarchive client and server As a number of tests only succeed if both the client and server both operate
  * correctly, both are tested together.
  */
 public class BitarchiveClientTester {
-    private UseTestRemoteFile rf = new UseTestRemoteFile();
-
+    static final String BITARCHIVE_CREDENTIALS = "42";
     private static final String ARC_FILE_NAME = "Upload5.ARC";
     private static final File TEST_DIR = new File("tests/dk/netarkivet/archive/bitarchive/distribute/data/");
     private static final File ORIGINALS_DIR = new File(TEST_DIR, "originals");
@@ -80,28 +72,25 @@ public class BitarchiveClientTester {
     private static final File FILE_TO_UPLOAD = new File(new File(WORKING_DIR, "local_files"), ARC_FILE_NAME);
     private static final String ARC_RECORD_0 = "arc_record0.txt";
     private static final File ARC_RECORD_FILE = new File(WORKING_DIR, ARC_RECORD_0);
-    static final String BITARCHIVE_CREDENTIALS = "42";
     private static final File BATCH_OUTPUT_FILE = new File(WORKING_DIR, "batch_output");
-
     private static final ChannelID THE_BAMON = Channels.getTheBamon();
     private static final ChannelID ALL_BA = Channels.getAllBa();
     private static final ChannelID ANY_BA = Channels.getAnyBa();
     private static final String DUMMY_PRECOMPUTED_CHECKSUM = "dummy-checksum";
-
+    /**
+     * Number of ARC records in the file uploaded.
+     */
+    private static final int NUM_RECORDS = 5; // changed from 21 - the file must have changed during the move from ant to maven?
     /* The client and server used for testing. */
     BitarchiveClient bac;
     BitarchiveServer bas;
     BitarchiveMonitorServer bam;
     MessageTestHandler handler;
-
-    /**
-     * Number of ARC records in the file uploaded.
-     */
-    private static final int NUM_RECORDS = 5; // changed from 21 - the file must have changed during the move from ant to maven?
-    private JMSConnectionMockupMQ con;
     ReloadSettings rs = new ReloadSettings();
+    private UseTestRemoteFile rf = new UseTestRemoteFile();
+    private JMSConnectionMockupMQ con;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         rs.setUp();
         JMSConnectionMockupMQ.useJMSConnectionMockupMQ();
@@ -109,7 +98,7 @@ public class BitarchiveClientTester {
         Channels.reset();
 
         rf.setUp();
-        
+
         TestFileUtils.copyDirectoryNonCVS(ORIGINALS_DIR, WORKING_DIR);
 
         handler = new MessageTestHandler();
@@ -127,7 +116,7 @@ public class BitarchiveClientTester {
     /**
      * After test is done, remove the "archive".
      */
-    @After
+    @AfterEach
     public void tearDown() {
         bas.close();
         bac.close();
@@ -153,7 +142,7 @@ public class BitarchiveClientTester {
         Settings.set(CommonSettings.DIR_COMMONTEMPDIR, serverdir.getAbsolutePath());
         BitarchiveServer.getInstance().close();
         BitarchiveServer bas1 = BitarchiveServer.getInstance();
-        assertTrue("The serverdir should exist now", serverdir.exists());
+        assertTrue(serverdir.exists(), "The serverdir should exist now");
         bas1.close();
     }
 
@@ -193,10 +182,10 @@ public class BitarchiveClientTester {
     /**
      * Initiate upload and verify that corresponding upload message received by onUpload message handler.
      */
-    @Category(FailsOnJenkins.class)
+    @Tag("FailsOnJenkins")
     @Test
     public void testUpload() {
-        assertTrue("File to upload must exist: " + ARC_FILE_NAME, FILE_TO_UPLOAD.exists());
+        assertTrue(FILE_TO_UPLOAD.exists(), "File to upload must exist: " + ARC_FILE_NAME);
 
         bac.sendUploadMessage(RemoteFileFactory.getInstance(FILE_TO_UPLOAD, true, false, true), "dummy-checksum");
 
@@ -204,17 +193,17 @@ public class BitarchiveClientTester {
 
         // assertEquals("1 messages received by the server", 1,
         // bas.getCountMessages());
-        assertEquals("One upload ack expected", 1, handler.getTotalCount());
+        assertEquals(1, handler.getTotalCount(), "One upload ack expected");
         MessageAsserts.assertMessageOk("Upload ack should be ok", (NetarkivetMessage) handler.uploadMsg.get(0));
     }
 
     /**
      * Verify that it is possible to retrieve previously uploaded file.
      */
-    @Category(FailsOnJenkins.class)
+    @Tag("FailsOnJenkins")
     @Test
     public void testGetFile() {
-        assertTrue("File to upload must exist: " + ARC_FILE_NAME, FILE_TO_UPLOAD.exists());
+        assertTrue(FILE_TO_UPLOAD.exists(), "File to upload must exist: " + ARC_FILE_NAME);
 
         bac.sendUploadMessage(RemoteFileFactory.getInstance(FILE_TO_UPLOAD, true, false, true), DUMMY_PRECOMPUTED_CHECKSUM);
         con.waitForConcurrentTasksToFinish();
@@ -225,7 +214,7 @@ public class BitarchiveClientTester {
 
         // assertEquals("The server should receive an upload and a getFile message",
         // 2, bas.getCountMessages());
-        assertEquals("Upload and GetFile ack expected", 2, handler.getTotalCount());
+        assertEquals(2, handler.getTotalCount(), "Upload and GetFile ack expected");
 
         MessageAsserts.assertMessageOk("Upload message ack should be ok", handler.uploadMsg.get(0));
         MessageAsserts.assertMessageOk("Get file message ack should be ok", handler.getfileMsg.get(0));
@@ -236,28 +225,28 @@ public class BitarchiveClientTester {
         byte[] datareceived = FileUtils.readBinaryFile(outputFile);
         byte[] datasend = FileUtils.readBinaryFile(FILE_TO_UPLOAD);
         boolean isok = Arrays.equals(datareceived, datasend);
-        assertTrue(" verify the same data received as uploaded ", isok);
+        assertTrue(isok, " verify the same data received as uploaded ");
     }
 
     /**
      * Try to upload the same file twice and verify that corresponding error message received by onUpload message
      * handler.
      */
-    @Category(FailsOnJenkins.class)
+    @Tag("FailsOnJenkins")
     @Test
     public void testUploadTwice() {
         Settings.set(CommonSettings.REMOTE_FILE_CLASS, "dk.netarkivet.common.distribute.TestRemoteFile");
 
-        assertTrue("File to upload must exist: " + ARC_FILE_NAME, FILE_TO_UPLOAD.exists());
+        assertTrue(FILE_TO_UPLOAD.exists(), "File to upload must exist: " + ARC_FILE_NAME);
 
         bac.sendUploadMessage(RemoteFileFactory.getInstance(FILE_TO_UPLOAD, true, false, true), DUMMY_PRECOMPUTED_CHECKSUM);
         bac.sendUploadMessage(RemoteFileFactory.getInstance(FILE_TO_UPLOAD, true, false, true), DUMMY_PRECOMPUTED_CHECKSUM);
 
         con.waitForConcurrentTasksToFinish();
 
-        assertEquals("Two upload messages expected", 2, handler.getTotalCount());
+        assertEquals(2, handler.getTotalCount(), "Two upload messages expected");
 
-        // now verify we get one successfull upload message and one error
+        // now verify we get one successful upload message and one error
         // message
         UploadMessage msg1 = handler.uploadMsg.get(0);
         UploadMessage msg2 = handler.uploadMsg.get(1);
@@ -268,7 +257,7 @@ public class BitarchiveClientTester {
         if (msg2.isOk()) {
             oks++;
         }
-        assertEquals("1 ok and 1 failure expected", 1, oks);
+        assertEquals(1, oks, "1 ok and 1 failure expected");
     }
 
     /**
@@ -277,10 +266,10 @@ public class BitarchiveClientTester {
      *
      * @throws IOException
      */
-    @Category(FailsOnJenkins.class)
+    @Tag("FailsOnJenkins")
     @Test
     public void testGet() throws IOException {
-        assertTrue("File to upload must exist: " + ARC_FILE_NAME, FILE_TO_UPLOAD.exists());
+        assertTrue(FILE_TO_UPLOAD.exists(), "File to upload must exist: " + ARC_FILE_NAME);
 
         bac.sendUploadMessage(RemoteFileFactory.getInstance(FILE_TO_UPLOAD, true, false, true), DUMMY_PRECOMPUTED_CHECKSUM);
         con.waitForConcurrentTasksToFinish();
@@ -290,13 +279,13 @@ public class BitarchiveClientTester {
 
         // assertEquals("2 message received by the server", 2,
         // bas.getCountMessages());
-        assertEquals("One get result and one upload messages expected", 2, handler.getTotalCount());
+        assertEquals(2, handler.getTotalCount(), "One get result and one upload messages expected");
 
         GetMessage msg = handler.getMsg.get(0);
 
         // verify correct data received
         BitarchiveRecord record = msg.getRecord();
-        assertNotNull("ARC record should be non-null", record);
+        assertNotNull(record, "ARC record should be non-null");
         assertEquals(ARC_FILE_NAME, record.getFile());
 
         byte[] contents = StreamUtils.inputStreamToBytes(record.getData(), (int) record.getLength());
@@ -315,7 +304,7 @@ public class BitarchiveClientTester {
      * Test the batch(BatchMessage) method. Initiate batch job and verify that onBatch receives the corresponding
      * message with correct result data from the batch job.
      */
-    @Category(FailsOnJenkins.class)
+    @Tag("FailsOnJenkins")
     @Test
     public void testBatch1() {
         uploadInPreparationOfBatchTest();
@@ -351,7 +340,7 @@ public class BitarchiveClientTester {
     /**
      * Verify that the batch(ChannelID,FileBatchJob,RemoteFile) method does not accept null parameters.
      */
-    @Category(FailsOnJenkins.class)
+    @Tag("FailsOnJenkins")
     @Test
     public void testBatch2() {
         uploadInPreparationOfBatchTest();
@@ -393,7 +382,7 @@ public class BitarchiveClientTester {
             i++;
         }
 
-        assertEquals("Should have one reply", 1, handler.batchReplyMsg.size());
+        assertEquals(1, handler.batchReplyMsg.size(), "Should have one reply");
         BatchReplyMessage msg = handler.batchReplyMsg.get(0);
         if (!msg.isOk()) {
             fail("Batch operation expected to succeed, not give " + msg.getErrMsg());
@@ -408,7 +397,7 @@ public class BitarchiveClientTester {
         }
     }
 
-    @Category(FailsOnJenkins.class)
+    @Tag("FailsOnJenkins")
     @Test
     public void testNewMessages() {
         // make sure, that the listener 'handler' is the only one on the
@@ -418,14 +407,14 @@ public class BitarchiveClientTester {
         con.setListener(Channels.getAllBa(), handler);
         con.setListener(Channels.getAnyBa(), handler);
 
-        assertEquals("The handler should be the only one listening to the queue TheBamon", 1,
-                con.getListeners(Channels.getTheBamon()).size());
+        assertEquals( 1,
+                con.getListeners(Channels.getTheBamon()).size(),"The handler should be the only one listening to the queue TheBamon");
         // check GetChecksum through function
         NetarkivetMessage msg = bac.sendGetChecksumMessage(Channels.getError(), "filename.arc");
         con.waitForConcurrentTasksToFinish();
 
-        assertEquals("One GetChecksumMessage expected to be sent.", 1, handler.getChecksumMsg.size());
-        assertEquals("The received message should be one returned by the function", msg, handler.getChecksumMsg.get(0));
+        assertEquals( 1, handler.getChecksumMsg.size(),"One GetChecksumMessage expected to be sent.");
+        assertEquals(msg, handler.getChecksumMsg.get(0),"The received message should be one returned by the function");
 
         // check GetChecksum through message
         GetChecksumMessage csMsg = new GetChecksumMessage(Channels.getTheBamon(), Channels.getError(), "filename.arc",
@@ -433,9 +422,9 @@ public class BitarchiveClientTester {
         bac.sendGetChecksumMessage(csMsg);
         con.waitForConcurrentTasksToFinish();
 
-        assertEquals("Another GetChecksumMessage expected to be sent.", 2, handler.getChecksumMsg.size());
-        assertEquals("The received message should be one returned by the function", csMsg,
-                handler.getChecksumMsg.get(1));
+        assertEquals( 2, handler.getChecksumMsg.size(),"Another GetChecksumMessage expected to be sent.");
+        assertEquals( csMsg,
+                handler.getChecksumMsg.get(1),"The received message should be one returned by the function");
 
         // check GetAllChecksums through message
         GetAllChecksumsMessage gcsMsg = new GetAllChecksumsMessage(Channels.getTheBamon(), Channels.getError(),
@@ -443,8 +432,8 @@ public class BitarchiveClientTester {
         bac.sendGetAllChecksumsMessage(gcsMsg);
         con.waitForConcurrentTasksToFinish();
 
-        assertEquals("One GetAllChecksumsMessage expected to be sent.", 1, handler.checksumsMsg.size());
-        assertEquals("The received message should be one returned by the function", gcsMsg, handler.checksumsMsg.get(0));
+        assertEquals( 1, handler.checksumsMsg.size(),"One GetAllChecksumsMessage expected to be sent.");
+        assertEquals( gcsMsg, handler.checksumsMsg.get(0),"The received message should be one returned by the function");
 
         // check GetAllFilenames through message
         GetAllFilenamesMessage gfsMsg = new GetAllFilenamesMessage(Channels.getTheBamon(), Channels.getError(),
@@ -452,8 +441,8 @@ public class BitarchiveClientTester {
         bac.sendGetAllFilenamesMessage(gfsMsg);
         con.waitForConcurrentTasksToFinish();
 
-        assertEquals("One GetAllFilenamesMessage expected to be sent.", 1, handler.filenamesMsg.size());
-        assertEquals("The received message should be one returned by the function", gfsMsg, handler.filenamesMsg.get(0));
+        assertEquals( 1, handler.filenamesMsg.size(),"One GetAllFilenamesMessage expected to be sent.");
+        assertEquals( gfsMsg, handler.filenamesMsg.get(0),"The received message should be one returned by the function");
 
         // check Correct through message
         CorrectMessage corMsg = new CorrectMessage(Channels.getTheBamon(), Channels.getError(), "badChecksum",
@@ -462,8 +451,8 @@ public class BitarchiveClientTester {
         bac.sendCorrectMessage(corMsg);
         con.waitForConcurrentTasksToFinish();
 
-        assertEquals("One CorrectMessage expected to be sent.", 1, handler.correctMsg.size());
-        assertEquals("The received message should be one returned by the function", corMsg, handler.correctMsg.get(0));
+        assertEquals( 1, handler.correctMsg.size(),"One CorrectMessage expected to be sent.");
+        assertEquals( corMsg, handler.correctMsg.get(0),"The received message should be one returned by the function");
 
         // check RemoveAndGetFileMessage
         RemoveAndGetFileMessage ragfMsg = new RemoveAndGetFileMessage(Channels.getTheBamon(), Channels.getError(),
@@ -471,8 +460,8 @@ public class BitarchiveClientTester {
         bac.sendRemoveAndGetFileMessage(ragfMsg);
         con.waitForConcurrentTasksToFinish();
 
-        assertEquals("One GetAndRemoveFileMessage expected, but was: " + handler.ragfMsg, 1, handler.ragfMsg.size());
-        assertEquals("The received message should be one returned by the function", ragfMsg, handler.ragfMsg.get(0));
+        assertEquals( 1, handler.ragfMsg.size(),"One GetAndRemoveFileMessage expected, but was: " + handler.ragfMsg);
+        assertEquals(ragfMsg, handler.ragfMsg.get(0),"The received message should be one returned by the function");
     }
 
     /* Receive and check messages */

@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -23,18 +23,16 @@
 
 package dk.netarkivet.harvester.datamodel;
 
-import static org.junit.Assert.assertEquals;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-
-import dk.netarkivet.common.utils.SlowTest;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class SeedListTester extends DataModelTestCase {
     final String HARVESTNAME = "TestHarvest";
@@ -43,12 +41,12 @@ public class SeedListTester extends DataModelTestCase {
     final int ORF = 1;
     final int WIKI = 0;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         super.tearDown();
     }
@@ -92,7 +90,7 @@ public class SeedListTester extends DataModelTestCase {
     /**
      * Tests the getHarvestInfo() method.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetDomainsForHarvestdefinition() {
         String[] domains = {"wikipedia.org", "orf.at", "kurier.at", "test.at"};
@@ -142,11 +140,11 @@ public class SeedListTester extends DataModelTestCase {
         assertEquals(seedList.get(0), seeds[WIKI][2]);
         assertEquals(seedList.get(1), seeds[WIKI][0]);
         assertEquals(seedList.get(2), seeds[WIKI][1]);
-        
+
         seedList = hddao.getListOfSeedsOfDomainOfHarvestDefinition(HARVESTNAME, domainList.get(3), false);
         assertEquals(seedList.get(0), seeds[WIKI][0]);
         assertEquals(seedList.get(1), seeds[WIKI][1]);
         assertEquals(seedList.get(2), seeds[WIKI][2]);
-        
+
     }
 }

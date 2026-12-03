@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,35 +22,25 @@
  */
 package dk.netarkivet.harvester.webinterface;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.fail;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import dk.netarkivet.common.exceptions.ForwardedToErrorPage;
+import dk.netarkivet.common.utils.I18n;
+import dk.netarkivet.harvester.datamodel.*;
+import dk.netarkivet.harvester.datamodel.eav.EAV;
+import dk.netarkivet.harvester.datamodel.extendedfield.ExtendedFieldDAO;
+import dk.netarkivet.testutils.StringAsserts;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import javax.inject.Provider;
 import javax.servlet.ServletRequest;
 import javax.servlet.jsp.PageContext;
 
-import org.junit.Test;
-import org.mockito.ArgumentCaptor;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
-import dk.netarkivet.common.exceptions.ForwardedToErrorPage;
-import dk.netarkivet.common.utils.I18n;
-import dk.netarkivet.harvester.datamodel.DomainDAO;
-import dk.netarkivet.harvester.datamodel.FullHarvest;
-import dk.netarkivet.harvester.datamodel.HarvestDefinition;
-import dk.netarkivet.harvester.datamodel.HarvestDefinitionDAO;
-import dk.netarkivet.harvester.datamodel.JobDAO;
-import dk.netarkivet.harvester.datamodel.eav.EAV;
-import dk.netarkivet.harvester.datamodel.extendedfield.ExtendedFieldDAO;
-import dk.netarkivet.testutils.StringAsserts;
-
-/** Unit-test for the SnapshotHarvestDefinition class. */
+/**
+ * Unit-test for the SnapshotHarvestDefinition class.
+ */
 public class SnapshotHarvestDefinitionTester {
 
     private HarvestDefinitionDAO harvestDefinitionDAOMock = mock(HarvestDefinitionDAO.class);
@@ -67,9 +57,11 @@ public class SnapshotHarvestDefinitionTester {
     // java 8 required
     //private Provider<JobDAO> jobDAOProvider = () -> jobDaoMock;
     private Provider<JobDAO> jobDAOProvider = new Provider<JobDAO>() {
-		@Override
-		public JobDAO get() { return jobDaoMock;}
-	};
+        @Override
+        public JobDAO get() {
+            return jobDaoMock;
+        }
+    };
 
     private DomainDAO domainDAOMock = mock(DomainDAO.class);
     // java 8 required
@@ -94,11 +86,11 @@ public class SnapshotHarvestDefinitionTester {
     private EAV eavDAOMock = mock(EAV.class);
     // java 8 required
     //private Provider<EAV> eavDAOProvider = () -> eavDAOMock;
-    private  Provider<EAV> eavDAOProvider = new Provider<EAV>() {
-    	@Override
-    	public EAV get() {
-    		return eavDAOMock;
-    	}
+    private Provider<EAV> eavDAOProvider = new Provider<EAV>() {
+        @Override
+        public EAV get() {
+            return eavDAOMock;
+        }
     };
 
     private SnapshotHarvestDefinition snapshotHarvestDefinition = new SnapshotHarvestDefinition(
@@ -127,12 +119,12 @@ public class SnapshotHarvestDefinitionTester {
         verify(harvestDefinitionDAOMock).create(hdCapture.capture());
         FullHarvest newHD = (FullHarvest) hdCapture.getValue();
 
-        assertNotNull("Should have fnord after creation", newHD);
-        assertEquals("Should have right name", newHDname, newHD.getName());
-        assertEquals("Should have right bytelimit", 117, newHD.getMaxBytes());
-        assertEquals("Should have right comments", "You did not see this", newHD.getComments());
-        assertNull("Old harvest id should be null", newHD.getPreviousHarvestDefinition());
-        assertFalse("Should initially be inactive", newHD.getActive());
+        assertNotNull(newHD, "Should have fnord after creation");
+        assertEquals(newHDname, newHD.getName(), "Should have right name");
+        assertEquals(117, newHD.getMaxBytes(), "Should have right bytelimit");
+        assertEquals("You did not see this", newHD.getComments(), "Should have right comments");
+        assertNull(newHD.getPreviousHarvestDefinition(), "Old harvest id should be null");
+        assertFalse(newHD.getActive(), "Should initially be inactive");
     }
 
     @Test

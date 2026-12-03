@@ -22,11 +22,11 @@
  */
 package dk.netarkivet.common.utils;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.sql.SQLException;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.common.exceptions.ArgumentNotValid;
 import dk.netarkivet.testutils.ClassAsserts;
@@ -48,8 +48,8 @@ public class ExceptionUtilsTester {
      */
     @Test
     public void testGetStackTrace() throws Exception {
-        assertEquals("Null exceptions should simply return 'null' and a linebreak", "null\n",
-                ExceptionUtils.getStackTrace(null));
+        assertEquals( "null\n",
+                ExceptionUtils.getStackTrace(null),"Null exceptions should simply return 'null' and a linebreak");
         String exceptionMessage = "Test";
         ArgumentNotValid cause = new ArgumentNotValid(exceptionMessage);
         ArgumentNotValid throwable = new ArgumentNotValid(exceptionMessage, cause);

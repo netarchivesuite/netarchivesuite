@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - common - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,42 +22,20 @@
  */
 package dk.netarkivet.common.utils;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.io.IOException;
-import java.util.Date;
-import java.util.Set;
-
-import javax.management.Attribute;
-import javax.management.AttributeList;
-import javax.management.AttributeNotFoundException;
-import javax.management.InstanceAlreadyExistsException;
-import javax.management.InstanceNotFoundException;
-import javax.management.IntrospectionException;
-import javax.management.InvalidAttributeValueException;
-import javax.management.ListenerNotFoundException;
-import javax.management.MBeanException;
-import javax.management.MBeanInfo;
-import javax.management.MBeanRegistrationException;
-import javax.management.MBeanServerConnection;
-import javax.management.NotCompliantMBeanException;
-import javax.management.NotificationFilter;
-import javax.management.NotificationListener;
-import javax.management.ObjectInstance;
-import javax.management.ObjectName;
-import javax.management.QueryExp;
-import javax.management.ReflectionException;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 import dk.netarkivet.common.CommonSettings;
 import dk.netarkivet.common.exceptions.IOFailure;
 import dk.netarkivet.common.exceptions.NotImplementedException;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import javax.management.*;
+import java.io.IOException;
+import java.util.Date;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for the JMXUtils class.
@@ -66,14 +44,14 @@ import dk.netarkivet.testutils.preconfigured.ReloadSettings;
 public class JMXUtilsTester {
     ReloadSettings rs = new ReloadSettings();
 
-    @Before
+    @BeforeEach
     public void setUp() {
         rs.setUp();
         // Set JMX_timeout to 1 second.
         Settings.set(CommonSettings.JMX_TIMEOUT, "1");
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         rs.tearDown();
     }
@@ -103,10 +81,10 @@ public class JMXUtilsTester {
         final int maxJmxRetries = JMXUtils.getMaxTries();
         TestMBeanServerConnection connection = new TestMBeanServerConnection(0);
         Object ret = connection.getAttribute(JMXUtils.getBeanName("a:aBean=1"), "anAttribute");
-        assertEquals("Should have composed bean/attribute name", "a:aBean=1:anAttribute", ret);
+        assertEquals("a:aBean=1:anAttribute", ret, "Should have composed bean/attribute name");
 
         Object o = JMXUtils.getAttribute("a:aBean=1", "anAttribute", connection);
-        assertEquals("Should have composed bean/attribute name", "a:aBean=1:anAttribute", o);
+        assertEquals("a:aBean=1:anAttribute", o, "Should have composed bean/attribute name");
 
         Date then = new Date();
         connection.failCount = maxJmxRetries + 1;
@@ -119,9 +97,9 @@ public class JMXUtilsTester {
         Date now = new Date();
         long time = now.getTime() - then.getTime();
         assertTrue(
-                "Should take at least 2^" + maxJmxRetries + " milliseconds, but was " + time + ", should be "
-                        + Math.pow(2, maxJmxRetries), time >= Math.pow(2, maxJmxRetries) - 1);
-        assertEquals("Should have been called " + maxJmxRetries + " times.", 1, connection.failCount);
+                time >= Math.pow(2, maxJmxRetries) - 1, "Should take at least 2^" + maxJmxRetries + " milliseconds, but was " + time + ", should be "
+                        + Math.pow(2, maxJmxRetries));
+        assertEquals(1, connection.failCount, "Should have been called " + maxJmxRetries + " times.");
     }
 
     class TestMBeanServerConnection implements MBeanServerConnection {
@@ -131,7 +109,7 @@ public class JMXUtilsTester {
          * Create a test MBeanServerConnection that fails a number of times.
          *
          * @param failCount Number of times the getAttribute/executeCommand methods should be called before they
-         * succeed.
+         *                  succeed.
          */
         TestMBeanServerConnection(int failCount) {
             this.failCount = failCount;
@@ -162,7 +140,7 @@ public class JMXUtilsTester {
         }
 
         public ObjectInstance createMBean(String className, ObjectName name, ObjectName loaderName, Object params[],
-                String signature[]) throws ReflectionException, InstanceAlreadyExistsException, MBeanException,
+                                          String signature[]) throws ReflectionException, InstanceAlreadyExistsException, MBeanException,
                 NotCompliantMBeanException, InstanceNotFoundException, IOException {
             throw new NotImplementedException("Not implemented");
         }
@@ -222,12 +200,12 @@ public class JMXUtilsTester {
         }
 
         public void addNotificationListener(ObjectName name, NotificationListener listener, NotificationFilter filter,
-                Object handback) throws InstanceNotFoundException, IOException {
+                                            Object handback) throws InstanceNotFoundException, IOException {
             throw new NotImplementedException("Not implemented");
         }
 
         public void addNotificationListener(ObjectName name, ObjectName listener, NotificationFilter filter,
-                Object handback) throws InstanceNotFoundException, IOException {
+                                            Object handback) throws InstanceNotFoundException, IOException {
             throw new NotImplementedException("Not implemented");
         }
 
@@ -237,7 +215,7 @@ public class JMXUtilsTester {
         }
 
         public void removeNotificationListener(ObjectName name, ObjectName listener, NotificationFilter filter,
-                Object handback) throws InstanceNotFoundException, ListenerNotFoundException, IOException {
+                                               Object handback) throws InstanceNotFoundException, ListenerNotFoundException, IOException {
             throw new NotImplementedException("Not implemented");
         }
 
@@ -247,7 +225,7 @@ public class JMXUtilsTester {
         }
 
         public void removeNotificationListener(ObjectName name, NotificationListener listener,
-                NotificationFilter filter, Object handback) throws InstanceNotFoundException,
+                                               NotificationFilter filter, Object handback) throws InstanceNotFoundException,
                 ListenerNotFoundException, IOException {
             throw new NotImplementedException("Not implemented");
         }

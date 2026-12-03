@@ -2,53 +2,25 @@
  * #%L
  * Netarchivesuite - archive - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
  * #L%
  */
 package dk.netarkivet.archive.arcrepository;
-
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.net.URI;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import org.archive.format.arc.ARCConstants;
-import org.archive.io.arc.ARCReader;
-import org.archive.io.arc.ARCReaderFactory;
-import org.archive.io.arc.ARCRecord;
-import org.archive.io.arc.ARCRecordMetaData;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 import dk.netarkivet.archive.ArchiveSettings;
 import dk.netarkivet.archive.arcrepository.distribute.JMSArcRepositoryClient;
@@ -68,17 +40,59 @@ import dk.netarkivet.common.utils.arc.ARCKey;
 import dk.netarkivet.testutils.ReflectUtils;
 import dk.netarkivet.testutils.TestFileUtils;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
+import org.archive.format.arc.ARCConstants;
+import org.archive.io.arc.ARCReader;
+import org.archive.io.arc.ARCReaderFactory;
+import org.archive.io.arc.ARCRecord;
+import org.archive.io.arc.ARCRecordMetaData;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.*;
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.net.URI;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 @SuppressWarnings({"unchecked"})
 public class ARCLookupTester {
-    private ViewerArcRepositoryClient realArcRepos;
     private static ARCLookup lookup;
     protected ARCReader arcReader;
     ReloadSettings rs = new ReloadSettings();
     URI GIF_URL;
     ARCKey GIF_URL_KEY;
+    private ViewerArcRepositoryClient realArcRepos;
 
-    @Before
+    /**
+     * Reads a raw line from an InputStream, up till \n. Since HTTP allows \r\n and \n as terminators, this gets the
+     * whole line. This code is adapted from org.apache.commons.httpclient.HttpParser
+     *
+     * @param inputStream A stream to read from.
+     * @return Array of bytes read or null if none are available.
+     * @throws IOException if the underlying reads fail
+     */
+    private static byte[] readRawLine(InputStream inputStream) throws IOException {
+        ByteArrayOutputStream buf = new ByteArrayOutputStream();
+        int ch;
+        while ((ch = inputStream.read()) >= 0) {
+            buf.write(ch);
+            if (ch == '\n') {
+                break;
+            }
+        }
+        if (buf.size() == 0) {
+            return null;
+        }
+        return buf.toByteArray();
+    }
+
+    @BeforeEach
     public void setUp() throws Exception {
         rs.setUp();
         GIF_URL = new URI(
@@ -98,7 +112,7 @@ public class ARCLookupTester {
         FileUtils.createDir(new File(WORKING_DIR, "viewerproxy"));
 
         Settings.set(ArchiveSettings.DIRS_ARCREPOSITORY_ADMIN,
-        		TestInfo.DISTRIBUTE_ARCREPOSITORY_LOG_PATH.getAbsolutePath());
+                TestInfo.DISTRIBUTE_ARCREPOSITORY_LOG_PATH.getAbsolutePath());
         Settings.set(CommonSettings.USE_REPLICA_ID, "ONE");
         Settings.set(ArchiveSettings.DIRS_ARCREPOSITORY_ADMIN, new File(WORKING_DIR, "admin-data").getAbsolutePath());
         Settings.set(ArchiveSettings.DIRS_ARCREPOSITORY_ADMIN, TestInfo.DISTRIBUTE_ARCREPOSITORY_LOG_PATH.getAbsolutePath());
@@ -112,7 +126,7 @@ public class ARCLookupTester {
         lookup.setIndex(TestInfo.DISTRIBUTE_ARCREPOSITORY_INDEX_DIR_2_3);
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         if (realArcRepos != null) {
             realArcRepos.close();
@@ -125,18 +139,22 @@ public class ARCLookupTester {
         rs.tearDown();
     }
 
-    @Test(expected = ArgumentNotValid.class)
+    @Test
     public void testSetNullIndex() throws Exception {
         ArcRepositoryClient arcrep = new TestArcRepositoryClient();
         ARCLookup lookup = new ARCLookup(arcrep);
-        lookup.setIndex(null);
+
+        assertThrows(ArgumentNotValid.class,
+                () -> lookup.setIndex(null));
     }
 
-    @Test(expected = ArgumentNotValid.class)
+    @Test
     public void testSetInvalidIndex() throws Exception {
         ArcRepositoryClient arcrep = new TestArcRepositoryClient();
         ARCLookup lookup = new ARCLookup(arcrep);
-        lookup.setIndex(TestInfo.TMP_FILE);
+
+        assertThrows(ArgumentNotValid.class,
+                () -> lookup.setIndex(TestInfo.TMP_FILE));
     }
 
     @Test
@@ -154,14 +172,14 @@ public class ARCLookupTester {
     @Test
     public void testLookup() throws Exception {
         Settings.set(ArchiveSettings.BITARCHIVE_SERVER_FILEDIR,
-        		TestInfo.DISTRIBUTE_ARCREPOSITORY_ARCHIVE_DIR.getAbsolutePath());
+                TestInfo.DISTRIBUTE_ARCREPOSITORY_ARCHIVE_DIR.getAbsolutePath());
         Settings.set(CommonSettings.DIR_COMMONTEMPDIR, new File(
-        		TestInfo.DISTRIBUTE_ARCREPOSITORY_WORKING_DIR, "serverdir").getAbsolutePath());
+                TestInfo.DISTRIBUTE_ARCREPOSITORY_WORKING_DIR, "serverdir").getAbsolutePath());
 
         // Get the data from the bitarchive
         InputStream is = lookup.lookup(GIF_URL)
                 .getInputStream();
-        assertNotNull("Should be able to find image", is);
+        assertNotNull(is, "Should be able to find image");
         byte[] got = readFully(is);
         is.close();
         // Read the expected result from the "local" copy
@@ -172,7 +190,7 @@ public class ARCLookupTester {
         BitarchiveRecord result = new BitarchiveRecord(arc, filename);
         arc.close();
         byte[] wanted = StreamUtils.inputStreamToBytes(result.getData(), (int) result.getLength());
-        assertEquals("Did not get expected data: ", new String(got), new String(wanted));
+        assertEquals( new String(got), new String(wanted),"Did not get expected data: ");
     }
 
     /**
@@ -181,9 +199,9 @@ public class ARCLookupTester {
     @Test
     public void testLookupWithCurlyBrackets() throws Exception {
         Settings.set(ArchiveSettings.BITARCHIVE_SERVER_FILEDIR,
-        		TestInfo.DISTRIBUTE_ARCREPOSITORY_ARCHIVE_DIR.getAbsolutePath());
+                TestInfo.DISTRIBUTE_ARCREPOSITORY_ARCHIVE_DIR.getAbsolutePath());
         Settings.set(CommonSettings.DIR_COMMONTEMPDIR, new File(
-        		TestInfo.DISTRIBUTE_ARCREPOSITORY_WORKING_DIR, "serverdir").getAbsolutePath());
+                TestInfo.DISTRIBUTE_ARCREPOSITORY_WORKING_DIR, "serverdir").getAbsolutePath());
         Field searcher_field = ARCLookup.class.getDeclaredField("luceneSearcher");
         searcher_field.setAccessible(true);
         // Set the searcher to null. lookup will then throw a message with the
@@ -193,8 +211,8 @@ public class ARCLookupTester {
             lookup.lookup(new URI("http://www.adomain.dk/?key=%7B12345%7D"));
             fail("Should get IOFailure when lucene lookup is null");
         } catch (IOFailure e) {
-            assertTrue("Expect error message to contain decoded uri but was '" + e.getMessage() + "'", e.getMessage()
-                    .contains("http://www.adomain.dk/?key={12345}"));
+            assertTrue(e.getMessage()
+                    .contains("http://www.adomain.dk/?key={12345}"), "Expect error message to contain decoded uri but was '" + e.getMessage() + "'");
         }
     }
 
@@ -202,12 +220,12 @@ public class ARCLookupTester {
     public void testLuceneLookup() throws NoSuchMethodException, IllegalAccessException, InvocationTargetException {
         Method luceneLookup = ReflectUtils.getPrivateMethod(ARCLookup.class, "luceneLookup", String.class);
         ARCKey key = (ARCKey) luceneLookup.invoke(lookup, "http://foo.bar");
-        assertNull("Should get null key on not found", key);
+        assertNull(key, "Should get null key on not found");
 
         key = (ARCKey) luceneLookup.invoke(lookup, "http://www.raeder.dk/robots.txt");
-        assertEquals("Should have found right file",
-                "2-2-20060731110420-00000-sb-test-har-001.statsbiblioteket.dk.arc", key.getFile().getName());
-        assertEquals("Should have found right offset", 1941, key.getOffset());
+        assertEquals(
+                "2-2-20060731110420-00000-sb-test-har-001.statsbiblioteket.dk.arc", key.getFile().getName(),"Should have found right file");
+        assertEquals(1941, key.getOffset(), "Should have found right offset");
     }
 
     /**
@@ -233,11 +251,48 @@ public class ARCLookupTester {
         String s = new String(readFully(is));
         ARCKey retKey = new ARCKey(s.substring(0, s.indexOf(" ")), Long.parseLong(s.substring(s.indexOf(" ") + 1)));
         is.close();
-        assertEquals("Result should start with status code", "HTTP/1.1 200 OK", line1);
-        assertEquals("Location should be set to the ARC file", "Location: " + GIF_URL_KEY.getFile(), line2);
-        assertEquals("There should be an empty line after the headers", "", line3);
-        assertEquals("Should get right file for gif", GIF_URL_KEY.getFile(), retKey.getFile());
-        assertEquals("Should get right offset for gif", GIF_URL_KEY.getOffset(), retKey.getOffset());
+        assertEquals( "HTTP/1.1 200 OK", line1,"Result should start with status code");
+        assertEquals( "Location: " + GIF_URL_KEY.getFile(), line2,"Location should be set to the ARC file");
+        assertEquals( "", line3,"There should be an empty line after the headers");
+        assertEquals(GIF_URL_KEY.getFile(), retKey.getFile(), "Should get right file for gif");
+        assertEquals(GIF_URL_KEY.getOffset(), retKey.getOffset(), "Should get right offset for gif");
+    }
+
+    private byte[] readFully(InputStream is) throws IOException {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        int i = is.read();
+        while (i != -1) {
+            baos.write(i);
+            i = is.read();
+        }
+        return baos.toByteArray();
+    }
+
+    /**
+     * Read a line of bytes from an InputStream. Useful when an InputStream may contain both text and binary data.
+     *
+     * @param inputStream A source of data
+     * @return A line of text read from inputStream, with terminating \r\n or \n removed, or null if no data is
+     * available.
+     * @throws IOException on trouble reading from input stream
+     */
+    private String readLine(InputStream inputStream) throws IOException {
+        byte[] rawdata = readRawLine(inputStream);
+        if (rawdata == null) {
+            return null;
+        }
+        int len = rawdata.length;
+        if (len > 0) {
+            if (rawdata[len - 1] == '\n') {
+                len--;
+                if (len > 0) {
+                    if (rawdata[len - 1] == '\r') {
+                        len--;
+                    }
+                }
+            }
+        }
+        return new String(rawdata, 0, len);
     }
 
     private class LocalArcRepositoryClient extends JMSArcRepositoryClient {
@@ -296,65 +351,5 @@ public class ARCLookupTester {
             }
         }
 
-    }
-
-    private byte[] readFully(InputStream is) throws IOException {
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        int i = is.read();
-        while (i != -1) {
-            baos.write(i);
-            i = is.read();
-        }
-        return baos.toByteArray();
-    }
-
-    /**
-     * Read a line of bytes from an InputStream. Useful when an InputStream may contain both text and binary data.
-     *
-     * @param inputStream A source of data
-     * @return A line of text read from inputStream, with terminating \r\n or \n removed, or null if no data is
-     * available.
-     * @throws IOException on trouble reading from input stream
-     */
-    private String readLine(InputStream inputStream) throws IOException {
-        byte[] rawdata = readRawLine(inputStream);
-        if (rawdata == null) {
-            return null;
-        }
-        int len = rawdata.length;
-        if (len > 0) {
-            if (rawdata[len - 1] == '\n') {
-                len--;
-                if (len > 0) {
-                    if (rawdata[len - 1] == '\r') {
-                        len--;
-                    }
-                }
-            }
-        }
-        return new String(rawdata, 0, len);
-    }
-
-    /**
-     * Reads a raw line from an InputStream, up till \n. Since HTTP allows \r\n and \n as terminators, this gets the
-     * whole line. This code is adapted from org.apache.commons.httpclient.HttpParser
-     *
-     * @param inputStream A stream to read from.
-     * @return Array of bytes read or null if none are available.
-     * @throws IOException if the underlying reads fail
-     */
-    private static byte[] readRawLine(InputStream inputStream) throws IOException {
-        ByteArrayOutputStream buf = new ByteArrayOutputStream();
-        int ch;
-        while ((ch = inputStream.read()) >= 0) {
-            buf.write(ch);
-            if (ch == '\n') {
-                break;
-            }
-        }
-        if (buf.size() == 0) {
-            return null;
-        }
-        return buf.toByteArray();
     }
 }

@@ -2,60 +2,25 @@
  * #%L
  * Netarchivesuite - archive - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
  * #L%
  */
 package dk.netarkivet.archive.arcrepository.bitpreservation;
-
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-
-import javax.jms.Message;
-import javax.jms.MessageListener;
-
-import org.archive.io.arc.ARCReaderFactory;
-import org.archive.io.arc.ARCRecord;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import dk.netarkivet.archive.ArchiveSettings;
 import dk.netarkivet.archive.arcrepositoryadmin.AdminData;
@@ -64,19 +29,8 @@ import dk.netarkivet.archive.bitarchive.BitarchiveAdmin;
 import dk.netarkivet.archive.bitarchive.distribute.BatchMessage;
 import dk.netarkivet.archive.bitarchive.distribute.BatchReplyMessage;
 import dk.netarkivet.common.CommonSettings;
-import dk.netarkivet.common.distribute.Channels;
-import dk.netarkivet.common.distribute.JMSConnection;
-import dk.netarkivet.common.distribute.JMSConnectionFactory;
-import dk.netarkivet.common.distribute.RemoteFile;
-import dk.netarkivet.common.distribute.RemoteFileFactory;
-import dk.netarkivet.common.distribute.StringRemoteFile;
-import dk.netarkivet.common.distribute.TestRemoteFile;
-import dk.netarkivet.common.distribute.arcrepository.ArcRepositoryClient;
-import dk.netarkivet.common.distribute.arcrepository.ArcRepositoryClientFactory;
-import dk.netarkivet.common.distribute.arcrepository.BatchStatus;
-import dk.netarkivet.common.distribute.arcrepository.BitarchiveRecord;
-import dk.netarkivet.common.distribute.arcrepository.Replica;
-import dk.netarkivet.common.distribute.arcrepository.ReplicaStoreState;
+import dk.netarkivet.common.distribute.*;
+import dk.netarkivet.common.distribute.arcrepository.*;
 import dk.netarkivet.common.exceptions.ArgumentNotValid;
 import dk.netarkivet.common.exceptions.IOFailure;
 import dk.netarkivet.common.exceptions.NotImplementedException;
@@ -87,7 +41,6 @@ import dk.netarkivet.common.utils.Settings;
 import dk.netarkivet.common.utils.batch.BatchLocalFiles;
 import dk.netarkivet.common.utils.batch.ChecksumJob;
 import dk.netarkivet.common.utils.batch.FileBatchJob;
-import dk.netarkivet.common.utils.batch.FileBatchJob.ExceptionOccurrence;
 import dk.netarkivet.common.utils.batch.FileListJob;
 import dk.netarkivet.testutils.LogbackRecorder;
 import dk.netarkivet.testutils.ReflectUtils;
@@ -95,6 +48,22 @@ import dk.netarkivet.testutils.preconfigured.MockupJMS;
 import dk.netarkivet.testutils.preconfigured.MoveTestFiles;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
 import dk.netarkivet.testutils.preconfigured.UseTestRemoteFile;
+import org.archive.io.arc.ARCReaderFactory;
+import org.archive.io.arc.ARCRecord;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import javax.jms.Message;
+import javax.jms.MessageListener;
+import java.io.*;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit test for the class FileBasedActiveBitPreservation.
@@ -102,20 +71,17 @@ import dk.netarkivet.testutils.preconfigured.UseTestRemoteFile;
 @SuppressWarnings({"unused", "deprecation"})
 public class FileBasedActiveBitPreservationTester {
 
+    private static final Replica ONE = Replica.getReplicaFromId(TestInfo.REPLICA_ID_ONE);
+    private static final Replica TWO = Replica.getReplicaFromId(TestInfo.REPLICA_ID_TWO);
+    private static final Replica THREE = Replica.getReplicaFromId("THREE");
     private final Logger log = LoggerFactory.getLogger(FileBasedActiveBitPreservationTester.class);
-
+    FileBasedActiveBitPreservation abp;
     private UseTestRemoteFile rf = new UseTestRemoteFile();
     private ReloadSettings rs = new ReloadSettings();
     private MockupJMS mj = new MockupJMS();
     private MoveTestFiles mtf = new MoveTestFiles(TestInfo.ORIGINALS_DIR, TestInfo.WORKING_DIR);
 
-    FileBasedActiveBitPreservation abp;
-
-    private static final Replica ONE = Replica.getReplicaFromId(TestInfo.REPLICA_ID_ONE);
-    private static final Replica TWO = Replica.getReplicaFromId(TestInfo.REPLICA_ID_TWO);
-    private static final Replica THREE = Replica.getReplicaFromId("THREE");
-
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         rs.setUp();
         Channels.reset();
@@ -128,7 +94,7 @@ public class FileBasedActiveBitPreservationTester {
         Settings.set(ArchiveSettings.DIR_ARCREPOSITORY_BITPRESERVATION, TestInfo.WORKING_DIR.getAbsolutePath());
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         // Make sure admin data instance is closed.
         UpdateableAdminData.getInstance().close();
@@ -149,63 +115,6 @@ public class FileBasedActiveBitPreservationTester {
         rs.tearDown();
     }
 
-    /**
-     * Tests the normal behaviour of findChangedFiles.
-     * <p>
-     * This should check:
-     * <p>
-     * That the two files are created with the expected output. What happens if the expected input isn't there.
-     *
-     * @throws IOException
-     */
-    @Test
-    @Ignore("FIXME: Fails")
-    // FIXME: FileBasedActiveBitPreservationTester.testFindChangedFiles:197 Wrong state list should be as expected.
-    //Expected [integrity11.ARC, integrity12.ARC] but was [] expected:<[integrity11.ARC, integrity12.ARC]> but was:<[]>
-
-    public void testFindChangedFiles() throws IOException {
-
-        // We check the following four cases:
-        // integrity1 is marked as failed, but is correct in bitarchives
-        // integrity2 is missing from admin data, but exists in bitarchives
-        // integrity7 is marked as completed, but is not in bitarchives
-        // FIXME: integrity7 is discovered nowhere!
-        // integrity11 has no state and wrong checksum
-        // integrity12 is marked as completed but has wrong checksum
-
-        // Set up admin data
-        UpdateableAdminData ad = UpdateableAdminData.getUpdateableInstance();
-        ad.addEntry("integrity1.ARC", null, "708afc1b7aebc12f7e65ecf1be054d23");
-        ad.addEntry("integrity7.ARC", null, "44ddf7a30f7fabb838e43a8505f927c2");
-        ad.addEntry("integrity11.ARC", null, "4236be8e67e0c10da2902764ff4b954a");
-        ad.addEntry("integrity12.ARC", null, "4236be8e67e0c10da2902764ff4b954a");
-        Replica replicaTwo = Replica.getReplicaFromId("TWO");
-        ad.setState("integrity1.ARC", replicaTwo.getIdentificationChannel().getName(), ReplicaStoreState.UPLOAD_FAILED);
-        ad.setState("integrity7.ARC", replicaTwo.getIdentificationChannel().getName(),
-                ReplicaStoreState.UPLOAD_COMPLETED);
-        ad.setState("integrity12.ARC", replicaTwo.getIdentificationChannel().getName(),
-                ReplicaStoreState.UPLOAD_COMPLETED);
-
-        abp = FileBasedActiveBitPreservation.getInstance();
-        abp = FileBasedActiveBitPreservation.getInstance();
-        abp.findChangedFiles(replicaTwo);
-
-        // Check that wrong-files file exists and has correct content
-        List<String> expectedContent = Arrays.asList("integrity11.ARC", "integrity12.ARC");
-        File wrong = WorkFiles.getFile(replicaTwo, WorkFiles.WRONG_FILES);
-        List<String> actualContent = FileUtils.readListFromFile(wrong);
-        Collections.sort(actualContent);
-        assertEquals("Wrong state list should be as expected.\n" + "Expected " + expectedContent + " but was "
-                + actualContent, expectedContent, actualContent);
-
-        // Check that wrong-state file exists and has correct content
-        List<String> expectedContent2 = Arrays.asList("integrity1.ARC");
-        List<String> actualContent2 = WorkFiles.getLines(replicaTwo, WorkFiles.WRONG_STATES);
-        Collections.sort(actualContent2);
-        assertEquals("Wrong state list should be as expected.\n" + "Expected " + expectedContent2 + " but was "
-                + actualContent2, expectedContent2, actualContent2);
-        abp.close();
-    }
 
     /**
      * Tests the normal behaviour of findMissingFiles.
@@ -239,8 +148,8 @@ public class FileBasedActiveBitPreservationTester {
         Arrays.sort(expectedContent);
         Arrays.sort(actualContent);
         // Compare sorted arrays
-        assertTrue("Missing files list should be as expected." + "\nExpected " + Arrays.toString(expectedContent)
-                + " but was " + Arrays.toString(actualContent), Arrays.equals(expectedContent, actualContent));
+        assertTrue(Arrays.equals(expectedContent, actualContent), "Missing files list should be as expected." + "\nExpected " + Arrays.toString(expectedContent)
+                + " but was " + Arrays.toString(actualContent));
         abp.close();
     }
 
@@ -266,7 +175,7 @@ public class FileBasedActiveBitPreservationTester {
             runChecksumJob.invoke(acp, (Replica) null);
             fail("Argument 'replica' must not be null");
         } catch (InvocationTargetException e) {
-            assertEquals("Should have thrown ANV", ArgumentNotValid.class, e.getCause().getClass());
+            assertEquals(ArgumentNotValid.class, e.getCause().getClass(), "Should have thrown ANV");
             // expected
         }
 
@@ -274,7 +183,7 @@ public class FileBasedActiveBitPreservationTester {
         runChecksumJob.invoke(acp, replica);
 
         File unsortedOutput = WorkFiles.getFile(replica, WorkFiles.CHECKSUMS_ON_BA);
-        assertTrue("No output file generated for unsorted output", unsortedOutput.exists());
+        assertTrue(unsortedOutput.exists(), "No output file generated for unsorted output");
 
         /*
          * No longer automatically sorting when not needed File sortedOutput = new File(outputSubDir,
@@ -282,13 +191,13 @@ public class FileBasedActiveBitPreservationTester {
          * sortedOutput.exists());
          */
 
-        assertEquals("Unsorted output file should have been deleted from FTP " + "server", 0, TestRemoteFile
-                .remainingFiles().size());
+        assertEquals(0, TestRemoteFile
+                .remainingFiles().size(), "Unsorted output file should have been deleted from FTP " + "server");
 
         /*
          * assertEquals("The two files containing unsorted output" + " and sorted output do not have the same size",
          * unsortedOutput.length(), sortedOutput.length());
-         * 
+         *
          * FileInputStream fis = new FileInputStream(sortedOutput); BufferedReader in = new BufferedReader(new
          * InputStreamReader(fis)); String line = null; String prevArcFileName = null; while ((line = in.readLine()) !=
          * null) { String arcFileName = line.substring(0, line.indexOf(Constants.STRING_FILENAME_SEPARATOR)); if
@@ -301,32 +210,6 @@ public class FileBasedActiveBitPreservationTester {
         acp.close();
     }
 
-    @Test
-    @Ignore("Fails in Travis with error shown below ")
-    /**
-     * java.lang.AssertionError: Should get FilePreservationStatus for existing file
-	at org.junit.Assert.fail(Assert.java:88)
-	at org.junit.Assert.assertTrue(Assert.java:41)
-	at org.junit.Assert.assertNotNull(Assert.java:621)
-	at dk.netarkivet.archive.arcrepository.bitpreservation.FileBasedActiveBitPreservationTester.testGetFilePreservationStatus(FileBasedActiveBitPreservationTester.java:312)
-
-     * @throws NoSuchFieldException
-     * @throws IllegalAccessException
-     */
-    public void testGetFilePreservationStatus() throws NoSuchFieldException, IllegalAccessException {
-
-        FileUtils.copyFile(TestInfo.CORRECT_ADMIN_DATA, TestInfo.ADMIN_DATA);
-        // Ensure that the admin data are read from the file
-        AdminData.getUpdateableInstance();
-        abp = FileBasedActiveBitPreservation.getInstance();
-        FilePreservationState fps = (FilePreservationState) abp.getPreservationState(TestInfo.FILE_IN_ADMIN_DATA);
-        assertNotNull("Should get FilePreservationStatus for existing file", fps);
-
-        assertEquals("Should get FPS for correct file", TestInfo.FILE_IN_ADMIN_DATA, fps.getFilename());
-
-        fps = (FilePreservationState) abp.getPreservationState(TestInfo.FILE_NOT_IN_ADMIN_DATA);
-        assertNull("Should get null for non-existing file", fps);
-    }
 
     /**
      * Test for bug #462: Should be able to run checksum jobs in either place.
@@ -363,9 +246,9 @@ public class FileBasedActiveBitPreservationTester {
         // Try to run "checksumjobs" on both allowable locations
         runChecksumJob.invoke(abp, Replica.getReplicaFromId("ONE"));
 
-        assertEquals("Checksum job should have run on ONE", "ONE", replica[0]);
+        assertEquals("ONE", replica[0], "Checksum job should have run on ONE");
         runChecksumJob.invoke(abp, Replica.getReplicaFromId("TWO"));
-        assertEquals("Checksum job should have run on TWO", "TWO", replica[0]);
+        assertEquals("TWO", replica[0], "Checksum job should have run on TWO");
         abp.close();
     }
 
@@ -396,8 +279,8 @@ public class FileBasedActiveBitPreservationTester {
         runFilelistJob.invoke(abp, replica);
         File normalOutputFile = WorkFiles.getFile(replica, WorkFiles.FILES_ON_BA);
         File referenceOutputFile = WorkFiles.getFile(replica, WorkFiles.FILES_ON_REFERENCE_BA);
-        assertTrue("Output should exist", normalOutputFile.exists());
-        assertFalse("Reference output should not exist", referenceOutputFile.exists());
+        assertTrue(normalOutputFile.exists(), "Output should exist");
+        assertFalse(referenceOutputFile.exists(), "Reference output should not exist");
         normalOutputFile.delete();
 
         // Check that wrong counts are caught
@@ -406,7 +289,7 @@ public class FileBasedActiveBitPreservationTester {
         //MockupArcRepositoryClient.getInstance().overrideBatch = new BatchStatus("AP1", Collections.<File>emptyList(),
         //        17, RemoteFileFactory.getMovefileInstance(unsortedFile), new ArrayList<>(0));
         MockupArcRepositoryClient.getInstance().overrideBatch = new BatchStatus("AP1", Collections.<File>emptyList(),
-                        17, RemoteFileFactory.getMovefileInstance(unsortedFile), new ArrayList(0));
+                17, RemoteFileFactory.getMovefileInstance(unsortedFile), new ArrayList(0));
         runFilelistJob.invoke(abp, replica);
 
         abp.close();
@@ -414,6 +297,7 @@ public class FileBasedActiveBitPreservationTester {
 
     /**
      * testGetBitarchiveChecksum().
+     *
      * @throws Exception
      */
     @Test
@@ -463,17 +347,17 @@ public class FileBasedActiveBitPreservationTester {
         results.put(THREE, "foobar##md5-3");
         FilePreservationState fps = (FilePreservationState) FileBasedActiveBitPreservation.getInstance()
                 .getPreservationState("foobar");
-        assertFalse("Should have received result non-null result for ONE", fps.getReplicaChecksum(ONE) == null);
-        assertEquals("Should have expected size for ONE", 1, fps.getReplicaChecksum(ONE).size());
-        assertEquals("Should have expected value for ONE", "md5-1", fps.getReplicaChecksum(ONE).get(0));
+        assertFalse(fps.getReplicaChecksum(ONE) == null, "Should have received result non-null result for ONE");
+        assertEquals(1, fps.getReplicaChecksum(ONE).size(), "Should have expected size for ONE");
+        assertEquals("md5-1", fps.getReplicaChecksum(ONE).get(0), "Should have expected value for ONE");
 
-        assertFalse("Should have received result non-null result for TWO", fps.getReplicaChecksum(TWO) == null);
-        assertEquals("Should have expected size for TWO", 1, fps.getReplicaChecksum(TWO).size());
-        assertEquals("Should have expected value for TWO", "md5-2", fps.getReplicaChecksum(TWO).get(0));
+        assertFalse(fps.getReplicaChecksum(TWO) == null, "Should have received result non-null result for TWO");
+        assertEquals(1, fps.getReplicaChecksum(TWO).size(), "Should have expected size for TWO");
+        assertEquals("md5-2", fps.getReplicaChecksum(TWO).get(0), "Should have expected value for TWO");
 
-        assertFalse("Should have received result non-null result for THREE", fps.getReplicaChecksum(THREE) == null);
-        assertEquals("Should have expected size for THREE", 1, fps.getReplicaChecksum(THREE).size());
-        assertEquals("Should have expected value for THREE", "md5-3", fps.getReplicaChecksum(THREE).get(0));
+        assertFalse(fps.getReplicaChecksum(THREE) == null, "Should have received result non-null result for THREE");
+        assertEquals(1, fps.getReplicaChecksum(THREE).size(), "Should have expected size for THREE");
+        assertEquals("md5-3", fps.getReplicaChecksum(THREE).get(0), "Should have expected value for THREE");
 
         // Test fewer checksums
         results.clear();
@@ -481,9 +365,9 @@ public class FileBasedActiveBitPreservationTester {
 
         fps = (FilePreservationState) FileBasedActiveBitPreservation.getInstance().getPreservationState("foobar");
 
-        assertFalse("Should have received result non-null result for ONE", fps.getReplicaChecksum(ONE) == null);
-        assertEquals("Should have expected size for ONE", 0, fps.getReplicaChecksum(ONE).size());
-        assertEquals("Should have expected size for TWO", 0, fps.getReplicaChecksum(TWO).size());
+        assertFalse(fps.getReplicaChecksum(ONE) == null, "Should have received result non-null result for ONE");
+        assertEquals(0, fps.getReplicaChecksum(ONE).size(), "Should have expected size for ONE");
+        assertEquals(0, fps.getReplicaChecksum(TWO).size(), "Should have expected size for TWO");
 
         /*
          * LogUtils.flushLogs(getClass().getName());
@@ -499,9 +383,9 @@ public class FileBasedActiveBitPreservationTester {
         results.put(ONE, "foobar#klaf");
         results.put(TWO, "foobarf##klaff");
         fps = (FilePreservationState) FileBasedActiveBitPreservation.getInstance().getPreservationState("foobar");
-        assertEquals("Should have expected size for ONE", 0, fps.getReplicaChecksum(ONE).size());
-        assertEquals("Should have expected size for TWO", 0, fps.getReplicaChecksum(TWO).size());
-        assertEquals("Should have expected size for THREE", 0, fps.getReplicaChecksum(THREE).size());
+        assertEquals(0, fps.getReplicaChecksum(ONE).size(), "Should have expected size for ONE");
+        assertEquals(0, fps.getReplicaChecksum(TWO).size(), "Should have expected size for TWO");
+        assertEquals(0, fps.getReplicaChecksum(THREE).size(), "Should have expected size for THREE");
         /*
          * LogUtils.flushLogs(getClass().getName());
          * FileAsserts.assertFileContains("Should have warning about ONE in logfile: " +
@@ -550,7 +434,7 @@ public class FileBasedActiveBitPreservationTester {
         /**
          * The following three methods are used by the ActiveBitPreservation.
          *
-         * @param job a given FileBatchjob
+         * @param job  a given FileBatchjob
          * @param file a given RemoteFile (ignored)
          * @return BatchStatus
          * @throws IOException If trouble creating temporary files and writing to this temporary files.

@@ -26,9 +26,9 @@ import dk.netarkivet.common.exceptions.ArgumentNotValid;
 import dk.netarkivet.testutils.TestFileUtils;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
 import dk.netarkivet.testutils.preconfigured.UseTestRemoteFile;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import javax.servlet.jsp.JspWriter;
 import java.io.ByteArrayInputStream;
@@ -39,8 +39,8 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -59,7 +59,7 @@ public class StreamUtilsTester {
     private static final File WORKING = new File(BASE_DIR, "working");
     private static final File TESTFILE = new File(WORKING, "streamutilstestfile.txt");
 
-    @Before
+    @BeforeEach
     public void setUp() {
         rs.setUp();
         FileUtils.removeRecursively(WORKING);
@@ -67,7 +67,7 @@ public class StreamUtilsTester {
         rf.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         FileUtils.removeRecursively(WORKING);
         rf.tearDown();
@@ -79,19 +79,19 @@ public class StreamUtilsTester {
         ByteArrayInputStream in = new ByteArrayInputStream("foobar\n".getBytes());
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         StreamUtils.copyInputStreamToOutputStream(in, out);
-        assertEquals("Input should have been transferred", "foobar\n", out.toString());
-        assertEquals("In stream should be at EOF", -1, in.read());
+        assertEquals( "foobar\n", out.toString(),"Input should have been transferred");
+        assertEquals( -1, in.read(),"In stream should be at EOF");
 
         in = new ByteArrayInputStream("hash".getBytes());
         StreamUtils.copyInputStreamToOutputStream(in, out);
-        assertEquals("Extra input should have been transferred", "foobar\nhash", out.toString());
+        assertEquals( "foobar\nhash", out.toString(),"Extra input should have been transferred");
 
         StreamUtils.copyInputStreamToOutputStream(in, out);
-        assertEquals("Re-reading input should give no error and no change", "foobar\nhash", out.toString());
+        assertEquals( "foobar\nhash", out.toString(),"Re-reading input should give no error and no change");
 
         in = new ByteArrayInputStream("".getBytes());
         StreamUtils.copyInputStreamToOutputStream(in, out);
-        assertEquals("Zero input should have been transferred", "foobar\nhash", out.toString());
+        assertEquals( "foobar\nhash", out.toString(),"Zero input should have been transferred");
 
         try {
             StreamUtils.copyInputStreamToOutputStream(null, out);

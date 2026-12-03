@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -23,38 +23,29 @@
 
 package dk.netarkivet.harvester.scheduler;
 
-import static org.hamcrest.core.StringContains.containsString;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.when;
-
-import java.util.Arrays;
-import java.util.List;
-
-import javax.inject.Provider;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.mockito.ArgumentCaptor;
-
 import ch.qos.logback.classic.Level;
 import dk.netarkivet.common.distribute.JMSConnection;
 import dk.netarkivet.common.utils.Notifications;
-import dk.netarkivet.harvester.datamodel.HarvestDefinitionDAO;
-import dk.netarkivet.harvester.datamodel.Job;
-import dk.netarkivet.harvester.datamodel.JobDAO;
-import dk.netarkivet.harvester.datamodel.JobStatus;
-import dk.netarkivet.harvester.datamodel.JobStub;
+import dk.netarkivet.harvester.datamodel.*;
 import dk.netarkivet.harvester.distribute.HarvesterChannels;
 import dk.netarkivet.harvester.harvesting.distribute.CrawlProgressMessage;
 import dk.netarkivet.harvester.harvesting.distribute.CrawlStatusMessage;
 import dk.netarkivet.harvester.harvesting.distribute.JobEndedMessage;
 import dk.netarkivet.harvester.harvesting.report.HarvestReport;
 import dk.netarkivet.testutils.LogbackRecorder;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
+import javax.inject.Provider;
+import java.util.Arrays;
+import java.util.List;
+
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.core.StringContains.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.*;
 
 public class HarvestSchedulerMonitorServerTest {
     private final JMSConnection jmsConnectionMock = mock(JMSConnection.class);
@@ -66,8 +57,6 @@ public class HarvestSchedulerMonitorServerTest {
         }
 
     };
-    
-    private JobDAO jobDAOMock = mock(JobDAO.class);
     //private final Provider<JobDAO> jobDAOProvider = () -> jobDAOMock;
     private final Provider<JobDAO> jobDAOProvider = new Provider<JobDAO>() {
         @Override
@@ -76,10 +65,9 @@ public class HarvestSchedulerMonitorServerTest {
         }
 
     };
-
     private final HarvestDefinitionDAO harvestDefinitionDAOMock = mock(HarvestDefinitionDAO.class);
     //private final Provider<HarvestDefinitionDAO> harvestDefinitionDAOProvider = () -> harvestDefinitionDAOMock;
-    private final Provider<HarvestDefinitionDAO> harvestDefinitionDAOProvider = new Provider<HarvestDefinitionDAO>(){
+    private final Provider<HarvestDefinitionDAO> harvestDefinitionDAOProvider = new Provider<HarvestDefinitionDAO>() {
 
         @Override
         public HarvestDefinitionDAO get() {
@@ -87,7 +75,6 @@ public class HarvestSchedulerMonitorServerTest {
         }
 
     };
-
     private final Notifications notificationsMock = mock(Notifications.class);
     //private final Provider<Notifications> notificationsProvider = () -> notificationsMock;
     private final Provider<Notifications> notificationsProvider = new Provider<Notifications>() {
@@ -99,15 +86,14 @@ public class HarvestSchedulerMonitorServerTest {
         }
 
     };
-
     private final HarvestSchedulerMonitorServer harvestStatusMonitor = new HarvestSchedulerMonitorServer(
             jmsConnectionProvider, jobDAOProvider, harvestDefinitionDAOProvider, notificationsProvider
     );
-
+    private JobDAO jobDAOMock = mock(JobDAO.class);
     private LogbackRecorder logRecorder;
     private JobStub job1;
 
-    @Before
+    @BeforeEach
     public void setup() {
         logRecorder = LogbackRecorder.startRecorder();
 
@@ -118,7 +104,7 @@ public class HarvestSchedulerMonitorServerTest {
         when(jobDAOMock.read(job1.getJobID())).thenReturn(job1);
     }
 
-    @After
+    @AfterEach
     public void teardown() {
         logRecorder.stopRecorder();
     }
@@ -251,7 +237,7 @@ public class HarvestSchedulerMonitorServerTest {
 
     /**
      * If DONE arrives after FAILED, the job should be marked FAILED and error info should be added to the job.
-     * Note: this is not what is tested here. Currently tested is:  
+     * Note: this is not what is tested here. Currently tested is:
      * If FAILED arrives after DONE, the job should be marked FAILED and error info should be added to the job.
      */
     @Test
@@ -265,8 +251,8 @@ public class HarvestSchedulerMonitorServerTest {
         harvestStatusMonitor.visit(crawlStatusMessage);
 
         final String ERROR_MESSAGE = "Received unexpected CrawlStatusMessage for job 1 with new status FAILED, current " +
-                "state is DONE. Marking job as DONE. Reported harvestErrors on job: Some harvesterrors"; 
-        
+                "state is DONE. Marking job as DONE. Reported harvestErrors on job: Some harvesterrors";
+
         ArgumentCaptor<Job> jobArgumentCaptor = ArgumentCaptor.forClass(Job.class);
         verify(jobDAOMock).update(jobArgumentCaptor.capture());
         Job actualJob = jobArgumentCaptor.getValue();
@@ -281,7 +267,7 @@ public class HarvestSchedulerMonitorServerTest {
                 ArgumentCaptor.forClass(JobEndedMessage.class);
         verify(jmsConnectionMock).send(jobEndedMessageArgumentCaptor.capture());
         assertEquals((long) job1.getJobID(), jobEndedMessageArgumentCaptor.getValue().getJobId());
-        assertEquals(JobStatus.FAILED, jobEndedMessageArgumentCaptor.getValue().getJobStatus()); 
+        assertEquals(JobStatus.FAILED, jobEndedMessageArgumentCaptor.getValue().getJobStatus());
 
         logRecorder.assertLogContains(Level.WARN, ERROR_MESSAGE);
     }
@@ -325,9 +311,9 @@ public class HarvestSchedulerMonitorServerTest {
     public void testDomainHarvestReportPostProcessing() {
         List<JobStatus> crawlMessageStatusesToTest = Arrays.asList(new JobStatus[]
                 {JobStatus.DONE, JobStatus.FAILED});
- 
+
         //crawlMessageStatusesToTest.forEach((status) -> { // java 8 required
-        for (JobStatus status: crawlMessageStatusesToTest) {
+        for (JobStatus status : crawlMessageStatusesToTest) {
             job1.setStatus(JobStatus.STARTED);
             HarvestReport harvestReport = mock(HarvestReport.class);
             CrawlStatusMessage crawlStatusMessage = mock(CrawlStatusMessage.class);
@@ -353,34 +339,42 @@ public class HarvestSchedulerMonitorServerTest {
     public void testJobIsUpdatedWithErrorInfoNewToDone() {
         testJobIsUpdatedWithErrorInfo(JobStatus.NEW, JobStatus.DONE);
     }
+
     @Test
     public void testJobIsUpdatedWithErrorInfoSubmittedToDone() {
         testJobIsUpdatedWithErrorInfo(JobStatus.SUBMITTED, JobStatus.DONE);
     }
+
     @Test
     public void testJobIsUpdatedWithErrorInfoResubmittedToDone() {
         testJobIsUpdatedWithErrorInfo(JobStatus.RESUBMITTED, JobStatus.DONE);
     }
+
     @Test
     public void testJobIsUpdatedWithErrorInfoStartedToDone() {
         testJobIsUpdatedWithErrorInfo(JobStatus.STARTED, JobStatus.DONE);
     }
+
     @Test
     public void testJobIsUpdatedWithErrorInfoNewToFailed() {
         testJobIsUpdatedWithErrorInfo(JobStatus.NEW, JobStatus.FAILED);
     }
+
     @Test
     public void testJobIsUpdatedWithErrorInfoSubmittedToFailed() {
         testJobIsUpdatedWithErrorInfo(JobStatus.SUBMITTED, JobStatus.FAILED);
     }
+
     @Test
     public void testJobIsUpdatedWithErrorInfoResubmittedToFailed() {
         testJobIsUpdatedWithErrorInfo(JobStatus.RESUBMITTED, JobStatus.FAILED);
     }
+
     @Test
     public void testJobIsUpdatedWithErrorInfoStartedToFailed() {
         testJobIsUpdatedWithErrorInfo(JobStatus.STARTED, JobStatus.FAILED);
     }
+
     private void testJobIsUpdatedWithErrorInfo(JobStatus initialJobStatus, JobStatus crawlMessageStatus) {
         job1.setStatus(initialJobStatus);
         final String HARVEST_ERRORS = "Some harvesterrors";

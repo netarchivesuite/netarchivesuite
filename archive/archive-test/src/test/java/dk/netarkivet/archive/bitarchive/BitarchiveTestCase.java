@@ -25,8 +25,8 @@ package dk.netarkivet.archive.bitarchive;
 import java.io.File;
 import java.lang.reflect.Field;
 
-import org.junit.After;
-import org.junit.Before;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 
 import dk.netarkivet.archive.ArchiveSettings;
 import dk.netarkivet.common.distribute.Channels;
@@ -54,7 +54,7 @@ public abstract class BitarchiveTestCase {
 
     protected abstract File getOriginalsDir();
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         // super.setUp();
         rs.setUp();
@@ -72,7 +72,7 @@ public abstract class BitarchiveTestCase {
         rf.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         if (archive != null) {
             archive.close();

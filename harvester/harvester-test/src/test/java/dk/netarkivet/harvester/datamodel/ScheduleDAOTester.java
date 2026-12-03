@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,31 +22,33 @@
  */
 package dk.netarkivet.harvester.datamodel;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import dk.netarkivet.common.exceptions.PermissionDenied;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-
-import dk.netarkivet.common.exceptions.ArgumentNotValid;
-import dk.netarkivet.common.exceptions.PermissionDenied;
-import dk.netarkivet.common.utils.SlowTest;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class ScheduleDAOTester extends DataModelTestCase {
-    @Before
+    /**
+     * Reset the DAO instance
+     */
+    public static void resetDAO() {
+        ScheduleDAO.reset();
+    }
+
+    @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         super.tearDown();
     }
@@ -59,58 +61,68 @@ public class ScheduleDAOTester extends DataModelTestCase {
      */
     public void doTestNormalUsage(final Schedule schedule) {
         ScheduleDAO scheduledao = ScheduleDAO.getInstance();
-        assertNotNull("Expected valid jobDAO", scheduledao);
+        assertNotNull(scheduledao, "Expected valid jobDAO");
         scheduledao.create(schedule);
 
         // now verify that it is possible to retrieve stored information
         ScheduleDAO newscheduledao = ScheduleDAO.getInstance();
         Schedule readschedule = newscheduledao.read(schedule.getName());
-        assertNotNull("Previously stored schedule expected", readschedule);
-        assertEquals("Read data must match stored data", schedule.getName(), readschedule.getName());
-        assertEquals("Read data must match stored data", schedule.getComments(), readschedule.getComments());
-        assertEquals("Read data must match stored data", schedule.getStartDate(), readschedule.getStartDate());
+        assertNotNull(readschedule, "Previously stored schedule expected");
+        assertEquals(schedule.getName(), readschedule.getName(), "Read data must match stored data");
+        assertEquals(schedule.getComments(), readschedule.getComments(), "Read data must match stored data");
+        assertEquals(schedule.getStartDate(), readschedule.getStartDate(), "Read data must match stored data");
         if (schedule instanceof RepeatingSchedule) {
-            assertTrue("Read schedule must be repeating: " + readschedule, readschedule instanceof RepeatingSchedule);
-            assertEquals("Number of repeats must be the same", ((RepeatingSchedule) schedule).getRepeats(),
-                    ((RepeatingSchedule) readschedule).getRepeats());
+            assertInstanceOf(RepeatingSchedule.class, readschedule, "Read schedule must be repeating: " + readschedule);
+            assertEquals(((RepeatingSchedule) schedule).getRepeats(),
+                    ((RepeatingSchedule) readschedule).getRepeats(), "Number of repeats must be the same");
         } else {
-            assertTrue("Read schedule must be timed: " + readschedule, readschedule instanceof TimedSchedule);
-            assertEquals("Read data must match stored data", ((TimedSchedule) schedule).getEndDate(),
-                    ((TimedSchedule) readschedule).getEndDate());
+            assertInstanceOf(TimedSchedule.class, readschedule, "Read schedule must be timed: " + readschedule);
+            assertEquals(((TimedSchedule) schedule).getEndDate(),
+                    ((TimedSchedule) readschedule).getEndDate(), "Read data must match stored data");
         }
-        assertEquals("Read data must match stored data", schedule.getFrequency(), readschedule.getFrequency());
+        assertEquals(schedule.getFrequency(), readschedule.getFrequency(), "Read data must match stored data");
     }
 
-    /** Test an hourly schedule. */
-    @Category(SlowTest.class)
+    /**
+     * Test an hourly schedule.
+     */
+    @Tag("SlowTest")
     @Test
     public void testNormalUsageHourly() {
         doTestNormalUsage(TestInfo.TESTSCHEDULE_HOURLY);
     }
 
-    /** Test a daily schedule. */
-    @Category(SlowTest.class)
+    /**
+     * Test a daily schedule.
+     */
+    @Tag("SlowTest")
     @Test
     public void testNormalUsageDaily() {
         doTestNormalUsage(TestInfo.TESTSCHEDULE_DAILY);
     }
 
-    /** Test a weekly schedule. */
-    @Category(SlowTest.class)
+    /**
+     * Test a weekly schedule.
+     */
+    @Tag("SlowTest")
     @Test
     public void testNormalUsageWeekly() {
         doTestNormalUsage(TestInfo.TESTSCHEDULE_WEEKLY);
     }
 
-    /** Test a monthly schedule. */
-    @Category(SlowTest.class)
+    /**
+     * Test a monthly schedule.
+     */
+    @Tag("SlowTest")
     @Test
     public void testNormalUsageMonthly() {
         doTestNormalUsage(TestInfo.TESTSCHEDULE_MONTHLY);
     }
 
-    /** Test schedule with minute-based frequency */
-    @Category(SlowTest.class)
+    /**
+     * Test schedule with minute-based frequency
+     */
+    @Tag("SlowTest")
     @Test
     public void testNormalUsageMinutes() {
         doTestNormalUsage(TestInfo.TESTSCHEDULE_MINUTES);
@@ -120,7 +132,7 @@ public class ScheduleDAOTester extends DataModelTestCase {
      * Verify that basic exceptions works: Get an instance of a ScheduleDAO create a null schedule and retrieve null
      * data from it
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testBasicArgumentExceptions() {
         ScheduleDAO scheduledao = ScheduleDAO.getInstance();
@@ -154,7 +166,7 @@ public class ScheduleDAOTester extends DataModelTestCase {
      * Test retrieval of all schedules DEFAULTSCHEDULE is already there in the schedules list. add one
      * HERE_AND_NOW_SCHEDULE schedule more and retrieve and count all schedules
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetAllSchedules() {
         ScheduleDAO scheduledao = ScheduleDAO.getInstance();
@@ -181,19 +193,19 @@ public class ScheduleDAOTester extends DataModelTestCase {
         }
         // not the most stringent test but probably sufficient
         int added_schedules = count - original_count;
-        assertEquals("1 schedule added, 1 schedule expected, but got " + schedules, 1, added_schedules);
+        assertEquals(1, added_schedules, "1 schedule added, 1 schedule expected, but got " + schedules);
     }
 
     /**
      * Check that updating an entry that has already been modified results in an IOFailure
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testOptimisticLocking() {
         // create the schedule
         Schedule schedule = TestInfo.TESTSCHEDULE_HOURLY;
         ScheduleDAO scheduledao = ScheduleDAO.getInstance();
-        assertNotNull("Expected valid jobDAO", scheduledao);
+        assertNotNull(scheduledao, "Expected valid jobDAO");
         scheduledao.create(schedule);
 
         // retrieve two instances of the schedule
@@ -213,19 +225,14 @@ public class ScheduleDAOTester extends DataModelTestCase {
 
     }
 
-    /** Reset the DAO instance */
-    public static void resetDAO() {
-        ScheduleDAO.reset();
-    }
-    
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetDefaultScheduleName() {
         ScheduleDAO scheduledao = ScheduleDAO.getInstance();
         String defaultSchedule = scheduledao.getDefaultScheduleName();
         boolean existsOne = scheduledao.existsDefaultSchedule();
-        boolean existsTwo = (defaultSchedule.isEmpty()? false: scheduledao.exists(defaultSchedule));
+        boolean existsTwo = (defaultSchedule.isEmpty() ? false : scheduledao.exists(defaultSchedule));
         assertEquals(existsOne, existsTwo);
     }
-    
+
 }

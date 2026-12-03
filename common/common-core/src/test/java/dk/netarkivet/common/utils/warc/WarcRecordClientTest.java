@@ -1,7 +1,7 @@
 package dk.netarkivet.common.utils.warc;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -14,15 +14,13 @@ import org.archive.io.ArchiveReader;
 import org.archive.io.ArchiveRecord;
 import org.archive.io.warc.WARCReaderFactory;
 import org.archive.io.warc.WARCRecord;
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 import dk.netarkivet.common.distribute.arcrepository.BitarchiveRecord;
-import dk.netarkivet.common.utils.FailsOnJenkins;
 import dk.netarkivet.common.utils.service.WarcRecordClient;
 
-@Ignore
+@Disabled
 public class WarcRecordClientTest {
     final String WRS_URL = "https://localhost:10443/cgi-bin/warcrecordservice.cgi";
 
@@ -71,11 +69,12 @@ public class WarcRecordClientTest {
         //setting to NetarchiveSuite.
         WarcRecordClient warcRecordClient = new WarcRecordClient(baseUri);
         BitarchiveRecord bitarchiveRecord = warcRecordClient.getBitarchiveRecord("10-4-20161218234343407-00000-kb-test-har-003.kb.dk.warc.gz", 3442L);
-        assertNotNull("Should have non null BitarchiveRecord", bitarchiveRecord);
-        assertTrue("Expect a non-zero length bitarchiveRecord", IOUtils.toByteArray(bitarchiveRecord.getData()).length > 100);
+        assertNotNull(bitarchiveRecord,"Should have non null BitarchiveRecord");
+        assertTrue(IOUtils.toByteArray(bitarchiveRecord.getData()).length > 100,"Expect a non-zero length bitarchiveRecord");
         System.out.println("\n\n" + IOUtils.toString(bitarchiveRecord.getData()));
     }
-    @Category(FailsOnJenkins.class)
+    @Tag("FailsOnJenkins")
+//     @Tag("FailsOnJenkins")
     @Test
     public void getWithArc() throws IOException, URISyntaxException {
         URI baseUri = new URI(WRS_URL);
@@ -84,8 +83,8 @@ public class WarcRecordClientTest {
         WarcRecordClient warcRecordClient = new WarcRecordClient(baseUri);
         String filename = "42-23-20060726143926-00000-udvikling.kb.dk.arc.gz";
         BitarchiveRecord bitarchiveRecord = warcRecordClient.getBitarchiveRecord(filename, 682L);
-        assertNotNull("Should have non null BitarchiveRecord", bitarchiveRecord);
-        assertTrue("Expect a non-zero length bitarchiveRecord", IOUtils.toByteArray(bitarchiveRecord.getData()).length > 10);
+        assertNotNull(bitarchiveRecord,"Should have non null BitarchiveRecord");
+        assertTrue(IOUtils.toByteArray(bitarchiveRecord.getData()).length > 10, "Expect a non-zero length bitarchiveRecord");
         System.out.println("\n\n" + IOUtils.toString(bitarchiveRecord.getData()));
     }
 

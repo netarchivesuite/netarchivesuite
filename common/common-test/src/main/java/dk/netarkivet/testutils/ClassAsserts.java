@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - common - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -23,16 +23,14 @@
 
 package dk.netarkivet.testutils;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import dk.netarkivet.common.exceptions.PermissionDenied;
 import dk.netarkivet.common.utils.CleanupIF;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Utility class containing various method for making assertions on Class objects.
@@ -46,16 +44,17 @@ public class ClassAsserts {
      * @param c the class to test
      */
     @SuppressWarnings({"rawtypes"})
+    @Test
     public static void assertHasFactoryMethod(Class c) {
         Method m = null;
         try {
             m = c.getDeclaredMethod("getInstance", (Class[]) null);
         } catch (NoSuchMethodException e) {
-            TestCase.fail("Expect to find getInstance() method in class " + c.getName());
+            fail("Expect to find getInstance() method in class " + c.getName());
         }
-        TestCase.assertEquals("getInstance() method should return " + "an object of the same class: ", c,
-                m.getReturnType());
-        TestCase.assertTrue("getInstance() method should be static:", Modifier.isStatic(m.getModifiers()));
+        assertEquals(c,
+                m.getReturnType(), "getInstance() method should return " + "an object of the same class: ");
+        assertTrue(Modifier.isStatic(m.getModifiers()), "getInstance() method should be static:");
     }
 
     /**
@@ -65,6 +64,7 @@ public class ClassAsserts {
      * @param c the class to test
      * @return the singleton
      */
+    @Test
     public static <T> T assertSingleton(Class<T> c) {
         assertHasFactoryMethod(c);
         assertPrivateConstructor(c);
@@ -77,7 +77,7 @@ public class ClassAsserts {
         } catch (Exception e) {
             throw new PermissionDenied("Unexpected error in unit test ", e);
         }
-        TestCase.assertSame("Expect to find only one distinct instance of " + "class " + c.getName(), o1, o2);
+        assertSame(o1, o2, "Expect to find only one distinct instance of " + "class " + c.getName());
         if (o1 instanceof CleanupIF) {
             ((CleanupIF) o1).cleanup();
         }
@@ -89,49 +89,10 @@ public class ClassAsserts {
      *
      * @param c A class to test.
      */
+    @Test
     public static <T> void assertPrivateConstructor(Class<T> c) {
-        TestCase.assertEquals("Expect to find no public constructors for " + "class " + c.getName(), 0,
-                c.getConstructors().length);
+        assertEquals(0,
+                c.getConstructors().length, "Expect to find no public constructors for " + "class " + c.getName());
     }
 
-    /**
-     * Tests that a class' equals method notice changed fields. Also performs some testing of the hashCode method, but
-     * not as comprehensive.
-     *
-     * @param o1 An object to test on.
-     * @param o2 Another object with all fields to be tested set to different values from o1
-     * @param excludedFields A list of field names of fields that should not be included in the test.
-     * @throws IllegalAccessException
-     */
-    @SuppressWarnings("rawtypes")
-    public static void assertEqualsValid(Object o1, Object o2, List excludedFields) throws IllegalAccessException {
-        TestCase.fail("Unsafe to use with final fields - pending rethought");
-        Class c = o1.getClass();
-        TestCase.assertSame("Class must be the same for both objects", c, o2.getClass());
-        Map<String, Object> fieldValues1 = new HashMap<String, Object>();
-        Map<String, Object> fieldValues2 = new HashMap<String, Object>();
-        Field[] fields = c.getDeclaredFields();
-        for (final Field field : fields) {
-            if (!excludedFields.contains(field.getName()) && !Modifier.isStatic(field.getModifiers())) {
-                field.setAccessible(true);
-                Object fieldValue1 = field.get(o1);
-                fieldValues1.put(field.getName(), fieldValue1);
-                final Object fieldValue2 = field.get(o2);
-                fieldValues2.put(field.getName(), fieldValue2);
-                TestCase.assertNotSame("Values for field " + field + " should not be the same", fieldValue1,
-                        fieldValue2);
-                field.set(o2, fieldValue1);
-            }
-        }
-        for (final Field field : fields) {
-            if (!excludedFields.contains(field.getName()) && !Modifier.isStatic(field.getModifiers())) {
-                TestCase.assertEquals("Objects must be same with all fields equals", o1, o2);
-                field.set(o2, fieldValues2.get(field.getName()));
-                TestCase.assertFalse("Changing field " + field + " should cause non-equals", o1.equals(o2));
-                field.set(o2, fieldValues1.get(field.getName()));
-                TestCase.assertEquals("Objects must have same hashcode with all fields equals", o1.hashCode(),
-                        o2.hashCode());
-            }
-        }
-    }
 }

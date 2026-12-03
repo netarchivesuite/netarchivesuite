@@ -22,14 +22,13 @@
  */
 package dk.netarkivet.common.exceptions;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
-
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit-tests for all Exceptions in this package.
@@ -40,7 +39,7 @@ public class ExceptionsTester {
     private String emptyString;
     private String meaningfullString;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         nullString = null;
         emptyString = "";
@@ -56,7 +55,7 @@ public class ExceptionsTester {
         try {
             throw new PermissionDenied(nullString);
         } catch (PermissionDenied e) {
-            assertEquals(null, e.getMessage());
+            assertNull(e.getMessage());
         }
 
         try {
@@ -92,7 +91,7 @@ public class ExceptionsTester {
         try {
             throw new UnknownID(nullString);
         } catch (UnknownID e) {
-            assertEquals(null, e.getMessage());
+            assertNull(e.getMessage());
         }
 
         try {
@@ -128,7 +127,7 @@ public class ExceptionsTester {
         try {
             throw new NotImplementedException(nullString);
         } catch (NotImplementedException e) {
-            assertEquals(null, e.getMessage());
+            assertNull(e.getMessage());
         }
 
         try {
@@ -164,7 +163,7 @@ public class ExceptionsTester {
         try {
             throw new IOFailure(nullString);
         } catch (IOFailure e) {
-            assertEquals(null, e.getMessage());
+            assertNull(e.getMessage());
         }
 
         try {
@@ -200,7 +199,7 @@ public class ExceptionsTester {
         try {
             throw new ArgumentNotValid(nullString);
         } catch (ArgumentNotValid e) {
-            assertEquals(null, e.getMessage());
+            assertNull(e.getMessage());
         }
 
         try {
@@ -303,8 +302,8 @@ public class ExceptionsTester {
         assertEquals(errMsg, bt.getMessage());
 
         bt = new BatchTermination(nullString, null);
-        assertEquals(null, bt.getMessage());
-        assertEquals(null, bt.getCause());
+        assertNull(bt.getMessage());
+        assertNull(bt.getCause());
 
         IOFailure iof = new IOFailure("Some IO error occurred");
 
@@ -334,8 +333,8 @@ public class ExceptionsTester {
         assertEquals(errMsg, bt.getMessage());
 
         bt = new HarvestingAbort(nullString, null);
-        assertEquals(null, bt.getMessage());
-        assertEquals(null, bt.getCause());
+        assertNull(bt.getMessage());
+        assertNull(bt.getCause());
 
         IOFailure iof = new IOFailure("Some IO error occurred");
 

@@ -2,41 +2,25 @@
  * #%L
  * Netarchivesuite - archive - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
  * #L%
  */
 package dk.netarkivet.archive.bitarchive.distribute;
-
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.io.File;
-import java.io.IOException;
-import java.lang.reflect.Field;
-
-import dk.netarkivet.common.utils.FailsOnJenkins;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 import dk.netarkivet.common.distribute.Channels;
 import dk.netarkivet.common.exceptions.ArgumentNotValid;
@@ -47,18 +31,26 @@ import dk.netarkivet.testutils.StringAsserts;
 import dk.netarkivet.testutils.TestFileUtils;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
 import dk.netarkivet.testutils.preconfigured.UseTestRemoteFile;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.io.IOException;
+import java.lang.reflect.Field;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for GetFileMessage
  */
 public class GetFileMessageTester {
-    UseTestRemoteFile utrf = new UseTestRemoteFile();
-
     private static final File WORKING = TestInfo.UPLOADMESSAGE_TEMP_DIR;
+    UseTestRemoteFile utrf = new UseTestRemoteFile();
     ReloadSettings rs = new ReloadSettings();
 
-    @Before
+    @BeforeEach
     public void setUp() throws IOException {
         rs.setUp();
         utrf.setUp();
@@ -66,14 +58,14 @@ public class GetFileMessageTester {
         TestFileUtils.copyDirectoryNonCVS(TestInfo.UPLOADMESSAGE_ORIGINALS_DIR, WORKING);
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         FileUtils.removeRecursively(WORKING);
         utrf.tearDown();
         rs.tearDown();
     }
 
-    @Category(FailsOnJenkins.class)
+    @Tag("FailsOnJenkins")
     @Test
     public void testGetData() throws IOException, NoSuchFieldException, IllegalAccessException {
         File origFile = new File(WORKING, "NetarchiveSuite-store1.arc");
@@ -84,10 +76,10 @@ public class GetFileMessageTester {
         FileUtils.createDir(destDir);
         File destFile = new File(destDir, "NetarchiveSuite-store1.arc");
         message.getData(destFile);
-        assertEquals("File from GetFile should have same content as original", FileUtils.readFile(origFile),
-                FileUtils.readFile(destFile));
+        assertEquals(FileUtils.readFile(origFile),
+                FileUtils.readFile(destFile), "File from GetFile should have same content as original");
         Field remoteFileField = ReflectUtils.getPrivateField(GetFileMessage.class, "remoteFile");
-        assertNull("Remote file field should have been nulled", remoteFileField.get(message));
+        assertNull(remoteFileField.get(message), "Remote file field should have been nulled");
         FileUtils.remove(destFile);
         // Error cases:
         try {
@@ -119,13 +111,13 @@ public class GetFileMessageTester {
         } catch (ArgumentNotValid e) {
             StringAsserts.assertStringContains("Should mention file in error", "/fnord", e.getMessage());
         }
-        assertFalse("New file should not exist", destFile.exists());
-        assertTrue("Should not have deleted remote file on error", origFile.exists());
+        assertFalse(destFile.exists(), "New file should not exist");
+        assertTrue(origFile.exists(), "Should not have deleted remote file on error");
 
         Field remoteFile = ReflectUtils.getPrivateField(GetFileMessage.class, "remoteFile");
-        assertNotNull("The message should contain a remote file", remoteFile.get(message));
+        assertNotNull(remoteFile.get(message), "The message should contain a remote file");
         message.clearBuffer();
-        assertNull("The message should now contain a null instead of the remote file", remoteFile.get(message));
+        assertNull(remoteFile.get(message), "The message should now contain a null instead of the remote file");
 
     }
 }

@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - deploy - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,19 +22,18 @@
  */
 package dk.netarkivet.deploy;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 import dk.netarkivet.common.utils.FileUtils;
 import dk.netarkivet.testutils.ReflectUtils;
 import dk.netarkivet.testutils.TestFileUtils;
 import dk.netarkivet.testutils.preconfigured.PreserveStdStreams;
 import dk.netarkivet.testutils.preconfigured.PreventSystemExit;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class DeployTester {
 
@@ -52,7 +51,7 @@ public class DeployTester {
     private String databaseName = TestInfo.FILE_DATABASE.getPath();
     private String arcDatabaseName = TestInfo.FILE_BP_DATABASE.getPath();
 
-    @Before
+    @BeforeEach
     public void setUp() {
         rs.setUp();
         pss.setUp();
@@ -63,7 +62,7 @@ public class DeployTester {
         TestFileUtils.copyDirectoryNonCVS(TestInfo.ORIGINALS_DIR, TestInfo.WORKING_DIR);
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         FileUtils.removeRecursively(TestInfo.WORKING_DIR);
         FileUtils.removeRecursively(TestInfo.TMPDIR);
@@ -114,7 +113,7 @@ public class DeployTester {
         }
         /**/
 
-        assertEquals("No differences expected", 0, differences.length());
+        assertEquals(0, differences.length(), "No differences expected");
     }
 
     /**
@@ -140,7 +139,7 @@ public class DeployTester {
         }
         /**/
 
-        assertEquals("No differences expected", 0, differences.length());
+        assertEquals(0, differences.length(), "No differences expected");
     }
 
     /**
@@ -170,7 +169,7 @@ public class DeployTester {
         }
         /**/
 
-        assertEquals("No differences expected", 0, differences.length());
+        assertEquals(0, differences.length(), "No differences expected");
     }
 
     /**
@@ -196,7 +195,7 @@ public class DeployTester {
         }
         /**/
 
-        assertEquals("No differences expected", 0, differences.length());
+        assertEquals(0, differences.length(), "No differences expected");
     }
 
     /**
@@ -216,9 +215,9 @@ public class DeployTester {
         int pseVal = pse.getExitValue();
         String pssMsg = pss.getErr();
 
-        assertEquals("Exit value asserted 1.", 1, pseVal);
-        assertTrue("The error message should start with: " + Constants.MSG_ERROR_PARSE_ARGUMENTS,
-                pssMsg.startsWith(Constants.MSG_ERROR_PARSE_ARGUMENTS));
+        assertEquals(1, pseVal, "Exit value asserted 1.");
+        assertTrue(pssMsg.startsWith(Constants.MSG_ERROR_PARSE_ARGUMENTS),
+                "The error message should start with: " + Constants.MSG_ERROR_PARSE_ARGUMENTS);
     }
 
     /**
@@ -235,7 +234,7 @@ public class DeployTester {
                 TestInfo.ARGUMENT_CONFIG_FILE + "ERROR",
                 TestInfo.ARGUMENT_SECURITY_FILE + "ERROR",
                 TestInfo.ARGUMENT_SLF4J_CONFIG_FILE +
-                TestInfo.LOGBACK_CONFIG,
+                        TestInfo.LOGBACK_CONFIG,
                 TestInfo.ARGUMENT_JAR_FOLDER + "ERROR",
                 TestInfo.ARGUMENT_NETARCHIVE_SUITE_FILE + "ERROR",};
         DeployApplication.main(args);
@@ -244,9 +243,9 @@ public class DeployTester {
         String pssMsg = pss.getErr();
         int pseVal = pse.getExitValue();
 
-        assertEquals("Exit value asserted 1.", 1, pseVal);
-        assertTrue("The error message should start with (but was: " + pssMsg + "): "
-                   + Constants.MSG_ERROR_TOO_MANY_ARGUMENTS, pssMsg.startsWith(Constants.MSG_ERROR_TOO_MANY_ARGUMENTS));
+        assertEquals(1, pseVal, "Exit value asserted 1.");
+        assertTrue(pssMsg.startsWith(Constants.MSG_ERROR_TOO_MANY_ARGUMENTS), "The error message should start with (but was: " + pssMsg + "): "
+                + Constants.MSG_ERROR_TOO_MANY_ARGUMENTS);
     }
 
     /**
@@ -261,9 +260,9 @@ public class DeployTester {
         String pssMsg = pss.getErr();
         int pseVal = pse.getExitValue();
 
-        assertEquals("Exit value asserted 1.", 1, pseVal);
-        assertTrue("The error message should start with: " + Constants.MSG_ERROR_NOT_ENOUGH_ARGUMENTS,
-                pssMsg.startsWith(Constants.MSG_ERROR_NOT_ENOUGH_ARGUMENTS));
+        assertEquals(1, pseVal, "Exit value asserted 1.");
+        assertTrue(pssMsg.startsWith(Constants.MSG_ERROR_NOT_ENOUGH_ARGUMENTS),
+                "The error message should start with: " + Constants.MSG_ERROR_NOT_ENOUGH_ARGUMENTS);
     }
 
     /**
@@ -283,9 +282,9 @@ public class DeployTester {
         int pseVal = pse.getExitValue();
         String pssMsg = pss.getErr();
 
-        assertEquals("Exit value asserted 1.", 1, pseVal);
-        assertTrue("The error message should start with: " + Constants.MSG_ERROR_CONFIG_EXTENSION,
-                pssMsg.startsWith(Constants.MSG_ERROR_CONFIG_EXTENSION));
+        assertEquals(1, pseVal, "Exit value asserted 1.");
+        assertTrue(pssMsg.startsWith(Constants.MSG_ERROR_CONFIG_EXTENSION),
+                "The error message should start with: " + Constants.MSG_ERROR_CONFIG_EXTENSION);
     }
 
     /**
@@ -305,9 +304,9 @@ public class DeployTester {
         int pseVal = pse.getExitValue();
         String pssMsg = pss.getErr();
 
-        assertEquals("Exit value asserted 1.", 1, pseVal);
-        assertTrue("The error message should start with: " + Constants.MSG_ERROR_NETARCHIVESUITE_EXTENSION,
-                pssMsg.startsWith(Constants.MSG_ERROR_NETARCHIVESUITE_EXTENSION));
+        assertEquals(1, pseVal, "Exit value asserted 1.");
+        assertTrue(pssMsg.startsWith(Constants.MSG_ERROR_NETARCHIVESUITE_EXTENSION),
+                "The error message should start with: " + Constants.MSG_ERROR_NETARCHIVESUITE_EXTENSION);
     }
 
     /**
@@ -327,9 +326,9 @@ public class DeployTester {
         int pseVal = pse.getExitValue();
         String pssMsg = pss.getErr();
 
-        assertEquals("Exit value asserted 1.", 1, pseVal);
-        assertTrue("The error message should start with: " + Constants.MSG_ERROR_SECURITY_EXTENSION,
-                pssMsg.startsWith(Constants.MSG_ERROR_SECURITY_EXTENSION));
+        assertEquals(1, pseVal, "Exit value asserted 1.");
+        assertTrue(pssMsg.startsWith(Constants.MSG_ERROR_SECURITY_EXTENSION),
+                "The error message should start with: " + Constants.MSG_ERROR_SECURITY_EXTENSION);
     }
 
     /**
@@ -349,7 +348,7 @@ public class DeployTester {
         int pseVal = pse.getExitValue();
         String pssMsg = pss.getErr();
 
-        assertEquals("Exit value asserted 1.", 1, pseVal);
+        assertEquals(1, pseVal, "Exit value asserted 1.");
     }
 
     /**
@@ -369,9 +368,9 @@ public class DeployTester {
         int pseVal = pse.getExitValue();
         String pssMsg = pss.getErr();
 
-        assertEquals("Exit value asserted 1.", 1, pseVal);
-        assertTrue("The error message should start with: " + Constants.MSG_ERROR_DATABASE_EXTENSION,
-                pssMsg.startsWith(Constants.MSG_ERROR_DATABASE_EXTENSION));
+        assertEquals(1, pseVal, "Exit value asserted 1.");
+        assertTrue(pssMsg.startsWith(Constants.MSG_ERROR_DATABASE_EXTENSION),
+                "The error message should start with: " + Constants.MSG_ERROR_DATABASE_EXTENSION);
     }
 
     /**
@@ -391,9 +390,9 @@ public class DeployTester {
         int pseVal = pse.getExitValue();
         String pssMsg = pss.getErr();
 
-        assertEquals("Exit value asserted 1.", 1, pseVal);
-        assertTrue("The error message should start with: " + Constants.MSG_ERROR_BPDB_EXTENSION,
-                pssMsg.startsWith(Constants.MSG_ERROR_BPDB_EXTENSION));
+        assertEquals(1, pseVal, "Exit value asserted 1.");
+        assertTrue(pssMsg.startsWith(Constants.MSG_ERROR_BPDB_EXTENSION),
+                "The error message should start with: " + Constants.MSG_ERROR_BPDB_EXTENSION);
     }
 
     /**
@@ -413,9 +412,9 @@ public class DeployTester {
         int pseVal = pse.getExitValue();
         String pssMsg = pss.getErr();
 
-        assertEquals("Exit value asserted 1.", 1, pseVal);
-        assertTrue("The error message should start with: " + Constants.MSG_ERROR_NO_JAR_FOLDER,
-                pssMsg.startsWith(Constants.MSG_ERROR_NO_JAR_FOLDER));
+        assertEquals(1, pseVal, "Exit value asserted 1.");
+        assertTrue(pssMsg.startsWith(Constants.MSG_ERROR_NO_JAR_FOLDER),
+                "The error message should start with: " + Constants.MSG_ERROR_NO_JAR_FOLDER);
     }
 
     /**
@@ -436,9 +435,9 @@ public class DeployTester {
         int pseVal = pse.getExitValue();
         String pssMsg = pss.getErr();
 
-        assertEquals("Exit value asserted 1.", 1, pseVal);
-        assertTrue("The error message should start with: " + Constants.MSG_ERROR_NO_CONFIG_FILE_ARG,
-                pssMsg.startsWith(Constants.MSG_ERROR_NO_CONFIG_FILE_ARG));
+        assertEquals(1, pseVal, "Exit value asserted 1.");
+        assertTrue(pssMsg.startsWith(Constants.MSG_ERROR_NO_CONFIG_FILE_ARG),
+                "The error message should start with: " + Constants.MSG_ERROR_NO_CONFIG_FILE_ARG);
     }
 
     /**
@@ -459,9 +458,9 @@ public class DeployTester {
         int pseVal = pse.getExitValue();
         String pssMsg = pss.getErr();
 
-        assertEquals("Exit value asserted 1.", 1, pseVal);
-        assertTrue("The error message should start with: " + Constants.MSG_ERROR_NO_NETARCHIVESUITE_FILE_ARG,
-                pssMsg.startsWith(Constants.MSG_ERROR_NO_NETARCHIVESUITE_FILE_ARG));
+        assertEquals(1, pseVal, "Exit value asserted 1.");
+        assertTrue(pssMsg.startsWith(Constants.MSG_ERROR_NO_NETARCHIVESUITE_FILE_ARG),
+                "The error message should start with: " + Constants.MSG_ERROR_NO_NETARCHIVESUITE_FILE_ARG);
     }
 
     /**
@@ -481,9 +480,9 @@ public class DeployTester {
         int pseVal = pse.getExitValue();
         String pssMsg = pss.getErr();
 
-        assertEquals("Exit value asserted 1.", 1, pseVal);
-        assertTrue("The error message should start with: " + Constants.MSG_ERROR_NO_SECURITY_FILE_ARG,
-                pssMsg.startsWith(Constants.MSG_ERROR_NO_SECURITY_FILE_ARG));
+        assertEquals(1, pseVal, "Exit value asserted 1.");
+        assertTrue(pssMsg.startsWith(Constants.MSG_ERROR_NO_SECURITY_FILE_ARG),
+                "The error message should start with: " + Constants.MSG_ERROR_NO_SECURITY_FILE_ARG);
     }
 
     /**
@@ -503,9 +502,9 @@ public class DeployTester {
         int pseVal = pse.getExitValue();
         String pssMsg = pss.getErr();
 
-        assertEquals("Exit value asserted 1.", 1, pseVal);
-        assertTrue("The error message should start with: " + Constants.MSG_ERROR_NO_SLF4J_CONFIG_FILE_ARG,
-                pssMsg.startsWith(Constants.MSG_ERROR_NO_SLF4J_CONFIG_FILE_ARG));
+        assertEquals(1, pseVal, "Exit value asserted 1.");
+        assertTrue(pssMsg.startsWith(Constants.MSG_ERROR_NO_SLF4J_CONFIG_FILE_ARG),
+                "The error message should start with: " + Constants.MSG_ERROR_NO_SLF4J_CONFIG_FILE_ARG);
     }
 
     /**
@@ -525,9 +524,9 @@ public class DeployTester {
         int pseVal = pse.getExitValue();
         String pssMsg = pss.getErr();
 
-        assertEquals("Exit value asserted 1.", 1, pseVal);
-        assertTrue("The error message should start with: " + Constants.MSG_ERROR_NO_CONFIG_FILE_FOUND,
-                pssMsg.startsWith(Constants.MSG_ERROR_NO_CONFIG_FILE_FOUND));
+        assertEquals(1, pseVal, "Exit value asserted 1.");
+        assertTrue(pssMsg.startsWith(Constants.MSG_ERROR_NO_CONFIG_FILE_FOUND),
+                "The error message should start with: " + Constants.MSG_ERROR_NO_CONFIG_FILE_FOUND);
     }
 
     /**
@@ -547,9 +546,9 @@ public class DeployTester {
         int pseVal = pse.getExitValue();
         String pssMsg = pss.getErr();
 
-        assertEquals("Exit value asserted 1.", 1, pseVal);
-        assertTrue("The error message should start with: " + Constants.MSG_ERROR_NO_NETARCHIVESUITE_FILE_FOUND,
-                pssMsg.startsWith(Constants.MSG_ERROR_NO_NETARCHIVESUITE_FILE_FOUND));
+        assertEquals(1, pseVal, "Exit value asserted 1.");
+        assertTrue(pssMsg.startsWith(Constants.MSG_ERROR_NO_NETARCHIVESUITE_FILE_FOUND),
+                "The error message should start with: " + Constants.MSG_ERROR_NO_NETARCHIVESUITE_FILE_FOUND);
     }
 
     /**
@@ -569,9 +568,9 @@ public class DeployTester {
         int pseVal = pse.getExitValue();
         String pssMsg = pss.getErr();
 
-        assertEquals("Exit value asserted 1.", 1, pseVal);
-        assertTrue("The error message should start with: " + Constants.MSG_ERROR_NO_SECURITY_FILE_FOUND,
-                pssMsg.startsWith(Constants.MSG_ERROR_NO_SECURITY_FILE_FOUND));
+        assertEquals(1, pseVal, "Exit value asserted 1.");
+        assertTrue(pssMsg.startsWith(Constants.MSG_ERROR_NO_SECURITY_FILE_FOUND),
+                "The error message should start with: " + Constants.MSG_ERROR_NO_SECURITY_FILE_FOUND);
     }
 
     /**
@@ -591,7 +590,7 @@ public class DeployTester {
         int pseVal = pse.getExitValue();
         String pssMsg = pss.getErr();
 
-        assertEquals("Exit value asserted 1.", 1, pseVal);
+        assertEquals(1, pseVal, "Exit value asserted 1.");
     }
 
     /**
@@ -611,9 +610,9 @@ public class DeployTester {
         int pseVal = pse.getExitValue();
         String pssMsg = pss.getErr();
 
-        assertEquals("Exit value asserted 1.", 1, pseVal);
-        assertTrue("The error message should start with: " + Constants.MSG_ERROR_NO_DATABASE_FILE_FOUND,
-                pssMsg.startsWith(Constants.MSG_ERROR_NO_DATABASE_FILE_FOUND));
+        assertEquals(1, pseVal, "Exit value asserted 1.");
+        assertTrue(pssMsg.startsWith(Constants.MSG_ERROR_NO_DATABASE_FILE_FOUND),
+                "The error message should start with: " + Constants.MSG_ERROR_NO_DATABASE_FILE_FOUND);
     }
 
     /**
@@ -634,9 +633,9 @@ public class DeployTester {
         int pseVal = pse.getExitValue();
         String pssMsg = pss.getErr();
 
-        assertEquals("Exit value asserted 1.", 1, pseVal);
-        assertTrue("The error message should start with: " + Constants.MSG_ERROR_TEST_ARGUMENTS,
-                pssMsg.startsWith(Constants.MSG_ERROR_TEST_ARGUMENTS));
+        assertEquals(1, pseVal, "Exit value asserted 1.");
+        assertTrue(pssMsg.startsWith(Constants.MSG_ERROR_TEST_ARGUMENTS),
+                "The error message should start with: " + Constants.MSG_ERROR_TEST_ARGUMENTS);
     }
 
     /**
@@ -657,8 +656,8 @@ public class DeployTester {
         int pseVal = pse.getExitValue();
         String pssMsg = pss.getErr();
 
-        assertEquals("Exit value asserted 1.", 1, pseVal);
-        assertTrue("The error message should start with: " + Constants.MSG_ERROR_TEST_OFFSET,
-                pssMsg.startsWith(Constants.MSG_ERROR_TEST_OFFSET));
+        assertEquals(1, pseVal, "Exit value asserted 1.");
+        assertTrue(pssMsg.startsWith(Constants.MSG_ERROR_TEST_OFFSET),
+                "The error message should start with: " + Constants.MSG_ERROR_TEST_OFFSET);
     }
 }

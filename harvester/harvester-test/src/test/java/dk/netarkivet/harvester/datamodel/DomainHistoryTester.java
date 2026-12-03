@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,17 +22,12 @@
  */
 package dk.netarkivet.harvester.datamodel;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
-import org.junit.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * Unit tests for the DomainHistory class.
@@ -45,12 +40,12 @@ public class DomainHistoryTester {
     @Test
     public void testGetMostRecentHarvestInfo() {
         DomainHistory h = new DomainHistory();
-        assertNull("Should be no most recent harvestInfo at construction time", h.getMostRecentHarvestInfo("bar"));
+        assertNull(h.getMostRecentHarvestInfo("bar"), "Should be no most recent harvestInfo at construction time");
         h = setupHarvestInfos();
-        assertEquals("Most recent harvest info for bar must be #2", Long.valueOf(2), h.getMostRecentHarvestInfo("bar")
-                .getHarvestID());
+        assertEquals(Long.valueOf(2), h.getMostRecentHarvestInfo("bar")
+                .getHarvestID(), "Most recent harvest info for bar must be #2");
         HarvestInfo hi = h.getMostRecentHarvestInfo("baz");
-        assertNull("Must not get non-existing harvest info", hi);
+        assertNull(hi, "Must not get non-existing harvest info");
     }
 
     /**
@@ -61,16 +56,16 @@ public class DomainHistoryTester {
         DomainHistory h = setupHarvestInfos();
         List<HarvestInfo> readhislist = new ArrayList<HarvestInfo>();
 
-        for (Iterator<HarvestInfo> i = h.getHarvestInfo(); i.hasNext();) {
+        for (Iterator<HarvestInfo> i = h.getHarvestInfo(); i.hasNext(); ) {
             readhislist.add(i.next());
         }
 
         HarvestInfo[] his = (HarvestInfo[]) readhislist.toArray(new HarvestInfo[0]);
-        assertEquals("Must have 4 harvest infos after adding them", 4, his.length);
-        assertEquals("Must be in order by time", 4L, his[0].getDate().getTime());
-        assertEquals("Must be in order by time", 3L, his[1].getDate().getTime());
-        assertEquals("Must be in order by time", 2L, his[2].getDate().getTime());
-        assertEquals("Must be in order by time", 1L, his[3].getDate().getTime());
+        assertEquals(4, his.length, "Must have 4 harvest infos after adding them");
+        assertEquals(4L, his[0].getDate().getTime(), "Must be in order by time");
+        assertEquals(3L, his[1].getDate().getTime(), "Must be in order by time");
+        assertEquals(2L, his[2].getDate().getTime(), "Must be in order by time");
+        assertEquals(1L, his[3].getDate().getTime(), "Must be in order by time");
     }
 
     /**
@@ -90,12 +85,12 @@ public class DomainHistoryTester {
                 StopReason.DOWNLOAD_COMPLETE));
         List<HarvestInfo> readhislist = new ArrayList<HarvestInfo>();
 
-        for (Iterator<HarvestInfo> i = h.getHarvestInfo(); i.hasNext();) {
+        for (Iterator<HarvestInfo> i = h.getHarvestInfo(); i.hasNext(); ) {
             readhislist.add(i.next());
         }
 
         HarvestInfo[] his = (HarvestInfo[]) readhislist.toArray(new HarvestInfo[0]);
-        assertEquals("Must have 4 harvest infos after adding them", 4, his.length);
+        assertEquals(4, his.length, "Must have 4 harvest infos after adding them");
         Map<Long, Integer> hdOids = new HashMap<Long, Integer>();
         Map<String, Integer> configNames = new HashMap<String, Integer>();
         for (int i = 0; i < his.length; i++) {
@@ -114,14 +109,14 @@ public class DomainHistoryTester {
             }
             configNames.put(his[i].getDomainConfigurationName(), configcount);
         }
-        assertEquals("Three harvestdefs", 3, hdOids.keySet().size());
-        assertEquals("One with hd1", Integer.valueOf(1), hdOids.get(Long.valueOf(1L)));
-        assertEquals("Two with hd2", Integer.valueOf(2), hdOids.get(Long.valueOf(2L)));
-        assertEquals("One with hd3", Integer.valueOf(1), hdOids.get(Long.valueOf(3L)));
-        assertEquals("Three configurations", 3, configNames.keySet().size());
-        assertEquals("Two with bar", Integer.valueOf(2), configNames.get("bar"));
-        assertEquals("One with foo", Integer.valueOf(1), configNames.get("foo"));
-        assertEquals("One with baz", Integer.valueOf(1), configNames.get("baz"));
+        assertEquals(3, hdOids.keySet().size(), "Three harvestdefs");
+        assertEquals(Integer.valueOf(1), hdOids.get(Long.valueOf(1L)), "One with hd1");
+        assertEquals(Integer.valueOf(2), hdOids.get(Long.valueOf(2L)), "Two with hd2");
+        assertEquals(Integer.valueOf(1), hdOids.get(Long.valueOf(3L)), "One with hd3");
+        assertEquals(3, configNames.keySet().size(), "Three configurations");
+        assertEquals(Integer.valueOf(2), configNames.get("bar"), "Two with bar");
+        assertEquals(Integer.valueOf(1), configNames.get("foo"), "One with foo");
+        assertEquals(Integer.valueOf(1), configNames.get("baz"), "One with baz");
     }
 
     private DomainHistory setupHarvestInfos() {

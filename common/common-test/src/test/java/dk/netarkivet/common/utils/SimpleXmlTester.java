@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - common - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,31 +22,26 @@
  */
 package dk.netarkivet.common.utils;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.io.File;
-import java.util.List;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 import dk.netarkivet.common.exceptions.ArgumentNotValid;
 import dk.netarkivet.common.exceptions.IOFailure;
 import dk.netarkivet.common.exceptions.UnknownID;
 import dk.netarkivet.testutils.CollectionAsserts;
 import dk.netarkivet.testutils.TestFileUtils;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for the class SimpleXml.
  */
 
 public class SimpleXmlTester {
-    @Before
+    @BeforeEach
     public void setUp() {
         try {
             if (!dk.netarkivet.common.utils.TestInfo.TEMPDIR.exists()) {
@@ -59,17 +54,19 @@ public class SimpleXmlTester {
         }
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         FileUtils.removeRecursively(TestInfo.TEMPDIR);
     }
 
-    /** Verify that it is possible to load a simple XML file author. */
+    /**
+     * Verify that it is possible to load a simple XML file author.
+     */
     @Test
     public void testLoadAndSave() {
         SimpleXml xml = new SimpleXml(TestInfo.TESTXML);
         String value = xml.getString("dk.netarkivet.test.q");
-        assertEquals("Loaded value must exist", "what is the question", value);
+        assertEquals( "what is the question", value,"Loaded value must exist");
 
         List<String> items = xml.getList("dk.netarkivet.test.list1");
         CollectionAsserts.assertListEquals("Must match stored items", items, "item1", "item2", "item3");
@@ -77,7 +74,7 @@ public class SimpleXmlTester {
         xml.save(TestInfo.NEWXML);
         SimpleXml newxml = new SimpleXml(TestInfo.NEWXML);
         String newvalue = newxml.getString("dk.netarkivet.test.q");
-        assertEquals("Reloaded value must exist", "what is the question", newvalue);
+        assertEquals( "what is the question", newvalue,"Reloaded value must exist");
 
         List<String> newitems = newxml.getList("dk.netarkivet.test.list1");
         CollectionAsserts.assertListEquals("Must match stored items", newitems, "item1", "item2", "item3");
@@ -86,7 +83,9 @@ public class SimpleXmlTester {
         CollectionAsserts.assertListEquals("Must have both answers", answers, "42", "43");
     }
 
-    /** Verify that it is possible to delete and set a key in a simple XML file. */
+    /**
+     * Verify that it is possible to delete and set a key in a simple XML file.
+     */
     @Test
     public void testDeleteAndSet() {
         SimpleXml xml = new SimpleXml(TestInfo.TESTXML);
@@ -96,14 +95,16 @@ public class SimpleXmlTester {
         xml.add("dk.netarkivet.user", value);
 
         /** verify that the key exists */
-        assertTrue("Key must exist after adding", xml.hasKey("dk.netarkivet.user"));
+        assertTrue(xml.hasKey("dk.netarkivet.user"), "Key must exist after adding");
 
         /** verify that the key and value exists */
         String retrievevalue = xml.getString("dk.netarkivet.user");
-        assertEquals("Inserted key should be correct", "unknown", retrievevalue);
+        assertEquals("unknown", retrievevalue, "Inserted key should be correct");
     }
 
-    /** Check loading of non xml file fails. */
+    /**
+     * Check loading of non xml file fails.
+     */
     @Test
     public void testLoadNonXml() {
         try {
@@ -115,7 +116,9 @@ public class SimpleXmlTester {
 
     }
 
-    /** Check loading of unknown file or null file. */
+    /**
+     * Check loading of unknown file or null file.
+     */
     @Test
     public void testLoadNonExistingFile() {
         try {
@@ -138,7 +141,7 @@ public class SimpleXmlTester {
         SimpleXml simpleXml = new SimpleXml(TestInfo.SETTINGS_FILE);
         String key = "settings.test.key";
         String value = "a value";
-        assertFalse("Key should not exist before adding", simpleXml.hasKey(key));
+        assertFalse(simpleXml.hasKey(key), "Key should not exist before adding");
         try {
             simpleXml.add(null, value);
             fail("Should die on null key");
@@ -158,17 +161,17 @@ public class SimpleXmlTester {
         } catch (ArgumentNotValid e) {
             // expected
         }
-        assertFalse("Key should not exist after errors", simpleXml.hasKey(key));
+        assertFalse(simpleXml.hasKey(key), "Key should not exist after errors");
 
         simpleXml.add(key, value);
-        assertTrue("Key should exist after adding", simpleXml.hasKey(key));
-        assertEquals("Key's value should be the one set", value, simpleXml.getString(key));
+        assertTrue(simpleXml.hasKey(key), "Key should exist after adding");
+        assertEquals(value, simpleXml.getString(key), "Key's value should be the one set");
 
         String value2 = "another value";
         simpleXml.add(key, value2);
         simpleXml.add(key, value2);
-        assertTrue("Key should exist after adding", simpleXml.hasKey(key));
-        assertEquals("Key's value should be the one set first", value, simpleXml.getString(key));
+        assertTrue(simpleXml.hasKey(key), "Key should exist after adding");
+        assertEquals(value, simpleXml.getString(key), "Key's value should be the one set first");
 
         CollectionAsserts.assertListEquals("Should have values in order after second insert", simpleXml.getList(key),
                 value, value2, value2);
@@ -201,15 +204,15 @@ public class SimpleXmlTester {
         }
 
         simpleXml.update(key);
-        assertFalse("Should not have key any more", simpleXml.hasKey(key));
+        assertFalse(simpleXml.hasKey(key), "Should not have key any more");
     }
 
     @Test
     public void testHasKey() {
         SimpleXml simpleXml = new SimpleXml(TestInfo.SETTINGS_FILE);
-        assertTrue("Should have known key", simpleXml.hasKey("settings.common.tempDir"));
-        assertFalse("Should not have unknown key", simpleXml.hasKey("an.unknown.key"));
-        assertFalse("Should not have unknown key under root element", simpleXml.hasKey("settings.foo.bar"));
+        assertTrue(simpleXml.hasKey("settings.common.tempDir"), "Should have known key");
+        assertFalse(simpleXml.hasKey("an.unknown.key"), "Should not have unknown key");
+        assertFalse(simpleXml.hasKey("settings.foo.bar"), "Should not have unknown key under root element");
         try {
             simpleXml.hasKey(null);
             fail("Should fail on null key");
@@ -229,13 +232,13 @@ public class SimpleXmlTester {
     public void testGetTree() {
         SimpleXml xml = new SimpleXml(TestInfo.TESTXML);
         StringTree<String> tree1 = xml.getTree("dk.netarkivet.test.q");
-        assertNotNull("Getting a tree should return non-null", tree1);
-        assertEquals("Single-leaf tree should just have contents", "what is the question", tree1.getValue());
+        assertNotNull(tree1, "Getting a tree should return non-null");
+        assertEquals("what is the question", tree1.getValue(), "Single-leaf tree should just have contents");
 
         StringTree<String> tree2 = xml.getTree("dk.netarkivet.test");
-        assertNotNull("Getting a tree should return non-null", tree2);
-        assertEquals("Complex tree should have simple sub-tree", "what is the question", tree2.getSubTree("q")
-                .getValue());
+        assertNotNull(tree2, "Getting a tree should return non-null");
+        assertEquals("what is the question", tree2.getSubTree("q")
+                .getValue(), "Complex tree should have simple sub-tree");
         CollectionAsserts.assertListEquals("Complex tree should have complex sub-tree",
                 tree2.getLeafMultimap().get("list1"), "item1", "item2", "item3");
 

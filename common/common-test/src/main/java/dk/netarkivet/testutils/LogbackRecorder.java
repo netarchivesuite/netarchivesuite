@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions.*;
 import org.slf4j.LoggerFactory;
 
 import ch.qos.logback.classic.Level;
@@ -39,6 +39,8 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.Appender;
 import ch.qos.logback.core.filter.Filter;
 import ch.qos.logback.core.spi.FilterReply;
+
+import static org.junit.jupiter.api.Assertions.fail;
 
 // TODO So maybe these methods should be unit-tested... NICL
 
@@ -149,7 +151,7 @@ public class LogbackRecorder extends ch.qos.logback.core.AppenderBase<ch.qos.log
             if (!matchedLevels.isEmpty()) {
                 sb.append("\nFound matches for other log levels though: " + matchedLevels);
             }
-            Assert.fail(sb.toString());
+            fail(sb.toString());
         }
     }
 
@@ -176,7 +178,7 @@ public class LogbackRecorder extends ch.qos.logback.core.AppenderBase<ch.qos.log
         	if (msg == null) {
                 msg = "Unable to match in log: " + logStringToLookup;
         	}
-            Assert.fail(msg);
+            fail(msg);
         }
     }
 
@@ -196,7 +198,7 @@ public class LogbackRecorder extends ch.qos.logback.core.AppenderBase<ch.qos.log
         	if (msg == null) {
                 msg = "Unable to match regex in log: " + regexToLookup;
         	}
-            Assert.fail(msg);
+            fail(msg);
         }
     }
 
@@ -223,7 +225,7 @@ public class LogbackRecorder extends ch.qos.logback.core.AppenderBase<ch.qos.log
         	if (msg == null) {
                 msg = "Able to match in log: " + logStringToLookup;
         	}
-            Assert.fail(msg);
+            fail(msg);
         }
     }
 
@@ -242,7 +244,7 @@ public class LogbackRecorder extends ch.qos.logback.core.AppenderBase<ch.qos.log
         	if (msg == null) {
                 msg = "Able to match level=" + level.toString() + " + in log.";
         	}
-            Assert.fail(msg);
+            fail(msg);
         }
     }
 

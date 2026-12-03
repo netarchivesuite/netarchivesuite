@@ -2,40 +2,25 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
  * #L%
  */
 package dk.netarkivet.harvester.harvesting.distribute;
-
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.fail;
-
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.sql.SQLException;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 import dk.netarkivet.common.distribute.ChannelID;
 import dk.netarkivet.common.distribute.Channels;
@@ -46,6 +31,14 @@ import dk.netarkivet.harvester.datamodel.Job;
 import dk.netarkivet.harvester.datamodel.JobTest;
 import dk.netarkivet.testutils.TestFileUtils;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.*;
+import java.sql.SQLException;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for class DoOneCrawlMessage.
@@ -58,7 +51,7 @@ public class DoOneCrawlMessageTester {
     private static final ChannelID CHAN1 = Channels.getThisReposClient();
     ReloadSettings rs = new ReloadSettings();
 
-    @Before
+    @BeforeEach
     public void setUp() throws SQLException, IllegalAccessException, IOException, NoSuchFieldException,
             ClassNotFoundException {
         rs.setUp();
@@ -67,14 +60,16 @@ public class DoOneCrawlMessageTester {
         Channels.reset();
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws SQLException, IllegalAccessException, NoSuchFieldException {
         FileUtils.removeRecursively(TestInfo.WORKING_DIR);
         Channels.reset();
         rs.tearDown();
     }
 
-    /** Test one of constructor. */
+    /**
+     * Test one of constructor.
+     */
     @Test
     public void testCTOR1() {
         try {
@@ -86,7 +81,9 @@ public class DoOneCrawlMessageTester {
         }
     }
 
-    /** Test two of constructor. */
+    /**
+     * Test two of constructor.
+     */
     @Test
     public void testCTOR2() {
         try {
@@ -98,7 +95,9 @@ public class DoOneCrawlMessageTester {
         }
     }
 
-    /** Test three of constructor. */
+    /**
+     * Test three of constructor.
+     */
     @Test
     public void testCTOR3() {
         try {
@@ -109,7 +108,9 @@ public class DoOneCrawlMessageTester {
         }
     }
 
-    /** Test four of constructor. */
+    /**
+     * Test four of constructor.
+     */
     @Test
     public void testCTOR4() {
         try {
@@ -120,22 +121,26 @@ public class DoOneCrawlMessageTester {
         }
     }
 
-    /** Test the getJob() method. */
+    /**
+     * Test the getJob() method.
+     */
     @Test
     public void testGetJob() {
         Job j = JobTest.createDefaultJob();
         DoOneCrawlMessage docm = new DoOneCrawlMessage(j, CHAN1, new HarvestDefinitionInfo("test", "test", "test"),
                 TestInfo.emptyMetadata);
-        assertSame("Job is not the same object", j, docm.getJob());
+        assertSame(j, docm.getJob(), "Job is not the same object");
     }
 
-    /** Test the getMetadata() method. */
+    /**
+     * Test the getMetadata() method.
+     */
     @Test
     public void testGetMetadata() {
         Job j = JobTest.createDefaultJob();
         DoOneCrawlMessage docm = new DoOneCrawlMessage(j, CHAN1, new HarvestDefinitionInfo("test", "test", "test"),
                 TestInfo.emptyMetadata);
-        assertEquals("metadata is not the same object", TestInfo.emptyMetadata, docm.getMetadata());
+        assertEquals(TestInfo.emptyMetadata, docm.getMetadata(), "metadata is not the same object");
     }
 
     /**

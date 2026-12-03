@@ -1,13 +1,13 @@
 package dk.netarkivet.harvester.harvesting;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 import org.archive.modules.CrawlURI;
 import org.archive.modules.extractor.Hop;
 import org.archive.modules.extractor.LinkContext;
 import org.archive.net.UURI;
 import org.archive.net.UURIFactory;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Created by csr on 4/6/17.

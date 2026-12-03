@@ -23,7 +23,7 @@
 
 package dk.netarkivet.archive.arcrepository.bitpreservation;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.testutils.ReflectUtils;
 

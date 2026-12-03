@@ -22,7 +22,7 @@
  */
 package dk.netarkivet.common.webinterface;
 
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.File;
 import java.io.IOException;
@@ -31,9 +31,9 @@ import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.common.CommonSettings;
 import dk.netarkivet.common.distribute.JMSConnectionMockupMQ;
@@ -54,7 +54,7 @@ public class GUIWebServerTester {
     public static final File ORIGINALS = new File(BASEDIR, "originals");
     public static final File WORKING = new File(BASEDIR, "working");
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         rs.setUp();
         Settings.set(CommonSettings.SITESECTION_WEBAPPLICATION,
@@ -79,7 +79,7 @@ public class GUIWebServerTester {
 
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         if (server != null) {
             server.cleanup();

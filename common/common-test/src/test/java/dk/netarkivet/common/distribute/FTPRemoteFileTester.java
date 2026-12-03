@@ -22,15 +22,15 @@
  */
 package dk.netarkivet.common.distribute;
 
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.File;
 import java.io.IOException;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -58,7 +58,7 @@ public class FTPRemoteFileTester {
 
     ReloadSettings rs = new ReloadSettings();
 
-    @Before
+    @BeforeEach
     public void setUp() {
         rs.setUp();
         try {
@@ -75,7 +75,7 @@ public class FTPRemoteFileTester {
             testFile1 = new File(TestInfo.TEMPDIR, "test.xml");
             testFile2 = new File(TestInfo.TEMPDIR, "should_not_exist.xml");
             // testFile3 = new File(TestInfo.TEMPDIR, "test3.xml");
-            assertTrue("The test xml file must exist", TestInfo.TESTXML.exists());
+            assertTrue(TestInfo.TESTXML.exists(), "The test xml file must exist");
             // FileUtils.copyFile(TestInfo.TESTXML, testFile1);
             // FileUtils.copyFile(TestInfo.TESTXML, testFile3);
         } catch (Exception e) {
@@ -83,7 +83,7 @@ public class FTPRemoteFileTester {
         }
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws IOException {
         FileUtils.removeRecursively(dk.netarkivet.common.utils.TestInfo.TEMPDIR);
         rs.tearDown();
@@ -118,7 +118,7 @@ public class FTPRemoteFileTester {
 
         Settings.set(CommonSettings.REMOTE_FILE_CLASS, NullRemoteFile.class.getName());
         rf = RemoteFileFactory.getInstance(testFile1, true, false, true);
-        assertTrue("Expected NullRemoteFile", rf instanceof NullRemoteFile);
+        assertTrue(rf instanceof NullRemoteFile, "Expected NullRemoteFile");
 
         // Unknown behaviour?
         try {

@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - common - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,10 +22,12 @@
  */
 package dk.netarkivet.common.utils.batch;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import dk.netarkivet.common.exceptions.IOFailure;
+import dk.netarkivet.common.utils.arc.TestInfo;
+import dk.netarkivet.testutils.preconfigured.MoveTestFiles;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -33,13 +35,7 @@ import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
-import dk.netarkivet.common.exceptions.IOFailure;
-import dk.netarkivet.common.utils.arc.TestInfo;
-import dk.netarkivet.testutils.preconfigured.MoveTestFiles;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for the LoadableJarBatchJob class.
@@ -47,12 +43,12 @@ import dk.netarkivet.testutils.preconfigured.MoveTestFiles;
 public class LoadableJarBatchJobTester {
     MoveTestFiles mtf = new MoveTestFiles(TestInfo.ORIGINALS_DIR, TestInfo.WORKING_DIR);
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         mtf.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         mtf.tearDown();
     }
@@ -63,7 +59,7 @@ public class LoadableJarBatchJobTester {
                 new ArrayList<String>(), new File(TestInfo.WORKING_DIR, "LoadableTestJob.jar"));
         OutputStream os = new ByteArrayOutputStream();
         job.initialize(os);
-        assertEquals("Should have message from loaded class", "initialize() called on me\n", os.toString());
+        assertEquals( "initialize() called on me\n", os.toString(),"Should have message from loaded class");
 
         try {
             job = new LoadableJarBatchJob("dk.netarkivet.common.utils.batch.LoadableTestJob$InnerClass",
@@ -78,7 +74,7 @@ public class LoadableJarBatchJobTester {
                 new ArrayList<String>(), new File(TestInfo.WORKING_DIR, "LoadableTestJob.jar"));
         os = new ByteArrayOutputStream();
         job.initialize(os);
-        assertEquals("Should have message from loaded class", "initialize() called on inner\n", os.toString());
+        assertEquals( "initialize() called on inner\n", os.toString(),"Should have message from loaded class");
     }
 
     @Test
@@ -122,10 +118,10 @@ public class LoadableJarBatchJobTester {
         job.finish(os);
 
         String result1 = os.toString();
-        assertTrue("expected: Urls matched = 3, but got:\n" + result1, result1.contains("Urls matched = 3"));
-        assertTrue("expected: Mimetypes mached = 4, but got:\n" + result1, result1.contains("Mimetypes matched = 4"));
-        assertTrue("expected: Url and Mimetype maches = 3, but got:\n" + result1,
-                result1.contains("Url and Mimetype matches = 3"));
+        assertTrue(result1.contains("Urls matched = 3"), "expected: Urls matched = 3, but got:\n" + result1);
+        assertTrue(result1.contains("Mimetypes matched = 4"), "expected: Mimetypes mached = 4, but got:\n" + result1);
+        assertTrue(result1.contains("Url and Mimetype matches = 3"),
+                "expected: Url and Mimetype maches = 3, but got:\n" + result1);
 
         // try with different
         args.clear();
@@ -141,7 +137,7 @@ public class LoadableJarBatchJobTester {
         job.finish(os);
 
         String result2 = os.toString();
-        assertFalse("Expected results to be different, but both was \n" + result1, result1.equals(result2));
+        assertNotEquals(result1, result2, "Expected results to be different, but both was \n" + result1);
 
         // try again with original
         args.clear();
@@ -157,7 +153,7 @@ public class LoadableJarBatchJobTester {
         job.finish(os);
 
         String result3 = os.toString();
-        assertTrue("Expected results to be identical: Results 1\n" + result1 + "\nResults3:\n" + result3,
-                result1.equals(result3));
+        assertTrue(result1.equals(result3),
+                "Expected results to be identical: Results 1\n" + result1 + "\nResults3:\n" + result3);
     }
 }

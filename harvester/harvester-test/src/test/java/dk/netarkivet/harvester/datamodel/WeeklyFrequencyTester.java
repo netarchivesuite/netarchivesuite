@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,16 +22,15 @@
  */
 package dk.netarkivet.harvester.datamodel;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import org.junit.jupiter.api.Test;
 
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
 
-import org.junit.Test;
-
-import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * Tests a weekly frequency.
@@ -44,8 +43,8 @@ public class WeeklyFrequencyTester {
     @Test
     public void testTimeunitIsWeekly() {
         WeeklyFrequency freq = new WeeklyFrequency(20);
-        assertEquals("Timeunit must be weekly.", freq.ordinal(), TimeUnit.WEEKLY.ordinal());
-        assertEquals("Check TimeUnit Weekly", TimeUnit.WEEKLY, TimeUnit.fromOrdinal(TimeUnit.WEEKLY.ordinal()));
+        assertEquals(freq.ordinal(), TimeUnit.WEEKLY.ordinal(), "Timeunit must be weekly.");
+        assertEquals(TimeUnit.WEEKLY, TimeUnit.fromOrdinal(TimeUnit.WEEKLY.ordinal()), "Check TimeUnit Weekly");
     }
 
     /**
@@ -60,7 +59,7 @@ public class WeeklyFrequencyTester {
         cal.set(2005, 1, 28, 22, 42);// Feb. 28th.
         Date d1 = cal.getTime();
         Date d2 = freq.getFirstEvent(d1);
-        assertEquals("First event should happen at once.", d1, d2);
+        assertEquals(d1, d2, "First event should happen at once.");
     }
 
     /**
@@ -80,7 +79,7 @@ public class WeeklyFrequencyTester {
         cal.add(Calendar.DAY_OF_WEEK, 1); // wednesday
         Date d3 = cal.getTime();
         Date d2 = freq.getFirstEvent(d1);
-        assertEquals("First event should happen Wednesday on the 22nd minute of the 4th hour.", d3, d2);
+        assertEquals(d3, d2, "First event should happen Wednesday on the 22nd minute of the 4th hour.");
     }
 
     /**
@@ -97,7 +96,7 @@ public class WeeklyFrequencyTester {
         cal.add(Calendar.DATE, 4 * 7);
         Date d3 = cal.getTime();
         Date d4 = freq.getNextEvent(d1);
-        assertEquals("Second event should happen four weeks later", d3, d4);
+        assertEquals(d3, d4, "Second event should happen four weeks later");
     }
 
     /**
@@ -118,8 +117,8 @@ public class WeeklyFrequencyTester {
         cal.add(Calendar.DATE, 6); // Make it next Monday
         Date d3 = cal.getTime();
         Date d4 = freq.getNextEvent(d1);
-        assertEquals("Second event should happen four weeks later, on Monday at the 23rd minute of the 5th hour", d3,
-                d4);
+        assertEquals(d3,
+                d4, "Second event should happen four weeks later, on Monday at the 23rd minute of the 5th hour");
     }
 
     /**
@@ -137,8 +136,8 @@ public class WeeklyFrequencyTester {
         Calendar cal2 = new GregorianCalendar(2005, Calendar.MARCH, 28, 5, 23);
         Date d3 = cal2.getTime();
         Date d4 = freq.getNextEvent(d1);
-        assertEquals("Second event should happen four weeks later, on Monday at the 23rd minute of the 5th hour", d3,
-                d4);
+        assertEquals(d3,
+                d4, "Second event should happen four weeks later, on Monday at the 23rd minute of the 5th hour");
     }
 
     /**

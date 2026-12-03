@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,44 +22,45 @@
  */
 package dk.netarkivet.harvester.harvesting.metadata;
 
+import dk.netarkivet.common.utils.FileUtils;
+import dk.netarkivet.testutils.TestResourceUtils;
+import org.apache.commons.lang.StringUtils;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
+import org.jwat.common.ANVLRecord;
+
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Method;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import org.apache.commons.lang.StringUtils;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.rules.TestName;
-import org.jwat.common.ANVLRecord;
-
-import dk.netarkivet.common.utils.FileUtils;
-import dk.netarkivet.common.utils.SlowTest;
-import dk.netarkivet.testutils.TestResourceUtils;
+import static org.junit.jupiter.api.Assertions.fail;
 
 @SuppressWarnings({"unchecked", "rawtypes"})
 public class MetadataFileWriterTester {
 
-	@Rule
-	public TestName test = new TestName();
-
     private static File logsDir = TestResourceUtils.getFile("crawldir/logs");
-
     private File WORKING_DIR;
 
-    @Before
-    public void initialize() {
-    	WORKING_DIR = new File(TestResourceUtils.OUTPUT_DIR, getClass().getSimpleName() + "/" + test.getMethodName());
+    @BeforeEach
+    public void initialize(TestInfo testInfo) {
+        String methodName = testInfo.getTestMethod()
+                .map(Method::getName)
+                .orElseThrow();
+        WORKING_DIR = new File(TestResourceUtils.OUTPUT_DIR,
+                getClass().getSimpleName() + "/" + methodName);
+
         FileUtils.removeRecursively(WORKING_DIR);
         FileUtils.createDir(WORKING_DIR);
+
         if (!logsDir.exists() || !logsDir.isDirectory()) {
-        	Assert.fail("Test resource directory missing 'crawldir/logs'!");
+            fail("Test resource directory missing 'crawldir/logs'!");
         }
     }
 
@@ -115,7 +116,7 @@ public class MetadataFileWriterTester {
     /**
      * This is not run automatically, as this takes a long time to complete (15 seconds).
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void notestMetadataFileWriterWarcMassiveLoadTest() throws IOException {
         // TODO verify content of produced warc-file to ensure that all is OK

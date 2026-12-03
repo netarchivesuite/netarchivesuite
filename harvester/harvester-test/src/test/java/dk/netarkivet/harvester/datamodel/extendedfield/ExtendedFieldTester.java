@@ -23,18 +23,16 @@
  */
 package dk.netarkivet.harvester.datamodel.extendedfield;
 
-import static org.junit.Assert.assertEquals;
+import dk.netarkivet.harvester.datamodel.DataModelTestCase;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-
-import dk.netarkivet.common.utils.SlowTest;
-import dk.netarkivet.harvester.datamodel.DataModelTestCase;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class ExtendedFieldTester extends DataModelTestCase {
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testCreateReadUpdateDelete() {
         ExtendedFieldDAO extDAO = ExtendedFieldDBDAO.getInstance();

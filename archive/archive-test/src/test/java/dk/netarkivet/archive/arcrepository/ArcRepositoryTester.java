@@ -2,44 +2,25 @@
  * #%L
  * Netarchivesuite - archive - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
  * #L%
  */
 package dk.netarkivet.archive.arcrepository;
-
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.io.File;
-import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 import dk.netarkivet.archive.ArchiveSettings;
 import dk.netarkivet.archive.arcrepository.bitpreservation.AdminDataMessage;
@@ -65,24 +46,34 @@ import dk.netarkivet.common.utils.FileUtils;
 import dk.netarkivet.common.utils.RememberNotifications;
 import dk.netarkivet.common.utils.Settings;
 import dk.netarkivet.common.utils.batch.ChecksumJob;
-import dk.netarkivet.testutils.ClassAsserts;
-import dk.netarkivet.testutils.LogbackRecorder;
-import dk.netarkivet.testutils.ReflectUtils;
-import dk.netarkivet.testutils.StringAsserts;
-import dk.netarkivet.testutils.TestFileUtils;
-import dk.netarkivet.testutils.TestMessageListener;
+import dk.netarkivet.testutils.*;
 import dk.netarkivet.testutils.preconfigured.PreserveStdStreams;
 import dk.netarkivet.testutils.preconfigured.PreventSystemExit;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 @SuppressWarnings({"deprecation", "unchecked", "static-access"})
 public class ArcRepositoryTester {
-    /** A repeatedly used reflected method, used across method calls. */
+    static boolean first = true;
+    /**
+     * A repeatedly used reflected method, used across method calls.
+     */
     Method readChecksum;
     ReloadSettings rs = new ReloadSettings();
-    static boolean first = true;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         // reset the channels.
         if (first) {
@@ -96,27 +87,33 @@ public class ArcRepositoryTester {
         Settings.set(CommonSettings.NOTIFICATIONS_CLASS, RememberNotifications.class.getName());
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         ArcRepository.getInstance().close();
         FileUtils.removeRecursively(TestInfo.WORKING_DIR);
         rs.tearDown();
     }
 
-    /** Test that BitarchiveMonitorServer is a singleton. */
+    /**
+     * Test that BitarchiveMonitorServer is a singleton.
+     */
     @Test
     public void testIsSingleton() {
         ClassAsserts.assertSingleton(ArcRepository.class);
         ArcRepository.getInstance();
     }
 
-    /** Verify that calling the protected no-arg constructor does not fail. */
+    /**
+     * Verify that calling the protected no-arg constructor does not fail.
+     */
     @Test
     public void testConstructor() {
         ArcRepository.getInstance().close();
     }
 
-    /** Test parameters. */
+    /**
+     * Test parameters.
+     */
     @Test
     public void testGetReplicaClientFromReplicaNameParameters() {
         ArcRepository a = ArcRepository.getInstance();
@@ -141,14 +138,16 @@ public class ArcRepositoryTester {
         }
     }
 
-    /** Test a valid BitarchiveClient is returned. */
+    /**
+     * Test a valid BitarchiveClient is returned.
+     */
     @Test
     public void testGetReplicaClientFromReplicaName() {
         ArcRepository a = ArcRepository.getInstance();
         String[] locations = Settings.getAll(CommonSettings.REPLICA_IDS);
         for (String location : locations) {
             ReplicaClient bc = a.getReplicaClientFromReplicaId(location);
-            assertNotNull("Should return a valid BitarchiveClient", bc);
+            assertNotNull(bc, "Should return a valid BitarchiveClient");
         }
     }
 
@@ -159,7 +158,7 @@ public class ArcRepositoryTester {
      */
     @Test
     public void testReadChecksum() throws Throwable {
-        readChecksum = ArcRepository.class.getDeclaredMethod("readChecksum", new Class[] {File.class, String.class});
+        readChecksum = ArcRepository.class.getDeclaredMethod("readChecksum", new Class[]{File.class, String.class});
         readChecksum.setAccessible(true);
 
         try {
@@ -167,74 +166,16 @@ public class ArcRepositoryTester {
             String result = (String) readChecksum.invoke(ArcRepository.getInstance(), TestInfo.TMP_FILE, "foobar");
             fail("Should get failure on missing file, not " + result);
         } catch (InvocationTargetException e) {
-            assertEquals("Should throw IOFailure", IOFailure.class, e.getCause().getClass());
+            assertEquals(IOFailure.class, e.getCause().getClass(), "Should throw IOFailure");
         }
-        //
-        // assertEquals("Should get empty output from empty file",
-        // "", callReadChecksum("", "foobar"));
-        //
-        // assertEquals("Should get empty output from other-file file",
-        // "", callReadChecksum("bazzoon##klaf", "foobar"));
-        //
-        // assertEquals("Should not match checksum with filename",
-        // "", callReadChecksum("bar##foo", "foo"));
-        //
-        // assertEquals("Should get right checksum when matching",
-        // "foo", callReadChecksum("bar##foo", "bar"));
-        //
-        // assertEquals("Should get right checksum if not on first line",
-        // "bonk", callReadChecksum("bar##baz\nfoo##bonk", "foo"));
-        // LogUtils.flushLogs(ArcRepository.class.getName());
-        // FileAsserts.assertFileContains(
-        // "Should have warning about unwanted line",
-        // "There were an unexpected arc-file name in checksum result for arc-file 'foo'(line: 'bar##baz')",
-        // TestInfo.LOG_FILE);
-        // FileAsserts.assertFileNotContains(
-        // "Should have no warning about wanted line",
-        // TestInfo.LOG_FILE, "Read unexpected line 'foo##bonk");
-        //
-        // assertEquals("Should get right checksum if not on last line",
-        // "baz", callReadChecksum("bar##baz\nfoo##bonk", "bar"));
-        //
-        // assertEquals("Should get right checksum if empty lines",
-        // "bar", callReadChecksum("foo##bar\n\n", "foo"));
-        //
-        // // Check that the lines are validated correctly.
-        // try {
-        // callReadChecksum("barf", "foobar");
-        // fail("A checksum output file only containing 'barf' should through IllegalState");
-        // } catch (IllegalState e) {
-        // assertEquals("Not expected error message!",
-        // "Read checksum line had unexpected format 'barf'",
-        // e.getMessage());
-        // // This is expected!
-        // }
-        // // Check that a entry may not have two different checksums.
-        // try {
-        // callReadChecksum("foo##bar\nfoo##notBar", "foo");
-        // fail("A checksum output file containing two entries with for same "
-        // + "name with different checksums should through IllegalState");
-        // } catch (IllegalState e) {
-        // assertEquals("Not expected error message!",
-        // "The arc-file 'foo' was found with two different checksums: "
-        // + "bar and notBar. Last line: 'foo##notBar'.",
-        // e.getMessage());
-        // // This is expected!
-        // }
-        //
-        // LogUtils.flushLogs(ArcRepository.class.getName());
-        // FileAsserts.assertFileContains(
-        // "Should have warning about two different checksums",
-        // "The arc-file 'foo' was found with two different checksums: bar and notBar.",
-        // TestInfo.LOG_FILE);
 
     }
 
     /**
      * Call the readChecksum method with some input and a file to look for.
      *
-     * @param input Will be written to a file that readChecksum reads. Valid input is of the form
-     * <arcfilename>##<checksum>, but invalid input is part of the test.
+     * @param input       Will be written to a file that readChecksum reads. Valid input is of the form
+     *                    <arcfilename>##<checksum>, but invalid input is part of the test.
      * @param arcfilename The name of the arcfile that readChecksum should look for.
      * @return The string found for the given filename.
      * @throws IOFailure when readChecksum does.
@@ -250,12 +191,13 @@ public class ArcRepositoryTester {
 
     /**
      * DISABLED because it fails on travis constantly!
-     *
+     * <p>
      * Test that the OnBatchReply method updates state and responds correctly. This is a rather complex test, but should
      * not attempt to test processCheckSum(). It has to set up the following: outstandingChecksumFiles should contain an
      * entry replyOfId->arcfilename msg should contain id, errmsg, resultfile, filesprocessed, filesfailed, but the
      * channels are not used. ad should contain some checksum for the arcfilename but no replyinfo -- we can check the
      * effect by seeing warnings and state.
+     *
      * @throws Exception if exception is thrown
      */
     public void DISABLED_testOnBatchReply() throws Exception {
@@ -284,8 +226,8 @@ public class ArcRepositoryTester {
         JMSConnectionMockupMQ.updateMsgID(bamsg0, id1);
         a.onBatchReply(bamsg0);
         lr.assertLogNotContains("Should have no warnings", "WARNING: Read unex");
-        assertEquals("Should have updated the store state", ReplicaStoreState.UPLOAD_COMPLETED,
-                ad.getState(arcname1, Channels.getTheBamon().getName()));
+        assertEquals(ReplicaStoreState.UPLOAD_COMPLETED,
+                ad.getState(arcname1, Channels.getTheBamon().getName()), "Should have updated the store state");
 
         // Test what happens when a known arcfile gets an error message.
         outstanding.put(id1, arcname1);
@@ -296,8 +238,8 @@ public class ArcRepositoryTester {
         bamsg2.setNotOk("Test an error");
         a.onBatchReply(bamsg2);
         lr.assertLogContains("Should have warning about error message", "Reported error: 'Test an error'");
-        assertEquals("Bad message should set entry to failed", ReplicaStoreState.UPLOAD_FAILED,
-                ad.getState(arcname1, Channels.getTheBamon().getName()));
+        assertEquals(ReplicaStoreState.UPLOAD_FAILED,
+                ad.getState(arcname1, Channels.getTheBamon().getName()), "Bad message should set entry to failed");
 
         // Check what happens if not in AdminData
         // Related bug: 574 -- processing of errors is strange
@@ -315,13 +257,13 @@ public class ArcRepositoryTester {
                     e.getMessage());
         }
         lr.assertLogContains("Should have warning about error message", "Reported error: 'Test another error'");
-        assertFalse("Should not have info about non-yet-processed arcfile", ad.hasEntry(arcname1));
+        assertFalse(ad.hasEntry(arcname1), "Should not have info about non-yet-processed arcfile");
         // Try one without matching arcfilename -- should give warning.
         BatchReplyMessage bamsg1 = new BatchReplyMessage(Channels.getTheRepos(), Channels.getTheBamon(), id1, 0,
                 new ArrayList<File>(0), new NullRemoteFile());
         a.onBatchReply(bamsg1);
         lr.assertLogContains("Should have warning about unknown id", "unknown originating ID " + id1);
-        assertFalse("Should not have info about non-yet-processed arcfile", ad.hasEntry(arcname1));
+        assertFalse(ad.hasEntry(arcname1), "Should not have info about non-yet-processed arcfile");
         lr.stopRecorder();
     }
 
@@ -345,15 +287,15 @@ public class ArcRepositoryTester {
         msg = new GetChecksumMessage(Channels.getError(), Channels.getTheRepos(), "THREE", "filename");
         msg.setNotOk("For testing the handling of 'NotOK'!");
         JMSConnectionMockupMQ.updateMsgID(msg, "OnChecksumReply-2");
-        assertNull("The checksum should be null.", msg.getChecksum());
+        assertNull( msg.getChecksum(),"The checksum should be null.");
 
         try {
             a.onChecksumReply(msg);
             fail("Should throw exception here!");
         } catch (UnknownID e) {
             // no previous knowledge about 'filename'.
-            assertTrue("Should say, that it known nothing about 'filename', but was: " + e,
-                    e.getMessage().contains("Don't know anything about file 'filename'"));
+            assertTrue(e.getMessage().contains("Don't know anything about file 'filename'"),
+                    "Should say, that it known nothing about 'filename', but was: " + e);
         }
 
         lr.assertLogContains("Should give Warning of about message being NotOk.",
@@ -381,10 +323,10 @@ public class ArcRepositoryTester {
         // TestInfo.LOG_FILE);
         lr.assertLogContains("Unexpected content in log-file", "Requesting remove of file 'filename'");
         lr.stopRecorder();
-        assertEquals("number of messages on queue AllBa", 1, listener.getNumReceived());
+        assertEquals(1, listener.getNumReceived(), "number of messages on queue AllBa");
     }
 
-    /*	
+    /*
      * DISABLED because it fails on travis constantly!
      */
     public void DSIABLED_testChecksumCalls() throws Exception {
@@ -399,38 +341,38 @@ public class ArcRepositoryTester {
         ArcRepository arc = ArcRepository.getInstance();
         Admin admin = AdminData.getUpdateableInstance();
 
-        assertEquals("The admin data should be empty.", 0, admin.getAllFileNames().size());
+        assertEquals(0, admin.getAllFileNames().size(), "The admin data should be empty.");
         admin.addEntry("filename", null, "checksum");
-        assertEquals("The admin data should have one file.", 1, admin.getAllFileNames().size());
-        assertEquals("The admin data should not have any UPLOAD_COMPLETED files for replica ONE", 0, admin
-                .getAllFileNames(Replica.getReplicaFromId("ONE"), ReplicaStoreState.UPLOAD_COMPLETED).size());
+        assertEquals(1, admin.getAllFileNames().size(), "The admin data should have one file.");
+        assertEquals(0, admin
+                .getAllFileNames(Replica.getReplicaFromId("ONE"), ReplicaStoreState.UPLOAD_COMPLETED).size(), "The admin data should not have any UPLOAD_COMPLETED files for replica ONE");
 
         AdminDataMessage msg = new AdminDataMessage("filename", "ONE", ReplicaStoreState.UPLOAD_COMPLETED);
         arc.updateAdminData(msg);
 
-        assertEquals("The admin data should now have one UPLOAD_COMPLETED files for replica ONE", 1, admin
-                .getAllFileNames(Replica.getReplicaFromId("ONE"), ReplicaStoreState.UPLOAD_COMPLETED).size());
+        assertEquals( 1, admin
+                .getAllFileNames(Replica.getReplicaFromId("ONE"), ReplicaStoreState.UPLOAD_COMPLETED).size(),"The admin data should now have one UPLOAD_COMPLETED files for replica ONE");
         List<String> res = new ArrayList<String>();
         res.add("filename");
-        assertEquals("The admin data should have the files 'filename' as UPLOAD_COMPLETE for replica ONE",
+        assertEquals(
                 res.toString(),
-                admin.getAllFileNames(Replica.getReplicaFromId("ONE"), ReplicaStoreState.UPLOAD_COMPLETED).toString());
+                admin.getAllFileNames(Replica.getReplicaFromId("ONE"), ReplicaStoreState.UPLOAD_COMPLETED).toString(),"The admin data should have the files 'filename' as UPLOAD_COMPLETE for replica ONE");
 
         msg = new AdminDataMessage("filename", "TWO", ReplicaStoreState.UPLOAD_FAILED);
         arc.updateAdminData(msg);
 
-        assertEquals("The admin data should have no UPLOAD_COMPLETED files for replica TWO", 0,
-                admin.getAllFileNames(Replica.getReplicaFromId("TWO"), ReplicaStoreState.UPLOAD_COMPLETED).size());
-        assertEquals("The admin data should have one UPLOAD_FAILED files for replica TWO", 1,
-                admin.getAllFileNames(Replica.getReplicaFromId("TWO"), ReplicaStoreState.UPLOAD_FAILED).size());
+        assertEquals( 0,
+                admin.getAllFileNames(Replica.getReplicaFromId("TWO"), ReplicaStoreState.UPLOAD_COMPLETED).size(),"The admin data should have no UPLOAD_COMPLETED files for replica TWO");
+        assertEquals( 1,
+                admin.getAllFileNames(Replica.getReplicaFromId("TWO"), ReplicaStoreState.UPLOAD_FAILED).size(),"The admin data should have one UPLOAD_FAILED files for replica TWO");
 
         // check for changing the checksum.
-        assertEquals("Should give the first assigned checksum.", "checksum", admin.getCheckSum("filename"));
+        assertEquals( "checksum", admin.getCheckSum("filename"),"Should give the first assigned checksum.");
 
         msg = new AdminDataMessage("filename", "muskcehc");
         arc.updateAdminData(msg);
 
-        assertEquals("Should give the first assigned checksum.", "muskcehc", admin.getCheckSum("filename"));
+        assertEquals( "muskcehc", admin.getCheckSum("filename"),"Should give the first assigned checksum.");
     }
 
     /**
@@ -446,7 +388,7 @@ public class ArcRepositoryTester {
         pss.setUp();
 
         try {
-            ArcRepositoryApplication.main(new String[] {"ERROR"});
+            ArcRepositoryApplication.main(new String[]{"ERROR"});
             fail("It should throw an exception ");
         } catch (SecurityException e) {
             // expected !
@@ -455,9 +397,9 @@ public class ArcRepositoryTester {
         pss.tearDown();
         pse.tearDown();
 
-        assertEquals("Should give exit code 1", 1, pse.getExitValue());
-        assertTrue("Should tell that no arguments are expected.",
-                pss.getOut().contains("This application takes no arguments"));
+        assertEquals( 1, pse.getExitValue(),"Should give exit code 1");
+        assertTrue(pss.getOut().contains("This application takes no arguments"),
+                "Should tell that no arguments are expected.");
     }
 
 }

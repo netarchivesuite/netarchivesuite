@@ -25,8 +25,8 @@ package dk.netarkivet.harvester.webinterface;
 
 import java.io.File;
 
-import org.junit.After;
-import org.junit.Before;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 
 import dk.netarkivet.common.CommonSettings;
 import dk.netarkivet.common.utils.FileUtils;
@@ -49,7 +49,7 @@ public abstract class HarvesterWebinterfaceTestCase extends WebinterfaceTestCase
     static final File HARVEST_DEFINITION_BASEDIR = new File(TestInfo.WORKING_DIR, "harvestdefinitionbasedir");
     ReloadSettings rs = new ReloadSettings();
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
         rs.setUp();
@@ -63,7 +63,7 @@ public abstract class HarvesterWebinterfaceTestCase extends WebinterfaceTestCase
         DBSpecifics.getInstance().updateTables();
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         DatabaseTestUtils.dropHDDB();
         HarvestDAOUtils.resetDAOs();

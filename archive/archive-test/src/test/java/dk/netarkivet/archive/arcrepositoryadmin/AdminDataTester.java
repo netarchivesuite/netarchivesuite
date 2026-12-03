@@ -2,45 +2,25 @@
  * #%L
  * Netarchivesuite - archive - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
  * #L%
  */
 package dk.netarkivet.archive.arcrepositoryadmin;
-
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.PrintWriter;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.Set;
-
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
 
 import ch.qos.logback.classic.Level;
 import dk.netarkivet.archive.ArchiveSettings;
@@ -59,6 +39,17 @@ import dk.netarkivet.testutils.FileAsserts;
 import dk.netarkivet.testutils.LogbackRecorder;
 import dk.netarkivet.testutils.TestFileUtils;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.*;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * This class tests AdminData save/store methods in general.
@@ -70,14 +61,13 @@ public class AdminDataTester {
      * Test instance.
      */
     UpdateableAdminData ad;
-
+    ReloadSettings rs = new ReloadSettings();
     /**
      * A dummy file name.
      */
     private String myFile;
-    ReloadSettings rs = new ReloadSettings();
 
-    @Before
+    @BeforeEach
     public void setUp() throws IOException {
         rs.setUp();
         Settings.set(CommonSettings.REMOTE_FILE_CLASS, TestRemoteFile.class.getName());
@@ -91,7 +81,7 @@ public class AdminDataTester {
         myFile = "arcfileNameForTests";
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         if (ad != null) {
             ad.close();
@@ -116,12 +106,12 @@ public class AdminDataTester {
     public void testReplyInfoOperations() throws IOException {
         LogbackRecorder lr = LogbackRecorder.startRecorder();
         ad = UpdateableAdminData.getUpdateableInstance();
-        assertFalse("No replyInfo has been set", ad.hasReplyInfo(myFile));
+        assertFalse(ad.hasReplyInfo(myFile), "No replyInfo has been set");
         StoreMessage myReplyInfo = new StoreMessage(Channels.getError(), File.createTempFile("dummy", "dummy"));
         // ArchiveStoreState dummyGeneralState = new ArchiveStoreState(BitArchiveStoreState.UPLOAD_STARTED);
         ad.addEntry(myFile, myReplyInfo, "checksum");
-        assertTrue("replyInfo has been set", ad.hasReplyInfo(myFile));
-        assertEquals("Wrong replyInfo returned", myReplyInfo, ad.removeReplyInfo(myFile));
+        assertTrue(ad.hasReplyInfo(myFile), "replyInfo has been set");
+        assertEquals(myReplyInfo, ad.removeReplyInfo(myFile), "Wrong replyInfo returned");
         try {
             ad.removeReplyInfo(myFile);
             fail("Should not be able to remove replyInfo twice");
@@ -147,12 +137,12 @@ public class AdminDataTester {
     @Test
     public void testChecksumOperations() {
         ad = UpdateableAdminData.getUpdateableInstance();
-        assertFalse("Entry for file: " + myFile + " already exists", ad.hasEntry(myFile));
+        assertFalse(ad.hasEntry(myFile), "Entry for file: " + myFile + " already exists");
         String myChecksum = "Dummy checksum";
         // ArchiveStoreState dummyGeneralState = new ArchiveStoreState(BitArchiveStoreState.UPLOAD_STARTED);
         ad.addEntry(myFile, null, myChecksum);
-        assertTrue("Entry for File: " + myFile + " should exist now.", ad.hasEntry(myFile));
-        assertEquals("Should get just set checksum", myChecksum, ad.getCheckSum(myFile));
+        assertTrue(ad.hasEntry(myFile), "Entry for File: " + myFile + " should exist now.");
+        assertEquals(myChecksum, ad.getCheckSum(myFile), "Should get just set checksum");
         try {
             ad.getCheckSum("some other file");
             fail("Checksum not set for this file");
@@ -161,7 +151,7 @@ public class AdminDataTester {
         }
         // Resetting a wrong checksum is allowed:
         ad.setCheckSum(myFile, "some other checksum");
-        assertEquals("Should get just set checksum", "some other checksum", ad.getCheckSum(myFile));
+        assertEquals("some other checksum", ad.getCheckSum(myFile), "Should get just set checksum");
     }
 
     /**
@@ -176,12 +166,12 @@ public class AdminDataTester {
         // TODO: Needs to incorporate the timestamps, and generalstate into this test
         // ArchiveStoreState dummyGeneralState = new ArchiveStoreState(BitArchiveStoreState.UPLOAD_STARTED);
         ad.addEntry(myFile, null, "checksum");
-        assertFalse("No state set for " + myFile + " " + myBA, ad.hasState(myFile, myBA));
+        assertFalse(ad.hasState(myFile, myBA), "No state set for " + myFile + " " + myBA);
         ad.setState(myFile, myBA, ReplicaStoreState.UPLOAD_STARTED);
-        assertEquals("Wrong store state returned", ReplicaStoreState.UPLOAD_STARTED, ad.getState(myFile, myBA));
+        assertEquals(ReplicaStoreState.UPLOAD_STARTED, ad.getState(myFile, myBA), "Wrong store state returned");
         ad.setState(myFile, myBA, ReplicaStoreState.UPLOAD_FAILED);
-        assertEquals("Wrong store state returned", ReplicaStoreState.UPLOAD_FAILED, ad.getState(myFile, myBA));
-        assertTrue("State has been set for " + myFile + " " + myBA, ad.hasState(myFile, myBA));
+        assertEquals(ReplicaStoreState.UPLOAD_FAILED, ad.getState(myFile, myBA), "Wrong store state returned");
+        assertTrue(ad.hasState(myFile, myBA), "State has been set for " + myFile + " " + myBA);
         try {
             ad.getState("some other file", myBA);
             fail("State not set for this file");
@@ -206,16 +196,16 @@ public class AdminDataTester {
         ad.setState(myFile, myBA, ReplicaStoreState.UPLOAD_STARTED);
         ad.close();
         ad = UpdateableAdminData.getInstance();
-        assertFalse("replyInfos should not be persistent", ad.hasReplyInfo(myFile));
+        assertFalse(ad.hasReplyInfo(myFile), "replyInfos should not be persistent");
         try {
             ad.removeReplyInfo(myFile);
             fail("replyInfos should be nulled after reload");
         } catch (UnknownID e) {
             // Expected
         }
-        assertTrue("Checksum should be persistent", ad.hasEntry(myFile));
-        assertEquals("Checksum should be persistent", myChecksum, ad.getCheckSum(myFile));
-        assertEquals("Store state should be persistent", ReplicaStoreState.UPLOAD_STARTED, ad.getState(myFile, myBA));
+        assertTrue(ad.hasEntry(myFile), "Checksum should be persistent");
+        assertEquals(myChecksum, ad.getCheckSum(myFile), "Checksum should be persistent");
+        assertEquals(ReplicaStoreState.UPLOAD_STARTED, ad.getState(myFile, myBA), "Store state should be persistent");
     }
 
     /**
@@ -229,11 +219,11 @@ public class AdminDataTester {
         ad = UpdateableAdminData.getUpdateableInstance();
         if (!lr.isEmpty()) {
             int index = lr.logIndexOf("AdminData created", 0);
-            Assert.assertTrue("Should contain starting entry", index > -1);
+            assertTrue(index > -1, "Should contain starting entry");
             int index2 = lr.logIndexOf("Starting AdminData", index + 1);
-            Assert.assertFalse("Should contain starting entry", index2 > -1);
+            assertFalse(index2 > -1, "Should contain starting entry");
             index2 = lr.logIndexOf("<record>", index + 1);
-            assertFalse("Log contains further entries - it should not at this point !", index2 > -1);
+            assertFalse(index2 > -1, "Log contains further entries - it should not at this point !");
         }
         /*
          * LogUtils.flushLogs(UpdateableAdminData.class.getName()); final File logfile = TestInfo.LOG_DIR; if
@@ -268,20 +258,20 @@ public class AdminDataTester {
         }
 
         ad.setState(filename, bitArchiveID, ReplicaStoreState.UPLOAD_STARTED);
-        assertEquals("BitArchiveStoreState set - expected ", ReplicaStoreState.UPLOAD_STARTED,
-                ad.getState(filename, bitArchiveID));
+        assertEquals(ReplicaStoreState.UPLOAD_STARTED,
+                ad.getState(filename, bitArchiveID), "BitArchiveStoreState set - expected ");
 
         ad.setState(filename, bitArchiveID, ReplicaStoreState.DATA_UPLOADED);
-        assertEquals("BitArchiveStoreState set - expected ", ReplicaStoreState.DATA_UPLOADED,
-                ad.getState(filename, bitArchiveID));
+        assertEquals(ReplicaStoreState.DATA_UPLOADED,
+                ad.getState(filename, bitArchiveID), "BitArchiveStoreState set - expected ");
 
         ad.setState(filename, bitArchiveID, ReplicaStoreState.UPLOAD_COMPLETED);
-        assertEquals("BitArchiveStoreState set - expected ", ReplicaStoreState.UPLOAD_COMPLETED,
-                ad.getState(filename, bitArchiveID));
+        assertEquals(ReplicaStoreState.UPLOAD_COMPLETED,
+                ad.getState(filename, bitArchiveID), "BitArchiveStoreState set - expected ");
 
         ad.setState(filename, bitArchiveID, ReplicaStoreState.UPLOAD_FAILED);
-        assertEquals("BitArchiveStoreState set - expected ", ReplicaStoreState.UPLOAD_FAILED,
-                ad.getState(filename, bitArchiveID));
+        assertEquals(ReplicaStoreState.UPLOAD_FAILED,
+                ad.getState(filename, bitArchiveID), "BitArchiveStoreState set - expected ");
     }
 
     /**
@@ -309,7 +299,7 @@ public class AdminDataTester {
         Set<String> allFiles = ad.getAllFileNames();
         Set<String> expectedFiles = new HashSet<String>();
         expectedFiles.addAll(Arrays.asList(TestInfo.files));
-        assertEquals("List of files read in should be as expected", expectedFiles, allFiles);
+        assertEquals(expectedFiles, allFiles, "List of files read in should be as expected");
     }
 
     /**
@@ -363,10 +353,10 @@ public class AdminDataTester {
                 3);
 
         // Check that the admin data is still aware of the files.
-        assertTrue("Should have the first test filename: " + TestInfo.files[0],
-                ad.toString().contains(TestInfo.files[0]));
-        assertTrue("Should have the first test filename: " + TestInfo.files[1],
-                ad.toString().contains(TestInfo.files[1]));
+        assertTrue(ad.toString().contains(TestInfo.files[0]),
+                "Should have the first test filename: " + TestInfo.files[0]);
+        assertTrue(ad.toString().contains(TestInfo.files[1]),
+                "Should have the first test filename: " + TestInfo.files[1]);
     }
 
     /**
@@ -394,8 +384,8 @@ public class AdminDataTester {
         lr.reset();
 
         ad = UpdateableAdminData.getUpdateableInstance();
-        assertTrue("New entry should turn up", ad.hasEntry(filename1));
-        assertEquals("New entry should have stated checksum", ad.getCheckSum(filename1), checksum1);
+        assertTrue(ad.hasEntry(filename1), "New entry should turn up");
+        assertEquals( ad.getCheckSum(filename1), checksum1,"New entry should have stated checksum");
         // Can't assume log file exists, but don't want to check it. So just
         // ensure it's there if it wasn't already.
         // FileAsserts.assertFileNotContains("Should have no warning in log", TestInfo.LOG_DIR, "WARNING");
@@ -414,9 +404,9 @@ public class AdminDataTester {
         ad = UpdateableAdminData.getUpdateableInstance();
         // close to force new instance
         ad.close();
-        assertTrue("Changed entry should turn up", ad.hasEntry(filename1));
-        assertEquals("Changed entry should have right state", ReplicaStoreState.UPLOAD_COMPLETED,
-                ad.getState(filename1, ba1));
+        assertTrue(ad.hasEntry(filename1), "Changed entry should turn up");
+        assertEquals(ReplicaStoreState.UPLOAD_COMPLETED,
+                ad.getState(filename1, ba1), "Changed entry should have right state");
         // LogUtils.flushLogs(UpdateableAdminData.class.getName());
         /*
          * FileAsserts.assertFileNotContains("Should have no warning in log", TestInfo.LOG_DIR, "WARNING");
@@ -428,14 +418,14 @@ public class AdminDataTester {
         addLineToFile(datafile, filename2 + " " + checksum2 + " " + dummyGeneralStoreState + " , " + ba1 + " "
                 + dummyBitarchiveStoreState);
         ad = UpdateableAdminData.getUpdateableInstance();
-        assertTrue("Old entry should turn up", ad.hasEntry(filename1));
-        assertEquals("Old entry should have right state", ReplicaStoreState.UPLOAD_COMPLETED,
-                ad.getState(filename1, ba1));
+        assertTrue(ad.hasEntry(filename1), "Old entry should turn up");
+        assertEquals(ReplicaStoreState.UPLOAD_COMPLETED,
+                ad.getState(filename1, ba1), "Old entry should have right state");
 
         /*
          * LogUtils.flushLogs(AdminData.class.getName()); FileAsserts.assertFileContains("Should have a warning in log",
          * TestInfo.LOG_DIR, "WARNING: Corrupt admin");
-         * 
+         *
          * try { ad.setState(filename2, ba1, BitArchiveStoreState.DATA_UPLOADED);
          * fail("Should have thrown ArgumentNotValid, because the entry exists but is invalid"); } catch
          * (ArgumentNotValid e) { // expected }
@@ -445,7 +435,7 @@ public class AdminDataTester {
         // close to force new instance
         ad.close();
         ad = UpdateableAdminData.getUpdateableInstance();
-        assertEquals("Old invalid entry should have same checksum", checksum2, ad.getCheckSum(filename2));
+        assertEquals( checksum2, ad.getCheckSum(filename2),"Old invalid entry should have same checksum");
         // close to force new instance
         ad.close();
         ad = UpdateableAdminData.getUpdateableInstance();
@@ -462,7 +452,7 @@ public class AdminDataTester {
 
         FileUtils.copyFile(old_version_admindata, datafile);
         ad = UpdateableAdminData.getUpdateableInstance();
-        assertEquals("We should now have 2 entries", 2, ad.getAllFileNames().size());
+        assertEquals(2, ad.getAllFileNames().size(), "We should now have 2 entries");
         ad.close();
 
         // We now should have migrated the old 0.3 admindata to 3 lines of 0.4 admindata

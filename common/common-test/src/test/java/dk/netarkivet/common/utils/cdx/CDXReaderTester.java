@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - common - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,19 +22,15 @@
  */
 package dk.netarkivet.common.utils.cdx;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.fail;
-
-import java.io.FileNotFoundException;
-
-import org.junit.Test;
-
 import dk.netarkivet.common.exceptions.ArgumentNotValid;
 import dk.netarkivet.common.exceptions.IOFailure;
 import dk.netarkivet.common.exceptions.UnknownID;
 import dk.netarkivet.common.utils.arc.ARCKey;
+import org.junit.jupiter.api.Test;
+
+import java.io.FileNotFoundException;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Performs unit tests of the CDXReader class.
@@ -66,10 +62,11 @@ public class CDXReaderTester {
     /**
      * Testing adding a non-existing file !
      */
-    @Test(expected = IOFailure.class)
+    @Test
     public void testAddMissingFile() {
-        new CDXReader(TestInfo.MISSING_FILE);
-        fail("Adding non-existing files should throw IOException");
+        assertThrows(IOFailure.class,
+                () -> new CDXReader(TestInfo.MISSING_FILE),
+                "Adding non-existing files should throw IOException");
     }
 
     /**
@@ -85,31 +82,31 @@ public class CDXReaderTester {
         // Check a regular entry
         ARCKey key;
         key = reader.getKey("http://debat.computerworld.dk/images/menu_idg.gif");
-        assertNotNull("Existing entry should be found", key);
+        assertNotNull(key, "Existing entry should be found");
         assertEquals("IAH-20040712071242-00000-pc770.sb.statsbiblioteket.dk.arc", key.getFile().getName());
         assertEquals(219921, key.getOffset());
 
         // Check that an entry that appears twice gets the first one
         key = reader.getKey("http://adserver.adtech.de/robots.txt");
-        assertNotNull("Existing entry should be found", key);
+        assertNotNull(key, "Existing entry should be found");
         assertEquals("IAH-20040708140334-00000-pc770.sb.statsbiblioteket.dk.arc", key.getFile().getName());
         assertEquals(29865, key.getOffset());
 
         // Check that we can get a key from the second file
         key = reader.getKey("http://web2.jp.dk/quiz/quiz/frame.asp?q=149");
-        assertNotNull("Entry in second file should be found", key);
+        assertNotNull(key, "Entry in second file should be found");
         assertEquals("IAH-20040708140334-00000-pc770.sb.statsbiblioteket.dk.arc", key.getFile().getName());
         assertEquals(1283051, key.getOffset());
 
         // Check that a prefix key doesn't get the wrong entry
         key = reader.getKey("http://www.jp.dk/common/today");
-        assertNotNull("Entry in second file should be found", key);
+        assertNotNull(key, "Entry in second file should be found");
         assertEquals("IAH-20040708140334-00000-pc770.sb.statsbiblioteket.dk.arc", key.getFile().getName());
         assertEquals(123063, key.getOffset());
 
         // Check that a prefix key doesn't get the wrong entry
         key = reader.getKey("http://www.netarkivet.dk/testfile.html");
-        assertNotNull("Entry in last file should be found", key);
+        assertNotNull(key, "Entry in last file should be found");
         assertEquals("TESTFILE.arc", key.getFile().getName());
         assertEquals(0, key.getOffset());
     }
@@ -124,7 +121,7 @@ public class CDXReaderTester {
         reader.addCDXFile(TestInfo.CDX_FILE2);
         reader.addCDXFile(TestInfo.CDX_FILE3);
         // Check that a non-existing entry isn't found
-        assertNull("Missing entries should not be found.", reader.getKey("MissingFile"));
+        assertNull(reader.getKey("MissingFile"), "Missing entries should not be found.");
     }
 
     /**
@@ -138,7 +135,7 @@ public class CDXReaderTester {
         reader.addCDXFile(TestInfo.CDX_FILE2);
         reader.addCDXFile(TestInfo.CDX_FILE3);
         // Check that a non-existing entry that is a prefix is not found.
-        assertNull("Prefix entrys should not be found.", reader.getKey("http://"));
+        assertNull(reader.getKey("http://"), "Prefix entrys should not be found.");
     }
 
     /**
@@ -154,7 +151,7 @@ public class CDXReaderTester {
         // Check first entry of this uri without filter
         ARCKey key;
         key = reader.getKey("http://server-dk.imrworldwide.com/a1.js");
-        assertNotNull("Existing entry should be found", key);
+        assertNotNull(key, "Existing entry should be found");
         assertEquals("IAH-20040712071242-00000-pc770.sb.statsbiblioteket.dk.arc", key.getFile().getName());
         assertEquals(39001, key.getOffset());
 
@@ -162,7 +159,7 @@ public class CDXReaderTester {
         // should be found.
         reader.addCDXRecordFilter(new ARCFilenameCDXRecordFilter("NETARKIVET_00001.*", "filter1"));
         key = reader.getKey("http://server-dk.imrworldwide.com/a1.js");
-        assertNotNull("Existing entry should be found", key);
+        assertNotNull(key, "Existing entry should be found");
         assertEquals("NETARKIVET_00001-20040708140334-00000-pc770.sb.statsbiblioteket.dk.arc", key.getFile().getName());
         assertEquals(1000, key.getOffset());
     }
@@ -181,20 +178,19 @@ public class CDXReaderTester {
         // should not be found because of the filter)
         reader.addCDXRecordFilter(new ARCFilenameCDXRecordFilter("BAD_PATTERN.*", "filter1"));
         ARCKey key = reader.getKey("http://server-dk.imrworldwide.com/a1.js");
-        assertNull("Entry should NOT be found", key);
+        assertNull(key, "Entry should NOT be found");
     }
 
     /**
      * Testing what happens when adding a CDXRecordFilter with a null reference
      */
-    @Test(expected = ArgumentNotValid.class)
+    @Test
     public void testNullFilter() {
-        CDXReader reader = null;
-        reader = new CDXReader(TestInfo.CDX_FILE1);
+        CDXReader reader = new CDXReader(TestInfo.CDX_FILE1);
 
-        ARCFilenameCDXRecordFilter nullfilter = null;
-        reader.addCDXRecordFilter(nullfilter);
-        fail("Should throw ArgumentNotValid here !!");
+        assertThrows(ArgumentNotValid.class,
+                () -> reader.addCDXRecordFilter(null),
+                "Should throw ArgumentNotValid here!");
     }
 
     /**
@@ -206,8 +202,8 @@ public class CDXReaderTester {
         reader = new CDXReader(TestInfo.CDX_FILE1);
         reader.addCDXRecordFilter(new ARCFilenameCDXRecordFilter("NETARKIVET_00001.*", "filter2"));
         reader.removeAllCDXRecordFilters();
-        assertEquals("There should be no filters connected to this CDXReader at this point",
-                reader.getFilters().size(), 0);
+        assertEquals(
+                0, reader.getFilters().size(), "There should be no filters connected to this CDXReader at this point");
     }
 
     /**
@@ -218,20 +214,23 @@ public class CDXReaderTester {
         CDXReader reader = null;
         reader = new CDXReader(TestInfo.CDX_FILE1);
         reader.addCDXRecordFilter(new ARCFilenameCDXRecordFilter("NETARKIVET_00001.*", "filter3"));
-        assertEquals("There should be 1 filter connected to this CDXReader at this point", reader.getFilters().size(),
-                1);
+        assertEquals(1,
+                reader.getFilters().size(), "There should be 1 filter connected to this CDXReader at this point");
     }
 
     /**
      * Testing adding a filter with a filtername already used
      */
-    @Test(expected = ArgumentNotValid.class)
+    @Test
     public void testNonUniqueFilterName() {
-        CDXReader reader = null;
-        reader = new CDXReader(TestInfo.CDX_FILE1);
-        reader.addCDXRecordFilter(new ARCFilenameCDXRecordFilter("NETARKIVET_00001.*", "sameName"));
-        reader.addCDXRecordFilter(new ARCFilenameCDXRecordFilter("NETARKIVET_00001.*", "sameName"));
-        fail("ArgumentNotValid should have been thrown !");
+        CDXReader reader = new CDXReader(TestInfo.CDX_FILE1);
+        reader.addCDXRecordFilter(
+                new ARCFilenameCDXRecordFilter("NETARKIVET_00001.*", "sameName"));
+
+        assertThrows(ArgumentNotValid.class,
+                () -> reader.addCDXRecordFilter(
+                        new ARCFilenameCDXRecordFilter("NETARKIVET_00001.*", "sameName")),
+                "ArgumentNotValid should have been thrown!");
     }
 
     /**
@@ -243,7 +242,7 @@ public class CDXReaderTester {
         reader = new CDXReader(TestInfo.CDX_FILE1);
         reader.addCDXRecordFilter(new ARCFilenameCDXRecordFilter("NETARKIVET_00001.*", "myName"));
         CDXRecordFilter cdxrf = reader.getCDXRecordFilter("myName");
-        assertEquals("The CDXRecordFilter has the wrong name !", cdxrf.getFilterName(), "myName");
+        assertEquals( cdxrf.getFilterName(), "myName","The CDXRecordFilter has the wrong name !");
     }
 
     /**
@@ -254,7 +253,7 @@ public class CDXReaderTester {
         CDXReader reader = null;
         reader = new CDXReader(TestInfo.CDX_FILE1);
         reader.addCDXRecordFilter(new ARCFilenameCDXRecordFilter("NETARKIVET_00001.*", "myName"));
-        assertNull("The CDXRecordFilter should be null !", reader.getCDXRecordFilter("IllegalNAME"));
+        assertNull(reader.getCDXRecordFilter("IllegalNAME"), "The CDXRecordFilter should be null !");
     }
 
     /**
@@ -265,20 +264,24 @@ public class CDXReaderTester {
         CDXReader reader = null;
         reader = new CDXReader(TestInfo.CDX_FILE1);
         reader.addCDXRecordFilter(new ARCFilenameCDXRecordFilter("NETARKIVET_00001.*", "myName"));
-        assertEquals("There should be only on CDXRecordFilter attached !", reader.getFilters().size(), 1);
+        assertEquals(1, reader.getFilters().size(), "There should be only on CDXRecordFilter attached !");
         reader.removeCDXRecordFilter("myName");
     }
 
     /**
      * Testing removing filter by illegal filtername (non existing filtername)
      */
-    @Test(expected = UnknownID.class)
+    @Test
     public void testRemoveFilterByIllegalName() {
-        CDXReader reader = null;
-        reader = new CDXReader(TestInfo.CDX_FILE1);
-        reader.addCDXRecordFilter(new ARCFilenameCDXRecordFilter("NETARKIVET_00001.*", "myName"));
-        assertEquals("There should be only on CDXRecordFilter attached !", reader.getFilters().size(), 1);
-        reader.removeCDXRecordFilter("nonexistingfiltername");
-        fail("NoSuchElementException should have been thrown !");
+        CDXReader reader = new CDXReader(TestInfo.CDX_FILE1);
+        reader.addCDXRecordFilter(
+                new ARCFilenameCDXRecordFilter("NETARKIVET_00001.*", "myName"));
+
+        assertEquals(1, reader.getFilters().size(),
+                "There should be only one CDXRecordFilter attached!");
+
+        assertThrows(UnknownID.class,
+                () -> reader.removeCDXRecordFilter("nonexistingfiltername"),
+                "NoSuchElementException should have been thrown!");
     }
 }

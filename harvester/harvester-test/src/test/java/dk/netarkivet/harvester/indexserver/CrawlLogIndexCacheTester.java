@@ -22,16 +22,16 @@
  */
 package dk.netarkivet.harvester.indexserver;
 
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.File;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.common.utils.FileUtils;
 import dk.netarkivet.testutils.LogbackRecorder;
@@ -42,12 +42,12 @@ import dk.netarkivet.testutils.ReflectUtils;
  */
 public class CrawlLogIndexCacheTester extends CacheTestCase {
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         super.tearDown();
     }

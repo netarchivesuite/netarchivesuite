@@ -22,14 +22,14 @@
  */
 package dk.netarkivet.archive.arcrepository;
 
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.io.File;
 import java.io.IOException;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -55,14 +55,14 @@ public class ArcRepositoryTesterLog {
 
     private LogbackRecorder logbackRecorder;
 
-    @Before
+    @BeforeEach
     public void setUp() throws IOException {
         ServerSetUp.setUp();
         rf.setUp();
         logbackRecorder = LogbackRecorder.startRecorder();
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         rf.tearDown();
         ServerSetUp.tearDown();
@@ -77,7 +77,7 @@ public class ArcRepositoryTesterLog {
         final String FILE_NAME =  "logging1.ARC";
         File f = new File(ORIGINALS_DIR, FILE_NAME);
         BitarchiveAdmin admin = BitarchiveAdmin.getInstance();
-        assertNotNull("Must have admin object.", admin);
+        assertNotNull( admin,"Must have admin object.");
         if (!admin.hasEnoughSpace()) {
         	System.err.println("Skipping test. Not enough space on disk to perform test");
         	return;

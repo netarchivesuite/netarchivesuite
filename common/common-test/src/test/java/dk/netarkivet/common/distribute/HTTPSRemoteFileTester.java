@@ -22,18 +22,18 @@
  */
 package dk.netarkivet.common.distribute;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.net.URL;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.common.exceptions.IOFailure;
 import dk.netarkivet.common.utils.ChecksumCalculator;
@@ -50,7 +50,7 @@ public class HTTPSRemoteFileTester {
     UseTestRemoteFile utrf = new UseTestRemoteFile();
     ReloadSettings rs = new ReloadSettings();
 
-    @Before
+    @BeforeEach
     public void setUp() {
         rs.setUp();
         utrf.setUp();
@@ -61,7 +61,7 @@ public class HTTPSRemoteFileTester {
         HTTPSRemoteFileRegistry.getInstance().cleanup();
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         HTTPRemoteFileRegistry.getInstance().cleanup();
         HTTPSRemoteFileRegistry.getInstance().cleanup();
@@ -77,20 +77,20 @@ public class HTTPSRemoteFileTester {
         File tempFile = File.createTempFile("TEST", "COPYTO", TestInfo.WORKING_DIR);
         rf.copyTo(tempFile);
         String contents = FileUtils.readFile(TestInfo.FILE1);
-        assertEquals("Files should be equal", contents, FileUtils.readFile(tempFile));
-        assertTrue("Original file should still exist when not deletable", TestInfo.FILE1.exists());
+        assertEquals( contents, FileUtils.readFile(tempFile),"Files should be equal");
+        assertTrue(TestInfo.FILE1.exists(), "Original file should still exist when not deletable");
 
         File tempFile2 = File.createTempFile("TEST", "COPYTO", TestInfo.WORKING_DIR);
         rf.copyTo(tempFile2);
-        assertEquals("Files should be equal, since multiple was true", contents, FileUtils.readFile(tempFile));
-        assertTrue("Original file should still exist when not deletable", TestInfo.FILE1.exists());
+        assertEquals( contents, FileUtils.readFile(tempFile),"Files should be equal, since multiple was true");
+        assertTrue(TestInfo.FILE1.exists(), "Original file should still exist when not deletable");
 
         // Copying twice without multiple
         rf = new ForceRemoteHTTPSRemoteFile(TestInfo.FILE1, false, false, false);
         tempFile = File.createTempFile("TEST", "COPYTO", TestInfo.WORKING_DIR);
         rf.copyTo(tempFile);
-        assertEquals("Files should be equal", contents, FileUtils.readFile(tempFile));
-        assertTrue("Original file should still exist when not deletable", TestInfo.FILE1.exists());
+        assertEquals( contents, FileUtils.readFile(tempFile),"Files should be equal");
+        assertTrue(TestInfo.FILE1.exists(), "Original file should still exist when not deletable");
 
         tempFile2 = File.createTempFile("TEST", "COPYTO", TestInfo.WORKING_DIR);
         try {
@@ -104,8 +104,8 @@ public class HTTPSRemoteFileTester {
         rf = new ForceRemoteHTTPSRemoteFile(TestInfo.FILE1, false, true, false);
         tempFile = File.createTempFile("TEST", "COPYTO", TestInfo.WORKING_DIR);
         rf.copyTo(tempFile);
-        assertEquals("Files should be equal", contents, FileUtils.readFile(tempFile));
-        assertFalse("Original file shouldn't exist anymore", TestInfo.FILE1.exists());
+        assertEquals( contents, FileUtils.readFile(tempFile),"Files should be equal");
+        assertFalse(TestInfo.FILE1.exists(), "Original file shouldn't exist anymore");
     }
 
     @Test
@@ -114,7 +114,7 @@ public class HTTPSRemoteFileTester {
         URL url = rf.url;
         HTTPSRemoteFileRegistry.getInstance().openConnection(url).getInputStream();
         rf.cleanup();
-        assertTrue("File should still exist when not deletable", TestInfo.FILE1.exists());
+        assertTrue(TestInfo.FILE1.exists(), "File should still exist when not deletable");
         try {
             HTTPSRemoteFileRegistry.getInstance().openConnection(url).getInputStream();
             fail("Should not be available any longer");
@@ -126,7 +126,7 @@ public class HTTPSRemoteFileTester {
         url = rf.url;
         HTTPSRemoteFileRegistry.getInstance().openConnection(url).getInputStream();
         rf.cleanup();
-        assertFalse("File should not exist when deletable", TestInfo.FILE1.exists());
+        assertFalse(TestInfo.FILE1.exists(), "File should not exist when deletable");
         try {
             HTTPSRemoteFileRegistry.getInstance().openConnection(url).getInputStream();
             fail("Should not be available any longer");
@@ -140,9 +140,9 @@ public class HTTPSRemoteFileTester {
     @Test
     public void testGetChecksum() throws Exception {
         HTTPSRemoteFile rf = new ForceRemoteHTTPSRemoteFile(TestInfo.FILE1, false, false, true);
-        assertEquals("Should get null (no checksum requested)", null, rf.getChecksum());
+        assertEquals( null, rf.getChecksum(),"Should get null (no checksum requested)");
         rf = new HTTPSRemoteFileTester.ForceRemoteHTTPSRemoteFile(TestInfo.FILE1, true, false, true);
-        assertEquals("Should get right checksum", ChecksumCalculator.calculateMd5(TestInfo.FILE1), rf.getChecksum());
+        assertEquals( ChecksumCalculator.calculateMd5(TestInfo.FILE1), rf.getChecksum(),"Should get right checksum");
     }
 
     private class ForceRemoteHTTPSRemoteFile extends HTTPSRemoteFile {

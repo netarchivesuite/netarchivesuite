@@ -30,7 +30,7 @@ import org.archive.io.warc.WARCReader;
 import org.archive.io.warc.WARCReaderFactory;
 import org.archive.io.warc.WARCRecord;
 import org.archive.util.FileUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.common.distribute.arcrepository.BitarchiveRecord;
 

@@ -22,15 +22,15 @@
  */
 package dk.netarkivet.archive.bitarchive;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.File;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.archive.ArchiveSettings;
 import dk.netarkivet.common.exceptions.IOFailure;
@@ -60,7 +60,7 @@ public class BitarchiveTesterCTOR {
      */
     private static final String CREDENTIALS = "42";
 
-    @Before
+    @BeforeEach
     public void setUp() {
         rs.setUp();
         FileUtils.removeRecursively(WORKING_ARCHIVE_DIR);
@@ -73,7 +73,7 @@ public class BitarchiveTesterCTOR {
         }
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         FileUtils.removeRecursively(WORKING_ARCHIVE_DIR);
         FileUtils.removeRecursively(NEW_ARCHIVE_DIR);
@@ -86,14 +86,14 @@ public class BitarchiveTesterCTOR {
     @Test
     public void testFromScratch() {
         LogbackRecorder lr = LogbackRecorder.startRecorder();
-        assertFalse("No bitarchive should exist before creating it", NEW_ARCHIVE_DIR.exists());
+        assertFalse(NEW_ARCHIVE_DIR.exists(), "No bitarchive should exist before creating it");
         // Create new test archive and close it
         Settings.set(ArchiveSettings.BITARCHIVE_SERVER_FILEDIR, NEW_ARCHIVE_DIR.getAbsolutePath());
         Bitarchive ba = Bitarchive.getInstance();
         ba.close();
         // verify that the directory, admin and log files are created
-        assertTrue("The archive dir should exist after creation", NEW_ARCHIVE_DIR.exists());
-        assertTrue("Log file should exist after creation", !lr.isEmpty());
+        assertTrue(NEW_ARCHIVE_DIR.exists(), "The archive dir should exist after creation");
+        assertTrue(!lr.isEmpty(), "Log file should exist after creation");
         lr.stopRecorder();
     }
 
@@ -103,14 +103,14 @@ public class BitarchiveTesterCTOR {
     @Test
     public void testAccessDenied() {
         // Make sure archive exists
-        assertTrue("Inaccessible archive dir must exist", NOACCESS_ARCHIVE_DIR.exists());
+        assertTrue(NOACCESS_ARCHIVE_DIR.exists(), "Inaccessible archive dir must exist");
 
         if (NOACCESS_ARCHIVE_DIR.canWrite()) {
             NOACCESS_ARCHIVE_DIR.setReadOnly();
         }
 
         // and that admin file is inaccessible
-        assertFalse("Must not be able to write to inaccessible admin file", NOACCESS_ARCHIVE_DIR.canWrite());
+        assertFalse(NOACCESS_ARCHIVE_DIR.canWrite(), "Must not be able to write to inaccessible admin file");
 
         try {
             Settings.set(ArchiveSettings.BITARCHIVE_SERVER_FILEDIR, NOACCESS_ARCHIVE_DIR.getAbsolutePath());

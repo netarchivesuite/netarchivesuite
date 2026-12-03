@@ -22,13 +22,13 @@
  */
 package dk.netarkivet.harvester.datamodel;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.Locale;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.common.exceptions.ArgumentNotValid;
 
@@ -43,20 +43,20 @@ public class JobStatusTester {
     @Test
     public void testGetLocalizedString() {
         Locale en = new Locale("en");
-        assertEquals(JobStatus.NEW.getLocalizedString(en), "New");
-        assertEquals(JobStatus.DONE.getLocalizedString(en), "Done");
-        assertEquals(JobStatus.SUBMITTED.getLocalizedString(en), "Submitted");
-        assertEquals(JobStatus.STARTED.getLocalizedString(en), "Started");
-        assertEquals(JobStatus.FAILED.getLocalizedString(en), "Failed");
-        assertEquals(JobStatus.RESUBMITTED.getLocalizedString(en), "Resubmitted");
-        assertEquals(JobStatus.FAILED_REJECTED.getLocalizedString(en), "Failed (Rejected for Resubmission)");
+        assertEquals("New", JobStatus.NEW.getLocalizedString(en));
+        assertEquals("Done", JobStatus.DONE.getLocalizedString(en));
+        assertEquals("Submitted", JobStatus.SUBMITTED.getLocalizedString(en));
+        assertEquals("Started", JobStatus.STARTED.getLocalizedString(en));
+        assertEquals("Failed", JobStatus.FAILED.getLocalizedString(en));
+        assertEquals("Resubmitted", JobStatus.RESUBMITTED.getLocalizedString(en));
+        assertEquals("Failed (Rejected for Resubmission)", JobStatus.FAILED_REJECTED.getLocalizedString(en));
     }
 
     @Test
     public void testLegalChange() {
         JobStatus status = JobStatus.FAILED_REJECTED;
-        assertTrue("Should be legal to change JobStatus from FAILED_REJECTED " + "back to FAILED",
-                status.legalChange(JobStatus.FAILED));
+        assertTrue(status.legalChange(JobStatus.FAILED),
+                "Should be legal to change JobStatus from FAILED_REJECTED " + "back to FAILED");
     }
 
     @Test

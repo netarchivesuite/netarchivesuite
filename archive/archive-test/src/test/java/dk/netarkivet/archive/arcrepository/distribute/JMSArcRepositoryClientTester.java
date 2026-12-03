@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - archive - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,71 +22,20 @@
  */
 package dk.netarkivet.archive.arcrepository.distribute;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import javax.jms.JMSException;
-import javax.jms.Message;
-import javax.jms.MessageListener;
-import javax.jms.ObjectMessage;
-
-import org.archive.format.arc.ARCConstants;
-import org.archive.io.arc.ARCRecord;
-import org.archive.io.arc.ARCRecordMetaData;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
-
 import dk.netarkivet.archive.arcrepository.bitpreservation.AdminDataMessage;
 import dk.netarkivet.archive.bitarchive.distribute.BatchMessage;
 import dk.netarkivet.archive.bitarchive.distribute.BatchReplyMessage;
 import dk.netarkivet.archive.bitarchive.distribute.GetFileMessage;
 import dk.netarkivet.archive.bitarchive.distribute.GetMessage;
-import dk.netarkivet.archive.checksum.distribute.CorrectMessage;
 import dk.netarkivet.archive.checksum.distribute.GetAllChecksumsMessage;
 import dk.netarkivet.archive.checksum.distribute.GetAllFilenamesMessage;
 import dk.netarkivet.archive.checksum.distribute.GetChecksumMessage;
 import dk.netarkivet.common.CommonSettings;
-import dk.netarkivet.common.distribute.ChannelID;
-import dk.netarkivet.common.distribute.Channels;
-import dk.netarkivet.common.distribute.JMSConnection;
-import dk.netarkivet.common.distribute.JMSConnectionFactory;
-import dk.netarkivet.common.distribute.JMSConnectionMockupMQ;
-import dk.netarkivet.common.distribute.NetarkivetMessage;
-import dk.netarkivet.common.distribute.NullRemoteFile;
-import dk.netarkivet.common.distribute.RemoteFile;
-import dk.netarkivet.common.distribute.RemoteFileFactory;
-import dk.netarkivet.common.distribute.Synchronizer;
-import dk.netarkivet.common.distribute.TestRemoteFile;
-import dk.netarkivet.common.distribute.arcrepository.ArcRepositoryClientFactory;
-import dk.netarkivet.common.distribute.arcrepository.BatchStatus;
-import dk.netarkivet.common.distribute.arcrepository.BitarchiveRecord;
-import dk.netarkivet.common.distribute.arcrepository.HarvesterArcRepositoryClient;
-import dk.netarkivet.common.distribute.arcrepository.PreservationArcRepositoryClient;
-import dk.netarkivet.common.distribute.arcrepository.Replica;
-import dk.netarkivet.common.distribute.arcrepository.ReplicaStoreState;
-import dk.netarkivet.common.distribute.arcrepository.ViewerArcRepositoryClient;
+import dk.netarkivet.common.distribute.*;
+import dk.netarkivet.common.distribute.arcrepository.*;
 import dk.netarkivet.common.exceptions.ArgumentNotValid;
 import dk.netarkivet.common.exceptions.IOFailure;
 import dk.netarkivet.common.utils.FileUtils;
-import dk.netarkivet.common.utils.NotificationsFactory;
 import dk.netarkivet.common.utils.RememberNotifications;
 import dk.netarkivet.common.utils.Settings;
 import dk.netarkivet.common.utils.StreamUtils;
@@ -97,6 +46,25 @@ import dk.netarkivet.testutils.StringAsserts;
 import dk.netarkivet.testutils.TestFileUtils;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
 import dk.netarkivet.testutils.preconfigured.UseTestRemoteFile;
+import org.archive.format.arc.ARCConstants;
+import org.archive.io.arc.ARCRecord;
+import org.archive.io.arc.ARCRecordMetaData;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import javax.jms.JMSException;
+import javax.jms.Message;
+import javax.jms.MessageListener;
+import javax.jms.ObjectMessage;
+import java.io.*;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 // FIXME:  Rework raw threads in tests into something controllable by an executor.
 
@@ -118,11 +86,11 @@ public class JMSArcRepositoryClientTester {
     private static final File RES_CORRECT_FILE = new File(WORKING, "res.correct");
 
     JMSArcRepositoryClient arc;
-    private JMSArcRepositoryClient arcrepos;
     UseTestRemoteFile utrf = new UseTestRemoteFile();
     ReloadSettings rs = new ReloadSettings();
+    private JMSArcRepositoryClient arcrepos;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         rs.setUp();
         utrf.setUp();
@@ -135,7 +103,7 @@ public class JMSArcRepositoryClientTester {
 
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         if (arc != null) {
             try {
@@ -157,11 +125,13 @@ public class JMSArcRepositoryClientTester {
         rs.tearDown();
     }
 
-    /** Verify that the JMSArcRepositoryClient class has no public constructor. */
+    /**
+     * Verify that the JMSArcRepositoryClient class has no public constructor.
+     */
     @Test
     public void testNoPublicConstructor() {
         Constructor[] ctors = JMSArcRepositoryClient.class.getConstructors();
-        assertEquals("Found public constructors for JMSArcRepositoryClient.", 0, ctors.length);
+        assertEquals(0, ctors.length, "Found public constructors for JMSArcRepositoryClient.");
     }
 
     /**
@@ -171,27 +141,33 @@ public class JMSArcRepositoryClientTester {
 //    @Ignore
     public void testGetPreservationInstance() {
         PreservationArcRepositoryClient arcrep = ArcRepositoryClientFactory.getPreservationInstance();
-        assertTrue("Must return an instance of PreservationArcRepositoryClient," + " not " + arcrep.getClass(),
-                arcrep instanceof PreservationArcRepositoryClient);
+        assertTrue(arcrep instanceof PreservationArcRepositoryClient,
+                "Must return an instance of PreservationArcRepositoryClient," + " not " + arcrep.getClass());
     }
 
-    /** Tests the correct object is returned when getViewerInstance is called. */
+    /**
+     * Tests the correct object is returned when getViewerInstance is called.
+     */
     @Test
 //    @Ignore
     public void testGetViewerInstance() {
         arcrepos = (JMSArcRepositoryClient) ArcRepositoryClientFactory.getViewerInstance();
-        assertTrue("Must return an instance of ViewerArcRepositoryClient",
-                (arcrepos instanceof ViewerArcRepositoryClient));
+        assertTrue((arcrepos instanceof ViewerArcRepositoryClient),
+                "Must return an instance of ViewerArcRepositoryClient");
     }
 
-    /** Tests the correct object is returned when getHacoInstance is called. */
+    /**
+     * Tests the correct object is returned when getHacoInstance is called.
+     */
     @Test
     public void testGetHacoInstance() {
-        assertTrue("Must return an instance of HarvesterArcRepositoryClient",
-                ArcRepositoryClientFactory.getHarvesterInstance() instanceof HarvesterArcRepositoryClient);
+        assertTrue(ArcRepositoryClientFactory.getHarvesterInstance() instanceof HarvesterArcRepositoryClient,
+                "Must return an instance of HarvesterArcRepositoryClient");
     }
 
-    /** Test get() methods arguments. */
+    /**
+     * Test get() methods arguments.
+     */
     @Test
     public void testGetArgumentsNotNull() {
         /**
@@ -226,13 +202,13 @@ public class JMSArcRepositoryClientTester {
         long index = 0;
         replyServer.setBitarchiveRecord(null);
         BitarchiveRecord bar = arc.get(filename, index);
-        assertNotNull("The reply should not be null", bar);
+        assertNotNull(bar, "The reply should not be null");
         // BitarchiveRecord.getData() now returns a InputStream instead of a
         // byte[]
         InputStream theData = bar.getData();
         byte[] contents = StreamUtils.inputStreamToBytes(theData, (int) bar.getLength());
-        assertEquals("The reply doesn't contain the correct data", filename + " " + index, new String(contents));
-        assertEquals("The reply should come from the DummyServer", bar, replyServer.getBitarchiveRecord());
+        assertEquals(filename + " " + index, new String(contents), "The reply doesn't contain the correct data");
+        assertEquals(bar, replyServer.getBitarchiveRecord(), "The reply should come from the DummyServer");
         replyServer.close();
     }
 
@@ -249,9 +225,9 @@ public class JMSArcRepositoryClientTester {
         File toFile = new File(WORKING, "newFile.arc");
         Replica replica = Replica.getReplicaFromId(Settings.get(CommonSettings.USE_REPLICA_ID));
         arc.getFile(filename, replica, toFile);
-        assertTrue("Result file should exist", toFile.exists());
-        assertEquals("Result file should contain right text", FileUtils.readFile(new File(ARCDIR, filename)),
-                FileUtils.readFile(toFile));
+        assertTrue(toFile.exists(), "Result file should exist");
+        assertEquals(FileUtils.readFile(new File(ARCDIR, filename)),
+                FileUtils.readFile(toFile), "Result file should contain right text");
 
         toFile = new File(WORKING, "newFile2.arc");
         try {
@@ -260,7 +236,7 @@ public class JMSArcRepositoryClientTester {
         } catch (IOFailure e) {
             // expected
         }
-        assertFalse("Result file should not exist for missing arcfile", toFile.exists());
+        assertFalse(toFile.exists(), "Result file should not exist for missing arcfile");
 
         try {
             arc.getFile(null, replica, toFile);
@@ -293,7 +269,9 @@ public class JMSArcRepositoryClientTester {
         replyServer.close();
     }
 
-    /** This tests the get()-method when it times out waiting for a reply. */
+    /**
+     * This tests the get()-method when it times out waiting for a reply.
+     */
     @Test
     public void testGetTimeout() {
 
@@ -303,7 +281,7 @@ public class JMSArcRepositoryClientTester {
         long index = 0;
         replyServer.setBitarchiveRecord(null);
         BitarchiveRecord bar = arc.get(filename, index);
-        assertNull("The reply should be null", bar);
+        assertNull(bar, "The reply should be null");
         replyServer.close();
     }
 
@@ -346,7 +324,7 @@ public class JMSArcRepositoryClientTester {
         GenericMessageListener listener = new GenericMessageListener();
         JMSConnection con = JMSConnectionFactory.getInstance();
         con.setListener(Channels.getTheRepos(), listener);
-        final boolean[] done = new boolean[] {false};
+        final boolean[] done = new boolean[]{false};
         // Send a store message in a thread
         Thread t = new Thread() {
             public void run() {
@@ -378,7 +356,7 @@ public class JMSArcRepositoryClientTester {
                 fail("Interrupted");
             }
         }
-        assertFalse(ARCFILE.getAbsolutePath() + " should be deleted after " + "successful store", ARCFILE.exists());
+        assertFalse(ARCFILE.exists(), ARCFILE.getAbsolutePath() + " should be deleted after " + "successful store");
         String[] tempfiles = new File("tests/commontempdir").list();
         if (tempfiles != null) {
             for (String tempfile : tempfiles) {
@@ -388,7 +366,9 @@ public class JMSArcRepositoryClientTester {
         }
     }
 
-    /** Test batch() methods arguments. */
+    /**
+     * Test batch() methods arguments.
+     */
     @Test
     public void testBatchArgumentsNotNull() {
         FileBatchJob batchJob = new FileBatchJob() {
@@ -442,7 +422,7 @@ public class JMSArcRepositoryClientTester {
             }
         };
         BatchStatus lbStatus = arc.batch(batchJob, Settings.get(CommonSettings.USE_REPLICA_ID));
-        assertEquals("Number of files should have been set by the server to 42", 42, lbStatus.getNoOfFilesProcessed());
+        assertEquals(42, lbStatus.getNoOfFilesProcessed(), "Number of files should have been set by the server to 42");
     }
 
     /**
@@ -461,10 +441,10 @@ public class JMSArcRepositoryClientTester {
             fail("Can't create files");
         }
         arc.store(fail1);
-        assertEquals("Should have succeeded on second try", 2, ar.received);
+        assertEquals(2, ar.received, "Should have succeeded on second try");
         ar.reset();
         arc.store(fail2);
-        assertEquals("Should have succeeded on third try", 3, ar.received);
+        assertEquals(3, ar.received, "Should have succeeded on third try");
         ar.reset();
         try {
             arc.store(fail3);
@@ -473,7 +453,7 @@ public class JMSArcRepositoryClientTester {
         } catch (IOFailure e) {
             // expected
         }
-        assertEquals("Should have tried three times and failed", 3, ar.received);
+        assertEquals(3, ar.received, "Should have tried three times and failed");
         CollectionAsserts.assertListEquals("Should have no remaining files after failed retries",
                 new ArrayList<RemoteFile>(TestRemoteFile.remainingFiles()));
     }
@@ -486,7 +466,7 @@ public class JMSArcRepositoryClientTester {
         Settings.set(JMSArcRepositoryClient.ARCREPOSITORY_STORE_TIMEOUT, "1");
         arc.close();
         arc = (JMSArcRepositoryClient) ArcRepositoryClientFactory.getHarvesterInstance();
-        final boolean[] ok = new boolean[] {false};
+        final boolean[] ok = new boolean[]{false};
         new Thread() {
             public void run() {
                 try {
@@ -506,46 +486,17 @@ public class JMSArcRepositoryClientTester {
             wait(3200);
         }
 
-        assertTrue("Store should have timed out and ended!", ok[0]);
+        assertTrue(ok[0], "Store should have timed out and ended!");
         CollectionAsserts.assertListEquals("Should have no remaining files after exception", new ArrayList<RemoteFile>(
                 TestRemoteFile.remainingFiles()));
     }
 
-    /**
-     * Tests that locally generated exceptions in the JMSArcRepositoryClient gives a message. See bug #867
-     *
-     * @throws NoSuchFieldException if field doens't exists
-     * @throws IllegalAccessException if access denied
-     */
-    @Test
-    @Ignore
-    public void testStoreException() throws NoSuchFieldException, IllegalAccessException {
-        // Smashing the replyQ makes the inside of the store loop throw
-        // an exception that should be caught.
-        RememberNotifications notified = (RememberNotifications) NotificationsFactory.getInstance();
-        Field arcReplyQ = ReflectUtils.getPrivateField(JMSArcRepositoryClient.class, "replyQ");
-        ChannelID replyQ = (ChannelID) arcReplyQ.get(arc);
-        arcReplyQ.set(arc, null);
-        // Must remove listener from replyQ or tearDown dies.
-        JMSConnectionMockupMQ testMQ = ((JMSConnectionMockupMQ) JMSConnectionMockupMQ.getInstance());
-        List<MessageListener> listeners = testMQ.getListeners(replyQ);
-        for (MessageListener listener : listeners) {
-            testMQ.removeListener(replyQ, listener);
-        }
-        try {
-            arc.store(ARCFILE);
-            fail("Should have an IOFailure after forcing internal exception");
-        } catch (IOFailure e) {
-            StringAsserts.assertStringMatches("Should have received a notification on client errors",
-                    "Client-side exception occurred.*attempt number 1 of 3.*attempt number 2 of 3", notified.message);
-        }
-    }
 
     /**
      * Test that remote files are cleaned up after exceptions. Bug #1080
      *
      * @throws IllegalAccessException if field doens't exists
-     * @throws NoSuchFieldException if access denied
+     * @throws NoSuchFieldException   if access denied
      */
     @Test
     public void testStoreFailed() throws NoSuchFieldException, IllegalAccessException {
@@ -582,13 +533,13 @@ public class JMSArcRepositoryClientTester {
         }
         jmsCon.waitForConcurrentTasksToFinish();
 
-        assertEquals("Expected 1 message on TheRepos queue", 1, listener.messagesReceived.size());
+        assertEquals(1, listener.messagesReceived.size(), "Expected 1 message on TheRepos queue");
         NetarkivetMessage msg = listener.messagesReceived.remove(0);
-        assertTrue("Expected type of AdminDataMessage but was '" + msg.getClass() + "'",
-                msg instanceof AdminDataMessage);
+        assertTrue(msg instanceof AdminDataMessage,
+                "Expected type of AdminDataMessage but was '" + msg.getClass() + "'");
         AdminDataMessage adm = (AdminDataMessage) msg;
-        assertFalse("It should not be a change checksum admin data message", adm.isChangeChecksum());
-        assertTrue("It should be a change store state admin data message", adm.isChangeStoreState());
+        assertFalse(adm.isChangeChecksum(), "It should not be a change checksum admin data message");
+        assertTrue(adm.isChangeStoreState(), "It should be a change store state admin data message");
     }
 
     @Test
@@ -610,13 +561,13 @@ public class JMSArcRepositoryClientTester {
         }
         jmsCon.waitForConcurrentTasksToFinish();
 
-        assertEquals("Expected 1 message on TheRepos queue", 1, listener.messagesReceived.size());
+        assertEquals(1, listener.messagesReceived.size(), "Expected 1 message on TheRepos queue");
         NetarkivetMessage msg = listener.messagesReceived.remove(0);
-        assertTrue("Expected type of AdminDataMessage but was '" + msg.getClass() + "'",
-                msg instanceof AdminDataMessage);
+        assertTrue(msg instanceof AdminDataMessage,
+                "Expected type of AdminDataMessage but was '" + msg.getClass() + "'");
         AdminDataMessage adm = (AdminDataMessage) msg;
-        assertTrue("It should be a change checksum admin data message", adm.isChangeChecksum());
-        assertFalse("It should not be a change store state admin data message", adm.isChangeStoreState());
+        assertTrue(adm.isChangeChecksum(), "It should be a change checksum admin data message");
+        assertFalse(adm.isChangeStoreState(), "It should not be a change store state admin data message");
     }
 
     /**
@@ -647,10 +598,10 @@ public class JMSArcRepositoryClientTester {
         jmsCon.waitForConcurrentTasksToFinish();
 
         // retrieve the message
-        assertEquals("Expected 1 message on TheRepos queue", 1, listener.messagesReceived.size());
+        assertEquals(1, listener.messagesReceived.size(), "Expected 1 message on TheRepos queue");
         NetarkivetMessage msg = listener.messagesReceived.remove(0);
-        assertTrue("Expected type of GetAllChecksumsMessage but was '" + msg.getClass() + "'",
-                msg instanceof GetAllChecksumsMessage);
+        assertTrue(msg instanceof GetAllChecksumsMessage,
+                "Expected type of GetAllChecksumsMessage but was '" + msg.getClass() + "'");
         GetAllChecksumsMessage gacm = (GetAllChecksumsMessage) msg;
         // give a file to the message and reply
         // gacm.setFile(ARCFILE);
@@ -667,12 +618,12 @@ public class JMSArcRepositoryClientTester {
         String expected = FileUtils.readFile(ALL_CHECKSUM_FILE);
         String received = FileUtils.readFile(result);
 
-        assertNotNull("Expected should not be null", expected);
-        assertFalse("Expected should not be an empty string.", expected.isEmpty());
-        assertNotNull("Received should not be null", received);
-        assertFalse("Received should not be an empty string.", received.isEmpty());
+        assertNotNull(expected, "Expected should not be null");
+        assertFalse(expected.isEmpty(), "Expected should not be an empty string.");
+        assertNotNull(received, "Received should not be null");
+        assertFalse(received.isEmpty(), "Received should not be an empty string.");
 
-        assertEquals("Expected and received should have the same content.", expected, received);
+        assertEquals(expected, received, "Expected and received should have the same content.");
     }
 
     /**
@@ -703,10 +654,10 @@ public class JMSArcRepositoryClientTester {
         jmsCon.waitForConcurrentTasksToFinish();
 
         // retrieve the message
-        assertEquals("Expected 1 message on TheRepos queue", 1, listener.messagesReceived.size());
+        assertEquals(1, listener.messagesReceived.size(), "Expected 1 message on TheRepos queue");
         NetarkivetMessage msg = listener.messagesReceived.remove(0);
-        assertTrue("Expected type of GetAllFilenamesMessage but was '" + msg.getClass() + "'",
-                msg instanceof GetAllFilenamesMessage);
+        assertTrue(msg instanceof GetAllFilenamesMessage,
+                "Expected type of GetAllFilenamesMessage but was '" + msg.getClass() + "'");
         GetAllFilenamesMessage gafm = (GetAllFilenamesMessage) msg;
         // give a file to the message and reply
         // gacm.setFile(ARCFILE);
@@ -723,12 +674,12 @@ public class JMSArcRepositoryClientTester {
         String expected = FileUtils.readFile(ALL_FILENAME_FILE);
         String received = FileUtils.readFile(result);
 
-        assertNotNull("Expected should not be null", expected);
-        assertFalse("Expected should not be an empty string.", expected.isEmpty());
-        assertNotNull("Received should not be null", received);
-        assertFalse("Received should not be an empty string.", received.isEmpty());
+        assertNotNull(expected, "Expected should not be null");
+        assertFalse(expected.isEmpty(), "Expected should not be an empty string.");
+        assertNotNull(received, "Received should not be null");
+        assertFalse(received.isEmpty(), "Received should not be an empty string.");
 
-        assertEquals("Expected and received should have the same content.", expected, received);
+        assertEquals(expected, received, "Expected and received should have the same content.");
     }
 
     @Test
@@ -755,13 +706,13 @@ public class JMSArcRepositoryClientTester {
         jmsCon.waitForConcurrentTasksToFinish();
 
         // retrieve the message
-        assertEquals("Expected 1 message on TheRepos queue", 1, listener.messagesReceived.size());
+        assertEquals(1, listener.messagesReceived.size(), "Expected 1 message on TheRepos queue");
         NetarkivetMessage msg = listener.messagesReceived.remove(0);
-        assertTrue("Expected type of GetChecksumMessage but was '" + msg.getClass() + "'",
-                msg instanceof GetChecksumMessage);
+        assertTrue(msg instanceof GetChecksumMessage,
+                "Expected type of GetChecksumMessage but was '" + msg.getClass() + "'");
         GetChecksumMessage gcm = (GetChecksumMessage) msg;
         // give a file to the message and reply
-        assertEquals("Unexpected filename", "filename", gcm.getArcfileName());
+        assertEquals("filename", gcm.getArcfileName(), "Unexpected filename");
         gcm.setChecksum("checksum");
         jmsCon.reply(gcm);
 
@@ -771,66 +722,10 @@ public class JMSArcRepositoryClientTester {
         jmsCon.waitForConcurrentTasksToFinish();
 
         String res = FileUtils.readFile(result);
-        assertNotNull("The result should not be null", res);
-        assertFalse("The result should have content", res.isEmpty());
+        assertNotNull(res, "The result should not be null");
+        assertFalse(res.isEmpty(), "The result should have content");
 
-        assertEquals("Unexpected checksum sent back", "checksum", res);
-    }
-
-    @Test
-    @Ignore
-    public void testCorrect() throws InterruptedException, IOException, NoSuchFieldException, IllegalArgumentException,
-            IllegalAccessException {
-        final File result = new File(WORKING, "correct.file");
-        result.createNewFile();
-        JMSConnectionMockupMQ jmsCon = (JMSConnectionMockupMQ) JMSConnectionMockupMQ.getInstance();
-
-        GenericMessageListener listener = new GenericMessageListener();
-        jmsCon.setListener(Channels.getTheRepos(), listener);
-
-        Thread runner = new Thread() {
-            public void run() {
-                File res = arc.correct("ONE", "checksum", SEND_CORRECT_FILE, "credentials");
-                FileUtils.copyFile(res, result);
-            }
-        };
-        runner.start();
-
-        synchronized (this) {
-            wait(100);
-        }
-        jmsCon.waitForConcurrentTasksToFinish();
-
-        // retrieve the message
-        assertEquals("Expected 1 message on TheRepos queue", 1, listener.messagesReceived.size());
-        NetarkivetMessage msg = listener.messagesReceived.remove(0);
-        assertTrue("Expected type of CorrectMessage but was '" + msg.getClass() + "'", msg instanceof CorrectMessage);
-        CorrectMessage cm = (CorrectMessage) msg;
-        // give a file to the message and reply
-        assertEquals("Unexpected filename", SEND_CORRECT_FILE.getName(), cm.getArcfileName());
-        assertEquals("unexpected credentials.", "credentials", cm.getCredentials());
-
-        File correctFile = new File(FileUtils.getTempDir(), "correct.file");
-        cm.getData(correctFile);
-        String cfContent = FileUtils.readFile(correctFile);
-        String cfExpected = FileUtils.readFile(SEND_CORRECT_FILE);
-
-        assertEquals("The correct message should have the expected content", cfExpected, cfContent);
-
-        cm.setRemovedFile(RemoteFileFactory.getCopyfileInstance(RES_CORRECT_FILE));
-        jmsCon.reply(cm);
-
-        synchronized (this) {
-            wait(250);
-        }
-        jmsCon.waitForConcurrentTasksToFinish();
-
-        String res = FileUtils.readFile(result);
-        String expected = FileUtils.readFile(RES_CORRECT_FILE);
-        assertNotNull("The result should not be null", res);
-        assertFalse("The result should have content", res.isEmpty());
-
-        assertEquals("Unexpected removed file content", expected, res);
+        assertEquals("checksum", res, "Unexpected checksum sent back");
     }
 
     // FIXME: Rework these inner classes.
@@ -860,17 +755,17 @@ public class JMSArcRepositoryClientTester {
 
     private static class DummyStoreMessageReplyServer implements MessageListener {
 
+        public int received = 0;
         JMSConnection conn = JMSConnectionFactory.getInstance();
         private int failTimes = 0;
-        public int received = 0;
+
+        public DummyStoreMessageReplyServer() {
+            conn.setListener(Channels.getTheRepos(), this);
+        }
 
         public void reset() {
             failTimes = 0;
             received = 0;
-        }
-
-        public DummyStoreMessageReplyServer() {
-            conn.setListener(Channels.getTheRepos(), this);
         }
 
         public void close() {
@@ -900,9 +795,9 @@ public class JMSArcRepositoryClientTester {
     }
 
     private static class DummyGetMessageReplyServer implements MessageListener {
+        public boolean noReply = false;
         JMSConnection conn = JMSConnectionFactory.getInstance();
         private BitarchiveRecord bar;
-        public boolean noReply = false;
 
         public DummyGetMessageReplyServer() {
             conn.setListener(Channels.getTheRepos(), this);
@@ -979,8 +874,8 @@ public class JMSArcRepositoryClientTester {
     }
 
     private static class DummyGetFileMessageReplyServer implements MessageListener {
-        JMSConnection conn = JMSConnectionFactory.getInstance();
         public boolean noReply = false;
+        JMSConnection conn = JMSConnectionFactory.getInstance();
         private File dir;
 
         public DummyGetFileMessageReplyServer(File dir) {

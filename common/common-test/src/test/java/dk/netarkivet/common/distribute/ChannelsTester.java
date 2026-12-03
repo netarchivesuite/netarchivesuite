@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - common - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,22 +22,17 @@
  */
 package dk.netarkivet.common.distribute;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 import dk.netarkivet.common.CommonSettings;
 import dk.netarkivet.common.exceptions.ArgumentNotValid;
 import dk.netarkivet.common.exceptions.UnknownID;
 import dk.netarkivet.common.utils.Settings;
 import dk.netarkivet.testutils.StringAsserts;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unittests of the class dk.netarkivet.common.distribute.Channels.
@@ -45,12 +40,12 @@ import dk.netarkivet.testutils.preconfigured.ReloadSettings;
 public class ChannelsTester {
     ReloadSettings rs = new ReloadSettings();
 
-    @Before
+    @BeforeEach
     public void setUp() {
         rs.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         Channels.reset();
         rs.tearDown();
@@ -64,14 +59,14 @@ public class ChannelsTester {
     @Test
     public void testReset() throws Exception {
         String env = Settings.get(CommonSettings.ENVIRONMENT_NAME);
-        assertEquals("Channel must have default name before changing settings", env + "_ONE_THE_BAMON", Channels
-                .getTheBamon().getName());
+        assertEquals( env + "_ONE_THE_BAMON", Channels
+                .getTheBamon().getName(),"Channel must have default name before changing settings");
         Settings.set(CommonSettings.USE_REPLICA_ID, "TWO");
-        assertEquals("Channel name must not change just because setting does", env + "_ONE_THE_BAMON", Channels
-                .getTheBamon().getName());
+        assertEquals(env + "_ONE_THE_BAMON", Channels
+                .getTheBamon().getName(),"Channel name must not change just because setting does");
         Channels.reset();
-        assertEquals("Channel name should change after resetting channels", env + "_TWO_THE_BAMON", Channels
-                .getTheBamon().getName());
+        assertEquals(env + "_TWO_THE_BAMON", Channels
+                .getTheBamon().getName(),"Channel name should change after resetting channels");
     }
 
     /**
@@ -83,9 +78,9 @@ public class ChannelsTester {
     public void testBadLocation() throws Exception {
         Channels.reset();
         String env = Settings.get(CommonSettings.ENVIRONMENT_NAME);
-        assertEquals("Channel must have default name before changing settings",
+        assertEquals(
                 env + "_" + Settings.get(CommonSettings.USE_REPLICA_ID) + "_THE_BAMON", Channels.getTheBamon()
-                        .getName());
+                        .getName(), "Channel must have default name before changing settings");
         Settings.set(CommonSettings.USE_REPLICA_ID, "NOWHERE");
         try {
             Channels.reset();
@@ -102,9 +97,9 @@ public class ChannelsTester {
     @Test
     public void testGetBAMONForReplica() {
         ChannelID ch1 = Channels.getBaMonForReplica("TWO");
-        assertFalse("Should get channel for TWO, not " + ch1.getName(), ch1.getName().lastIndexOf("TWO") == -1);
+        assertFalse(ch1.getName().lastIndexOf("TWO") == -1, "Should get channel for TWO, not " + ch1.getName());
         ChannelID ch2 = Channels.getBaMonForReplica("ONE");
-        assertFalse("Should get channel for ONE, not " + ch2.getName(), ch2.getName().lastIndexOf("ONE") == -1);
+        assertFalse(ch2.getName().lastIndexOf("ONE") == -1, "Should get channel for ONE, not " + ch2.getName());
         try {
             ChannelID ch3 = Channels.getBaMonForReplica("AB");
             fail("Should throw exception, not return " + ch3.getName());
@@ -125,7 +120,7 @@ public class ChannelsTester {
      */
     @Test
     public void testGetThisIndexClient() {
-        assertNotNull("Should return a non-null ChannelID", Channels.getThisIndexClient());
+        assertNotNull(Channels.getThisIndexClient(), "Should return a non-null ChannelID");
     }
 
     /**
@@ -134,7 +129,7 @@ public class ChannelsTester {
      */
     @Test
     public void testGetTheIndexServer() {
-        assertNotNull("Should return a non-null ChannelID", Channels.getTheIndexServer());
+        assertNotNull(Channels.getTheIndexServer(), "Should return a non-null ChannelID");
     }
 
     /**
@@ -143,7 +138,7 @@ public class ChannelsTester {
      */
     @Test
     public void testIsTopic() {
-        ChannelID[] queues = new ChannelID[] {Channels.getAnyBa(), //
+        ChannelID[] queues = new ChannelID[]{Channels.getAnyBa(), //
                 Channels.getTheRepos(), //
                 Channels.getTheIndexServer(), //
                 Channels.getError(), //
@@ -152,14 +147,14 @@ public class ChannelsTester {
 
         for (ChannelID queue : queues) {
             String queueName = queue.getName();
-            assertFalse(queueName + " is not a topic", Channels.isTopic(queueName));
+            assertFalse(Channels.isTopic(queueName), queueName + " is not a topic");
         }
 
-        ChannelID[] topics = new ChannelID[] {Channels.getAllBa(), Channels.getTheMonitorServer(),};
+        ChannelID[] topics = new ChannelID[]{Channels.getAllBa(), Channels.getTheMonitorServer(),};
 
         for (ChannelID topic : topics) {
             String topicName = topic.getName();
-            assertTrue(topicName + " is a topic", Channels.isTopic(topicName));
+            assertTrue(Channels.isTopic(topicName), topicName + " is a topic");
         }
     }
 }

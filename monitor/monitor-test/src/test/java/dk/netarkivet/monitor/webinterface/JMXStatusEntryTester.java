@@ -23,21 +23,21 @@
 
 package dk.netarkivet.monitor.webinterface;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Hashtable;
 import java.util.Locale;
 
 import javax.management.ObjectName;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class JMXStatusEntryTester {
 
     private Hashtable<String, String> properties;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         properties = new Hashtable<String, String>();
         properties.put(JMXSummaryUtils.JMXPhysLocationProperty, "EAST");

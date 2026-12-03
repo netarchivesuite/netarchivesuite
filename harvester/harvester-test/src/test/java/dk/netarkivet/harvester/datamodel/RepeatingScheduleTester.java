@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,18 +22,14 @@
  */
 package dk.netarkivet.harvester.datamodel;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import org.junit.jupiter.api.Test;
 
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
 
-import org.junit.Test;
-
-import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests a repeating schedule.
@@ -51,19 +47,19 @@ public class RepeatingScheduleTester {
         Calendar cal = new GregorianCalendar(1940, Calendar.APRIL, 9, 9, 30);
         Schedule sched = Schedule.getInstance(cal.getTime(), 3, new MonthlyFrequency(12), "Half flag",
                 "In rememberance of the German occupation");
-        assertTrue("Schedule should be repeating", sched instanceof RepeatingSchedule);
+        assertInstanceOf(RepeatingSchedule.class, sched, "Schedule should be repeating");
         Date next = sched.getNextEvent(cal.getTime(), 1);
         cal.add(Calendar.MONTH, 12);
-        assertEquals("Second event must happen next year.", cal.getTime(), next);
+        assertEquals(cal.getTime(), next, "Second event must happen next year.");
         next = sched.getNextEvent(cal.getTime(), 2);
         cal.add(Calendar.MONTH, 12);
-        assertEquals("Third event must happen year after.", cal.getTime(), next);
+        assertEquals(cal.getTime(), next, "Third event must happen year after.");
         next = sched.getNextEvent(cal.getTime(), 3);
-        assertNull("Fourth event should not happen.", next);
+        assertNull(next, "Fourth event should not happen.");
     }
 
     /**
-     * Given a repeting schedule that should run yearly at noon 3 times, check that it gives the expected events, and no
+     * Given a repeating schedule that should run yearly at noon 3 times, check that it gives the expected events, and no
      * fourth event.
      *
      * @throws Exception
@@ -73,17 +69,17 @@ public class RepeatingScheduleTester {
         Calendar cal = new GregorianCalendar(1940, Calendar.APRIL, 9, 9, 30);
         Schedule sched = Schedule.getInstance(cal.getTime(), 3, new MonthlyFrequency(12, 9, 12, 0), "Full flag",
                 "In rememberance of the German occupation");
-        assertTrue("Schedule should be repeating", sched instanceof RepeatingSchedule);
+        assertInstanceOf(RepeatingSchedule.class, sched, "Schedule should be repeating");
         Date next = sched.getNextEvent(cal.getTime(), 1);
         cal.set(Calendar.HOUR, 12);
         cal.set(Calendar.MINUTE, 00);
         cal.add(Calendar.MONTH, 12);
-        assertEquals("Second event must happen next year.", cal.getTime(), next);
+        assertEquals(cal.getTime(), next, "Second event must happen next year.");
         next = sched.getNextEvent(cal.getTime(), 2);
         cal.add(Calendar.MONTH, 12);
-        assertEquals("Third event must happen year after.", cal.getTime(), next);
+        assertEquals(cal.getTime(), next, "Third event must happen year after.");
         next = sched.getNextEvent(cal.getTime(), 3);
-        assertNull("Fourth event should not happen.", next);
+        assertNull(next, "Fourth event should not happen.");
     }
 
     /**
@@ -96,7 +92,7 @@ public class RepeatingScheduleTester {
         Calendar cal = new GregorianCalendar(1940, Calendar.APRIL, 9, 9, 30);
         Schedule sched = Schedule.getInstance(cal.getTime(), 1, new MonthlyFrequency(12, 9, 12, 0), "Full flag",
                 "In rememberance of the German occupation");
-        assertTrue("Schedule should be repeating", sched instanceof RepeatingSchedule);
+        assertInstanceOf(RepeatingSchedule.class, sched, "Schedule should be repeating");
         try {
             sched.getNextEvent(cal.getTime(), -1);
             fail("Expected argument not valid on negative argument");
@@ -114,8 +110,8 @@ public class RepeatingScheduleTester {
         Calendar cal = new GregorianCalendar(1940, Calendar.APRIL, 9, 9, 30);
         Schedule sched = Schedule.getInstance(cal.getTime(), 1, new MonthlyFrequency(12, 9, 12, 0), "Full flag",
                 "In rememberance of the German occupation");
-        assertTrue("Schedule should be repeating", sched instanceof RepeatingSchedule);
+        assertInstanceOf(RepeatingSchedule.class, sched, "Schedule should be repeating");
 
-        assertNull("Null expected", sched.getNextEvent(null, 0));
+        assertNull(sched.getNextEvent(null, 0), "Null expected");
     }
 }
