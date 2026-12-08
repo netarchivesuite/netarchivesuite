@@ -80,7 +80,6 @@
     <tomcat-embed-core.version>9.0.124</tomcat-embed-core.version>
     <logback-core.version>1.2.3</logback-core.version>
     <je.version>3.2.76</je.version>
-    <mockobjects-core.version>0.09</mockobjects-core.version>
     <commons-lang3.version>3.5</commons-lang3.version>
     <mail.version>1.4</mail.version>
     <common-html.version>0.1.0-NAS</common-html.version>
@@ -383,11 +382,6 @@
         <version>1.5.18</version>
       </dependency>
 
-      <dependency>
-        <groupId>mockobjects</groupId>
-        <artifactId>mockobjects-core</artifactId>
-        <version>${mockobjects-core.version}</version>
-      </dependency>
 
       <dependency>
         <groupId>com.mchange</groupId>
@@ -906,11 +900,6 @@
         <version>3.18.0</version>
       </dependency>
 
-      <dependency>
-        <groupId>mockobjects</groupId>
-        <artifactId>mockobjects-jdk1.4-j2ee1.3</artifactId>
-        <version>${mockobjects-core.version}</version>
-      </dependency>
 
       <!-- https://mvnrepository.com/artifact/org.apache.httpcomponents/httpclient -->
       <dependency>
