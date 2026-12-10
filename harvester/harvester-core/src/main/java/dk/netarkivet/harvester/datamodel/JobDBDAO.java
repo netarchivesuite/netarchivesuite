@@ -31,6 +31,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedList;
@@ -835,6 +836,27 @@ public class JobDBDAO extends JobDAO {
         } finally {
             HarvestDBConnection.release(c);
         }
+    }
+
+    @Override
+    public Map<JobStatus, Integer> getJobStatusCounts() {
+        Map<JobStatus, Integer> counts = new EnumMap<>(JobStatus.class);
+        for (JobStatus status : JobStatus.values()) {
+            counts.put(status, 0);
+        }
+        Connection c = HarvestDBConnection.get();
+        try (PreparedStatement s = c.prepareStatement("SELECT status, COUNT(*) FROM jobs GROUP BY status");
+                ResultSet res = s.executeQuery()) {
+            while (res.next()) {
+                counts.put(JobStatus.fromOrdinal(res.getInt(1)), res.getInt(2));
+            }
+        } catch (SQLException e) {
+            throw new IOFailure("SQL error while counting jobs per status\n"
+                    + ExceptionUtils.getSQLExceptionCause(e), e);
+        } finally {
+            HarvestDBConnection.release(c);
+        }
+        return counts;
     }
 
     @Override

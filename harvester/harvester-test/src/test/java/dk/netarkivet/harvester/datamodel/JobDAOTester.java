@@ -119,6 +119,26 @@ public class JobDAOTester extends DataModelTestCase {
         assertEquals(2, jobDAO.getCountJobs());
     }
 
+    @Tag("SlowTest")
+    @Test
+    public void testGetJobStatusCounts() throws Exception {
+        Map<JobStatus, Integer> counts = jobDAO.getJobStatusCounts();
+        assertEquals(JobStatus.values().length, counts.size(), "Every job status should be present");
+        for (Integer count : counts.values()) {
+            assertEquals(0, count.intValue(), "No jobs should exist yet");
+        }
+
+        createDefaultJobInDB(0);
+        Job doneJob = createDefaultJobInDB(1);
+        doneJob.setStatus(JobStatus.DONE);
+        jobDAO.update(doneJob);
+
+        counts = jobDAO.getJobStatusCounts();
+        assertEquals(1, counts.get(JobStatus.NEW).intValue());
+        assertEquals(1, counts.get(JobStatus.DONE).intValue());
+        assertEquals(0, counts.get(JobStatus.STARTED).intValue());
+    }
+
     /**
      * This test creates (and stores) a new job and reads it back again.
      * Verifies that state of stored job equals state of original job

@@ -1,6 +1,6 @@
 /*
  * #%L
- * Netarchivesuite - common
+ * Netarchivesuite - REST API
  * %%
  * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
@@ -22,21 +22,43 @@
  */
 package dk.netarkivet.restapi;
 
+import javax.inject.Singleton;
+
 import org.apache.catalina.core.StandardContext;
 import org.apache.catalina.startup.Tomcat;
+import org.glassfish.hk2.utilities.binding.AbstractBinder;
 import org.glassfish.jersey.server.ResourceConfig;
 import org.glassfish.jersey.servlet.ServletContainer;
 
+import dk.netarkivet.restapi.status.NasStatusProvider;
+import dk.netarkivet.restapi.status.StatusProvider;
+
+/**
+ * Registers the Jersey servlet serving the REST API under {@code /api/*} in the given Tomcat context.
+ */
 public final class RestApiRegistration {
 
     private RestApiRegistration() {
     }
 
-    public static void register(StandardContext context) {
-        ResourceConfig config = new ResourceConfig()
-                .packages("dk.netarkivet.restapi");
+    /**
+     * Build the Jersey application: all resources in this package and the services they depend on.
+     *
+     * @return the Jersey resource configuration
+     */
+    public static ResourceConfig createResourceConfig() {
+        return new ResourceConfig()
+                .packages("dk.netarkivet.restapi.resources")
+                .register(new AbstractBinder() {
+                    @Override
+                    protected void configure() {
+                        bind(NasStatusProvider.class).to(StatusProvider.class).in(Singleton.class);
+                    }
+                });
+    }
 
-        ServletContainer servlet = new ServletContainer(config);
+    public static void register(StandardContext context) {
+        ServletContainer servlet = new ServletContainer(createResourceConfig());
 
         Tomcat.addServlet(context, "rest-api", servlet);
         context.addServletMappingDecoded("/api/*", "rest-api");

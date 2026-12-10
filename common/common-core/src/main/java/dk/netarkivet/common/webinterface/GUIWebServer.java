@@ -41,6 +41,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
+import java.util.Iterator;
+import java.util.ServiceConfigurationError;
 import java.util.ServiceLoader;
 
 /**
@@ -122,6 +124,9 @@ public class GUIWebServer implements CleanupIF {
         ((StandardHost) server.getHost()).setUnpackWARs(true);
         //set the port on which tomcat should run
         server.setPort(port);
+        // Since Tomcat 9, embedded Tomcat no longer creates the default HTTP connector by itself:
+        // without this call Tomcat starts all contexts but never listens on the port.
+        server.getConnector();
         boolean taglibsScanningDisabled = false;
 
         if (System.getProperty(Constants.SKIP_JARS_PROPERTY) == null) {
@@ -178,6 +183,9 @@ public class GUIWebServer implements CleanupIF {
             if (webapp.equals(webApps[0])) {
                 //Re-add the 1st context as also the root context
                 rootContext = (StandardContext) server.addWebapp("/", warfile);
+                // As for the other contexts: do not follow Class-Path entries in jar manifests, which name jars
+                // (such as imqxm.jar) that are not shipped and only produce "Failed to scan" warnings
+                ((StandardJarScanner) rootContext.getJarScanner()).setScanManifest(false);
                 if (taglibsScanningDisabled) {
                     StandardJarScanFilter jarScanFilter = (StandardJarScanFilter) rootContext.getJarScanner().getJarScanFilter();
                     // Disable scanning for taglibs
@@ -189,18 +197,38 @@ public class GUIWebServer implements CleanupIF {
             throw new IllegalStateException("Could not find root web application context");
         }
 
-        ServiceLoader<WebServerExtension> extensions =
-                ServiceLoader.load(WebServerExtension.class);
+        registerExtensions(rootContext);
+    }
 
-        for (WebServerExtension extension : extensions) {
-            System.out.println("Loading web server extension: "
-                    + extension.getClass().getName());
-
-            extension.register(rootContext);
-
-            System.out.println("Registered web server extension: "
-                    + extension.getClass().getName());
-        }    }
+    /**
+     * Registers every {@link WebServerExtension} found through {@link ServiceLoader} in the given context. An extension
+     * that cannot be loaded or registered, for instance because a library it needs is missing from the classpath, is
+     * logged and skipped, so that it cannot keep the GUI from starting.
+     *
+     * @param context the context the extensions are registered in
+     */
+    static void registerExtensions(StandardContext context) {
+        Iterator<WebServerExtension> extensions = ServiceLoader.load(WebServerExtension.class).iterator();
+        while (true) {
+            WebServerExtension extension;
+            try {
+                if (!extensions.hasNext()) {
+                    return;
+                }
+                extension = extensions.next();
+            } catch (ServiceConfigurationError | LinkageError e) {
+                log.error("Could not load a web server extension; skipping it", e);
+                continue;
+            }
+            String name = extension.getClass().getName();
+            try {
+                log.info("Registering web server extension {}", name);
+                extension.register(context);
+            } catch (RuntimeException | LinkageError e) {
+                log.error("Could not register web server extension {}; the GUI starts without it", name, e);
+            }
+        }
+    }
 
     /**
      * Returns the unique instance of this class. If instance is new, starts a GUI web server.

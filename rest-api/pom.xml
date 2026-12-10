@@ -24,6 +24,14 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- Align JUnit versions with the parent; the Jersey test framework drags in an older JUnit -->
+            <dependency>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
+                <version>${junit.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>org.glassfish.jersey</groupId>
                 <artifactId>jersey-bom</artifactId>
@@ -72,9 +80,43 @@
             <artifactId>common-core</artifactId>
             <version>${project.version}</version>
         </dependency>
+
+        <!-- Harvest database access for job status -->
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>harvester-core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- Tests -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.test-framework.providers</groupId>
+            <artifactId>jersey-test-framework-provider-inmemory</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
     <build>
-
+        <plugins>
+            <!-- List the dependencies in the manifest, like the other NetarchiveSuite modules, so that putting
+                 netarchivesuite-rest-api.jar on the classpath also brings in Jersey and the libraries it needs -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <addClasspath>true</addClasspath>
+                            <classpathPrefix />
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+        </plugins>
     </build>
 
 </project>
