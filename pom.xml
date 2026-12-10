@@ -46,14 +46,14 @@
     <fastutil.version>5.0.4</fastutil.version>
     <maven-assembly-plugin.version>2.4.1</maven-assembly-plugin.version>
     <mysql-connector-java.version>5.1.13</mysql-connector-java.version>
-    <maven-jar-plugin.version>2.4</maven-jar-plugin.version>
-    <maven-surefire-plugin.version>3.5.3</maven-surefire-plugin.version>
-    <maven-javadoc-plugin.version>3.2.0</maven-javadoc-plugin.version>
-    <maven-deploy-plugin.version>3.1.4</maven-deploy-plugin.version>
-    <maven-release-plugin.version>2.5.2</maven-release-plugin.version>
-    <license-maven-plugin.version>1.7</license-maven-plugin.version>
+    <maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
+    <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
+    <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
+    <maven-deploy-plugin.version>3.2.0</maven-deploy-plugin.version>
+    <maven-release-plugin.version>3.3.1</maven-release-plugin.version>
+    <license-maven-plugin.version>1.9</license-maven-plugin.version>
     <maven-java-formatter-plugin.version>0.4</maven-java-formatter-plugin.version>
-    <maven-compiler-plugin.version>3.1</maven-compiler-plugin.version>
+    <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
     <maven-source-plugin.version>2.2.1</maven-source-plugin.version>
     <maven-jgit-buildnumber-plugin.version>1.2.9</maven-jgit-buildnumber-plugin.version>
     <commons-pool.version>1.6</commons-pool.version>
@@ -1063,7 +1063,7 @@
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-surefire-plugin</artifactId>
-          <version>3.5.3</version>
+          <version>${maven-surefire-plugin.version}</version>
           <!-- Read jUnit categories to be excluded from Maven property -->
           <configuration>
             <excludedGroups>${test.excluded.groups}</excludedGroups>
