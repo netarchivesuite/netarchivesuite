@@ -17,9 +17,6 @@
     <name>NetarchiveSuite - REST API</name>
 
     <properties>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
 
         <jersey.version>2.48</jersey.version>
         <swagger.version>2.2.56</swagger.version>
@@ -71,14 +68,7 @@
         </dependency>
     </dependencies>
     <build>
-        <finalName>rest-api</finalName>
 
-        <plugins>
-            <plugin>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.16.0</version>
-            </plugin>
-        </plugins>
     </build>
 
 </project>
