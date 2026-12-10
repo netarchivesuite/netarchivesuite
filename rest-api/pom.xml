@@ -22,7 +22,7 @@
         <maven.compiler.target>17</maven.compiler.target>
 
         <jersey.version>2.48</jersey.version>
-        <swagger.version>2.2.55</swagger.version>
+        <swagger.version>2.2.56</swagger.version>
     </properties>
 
     <dependencyManagement>
