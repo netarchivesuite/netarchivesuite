@@ -237,9 +237,9 @@
       </dependency>
 
       <dependency>
-        <groupId>com.jcraft</groupId>
+        <groupId>com.github.mwiede</groupId>
         <artifactId>jsch</artifactId>
-        <version>0.1.52</version>
+        <version>2.28.8</version>
       </dependency>
 
       <dependency>
@@ -697,11 +697,11 @@
         <version>1.6</version>
       </dependency>
 
-      <dependency>
-        <groupId>org.apache.ant</groupId>
-        <artifactId>ant-jsch</artifactId>
-        <version>1.9.6</version>
-      </dependency>
+<!--      <dependency>-->
+<!--        <groupId>org.apache.ant</groupId>-->
+<!--        <artifactId>ant-jsch</artifactId>-->
+<!--        <version>1.9.6</version>-->
+<!--      </dependency>-->
 
       <dependency>
         <groupId>dnsjava</groupId>
