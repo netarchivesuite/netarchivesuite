@@ -62,7 +62,7 @@ Additionally it allows the user to map harvests to channels.
     HarvestChannelDAO channelDao = HarvestChannelDAO.getInstance();
 %>
 
-<script type="text/javascript">
+<script>
 
 var lastHarvestId = -1;
 var lastLinkTdContents;
@@ -120,12 +120,12 @@ function onClickCancelEditChannel() {
 <% } %>
    </a>
 
-<table class="selection_table" cols="5">
+<table class="selection_table">
     <tr>
-        <th width="30%"><fmt:message key="harvestdefinition.selective.header.harvestdefinition"/></th>
-        <th width="15%"><fmt:message key="harvestdefinition.selective.header.nextrun"/></th>
+        <th style="width: 30%;"><fmt:message key="harvestdefinition.selective.header.harvestdefinition"/></th>
+        <th style="width: 15%;"><fmt:message key="harvestdefinition.selective.header.nextrun"/></th>
         <th><fmt:message key="harvestdefinition.selective.header.status"/></th>
-        <th width="20%"><fmt:message key="harvest.channel"/></th>
+        <th style="width: 20%;"><fmt:message key="harvest.channel"/></th>
         <th><fmt:message key="edit.harvest.mappings.header.commands"/></th>
     </tr>
     

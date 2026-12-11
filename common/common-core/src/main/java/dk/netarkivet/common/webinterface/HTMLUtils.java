@@ -65,9 +65,6 @@ public class HTMLUtils {
             <html lang="en">
             <head>
             <meta charset="UTF-8">
-            <meta http-equiv="Expires" content="0">
-            <meta http-equiv="Cache-Control" content="no-cache">
-            <meta http-equiv="Pragma" content="no-cache">
             <link rel="icon" type="image/png" href="/transparent_menu_logo.png">
             """;
     /**
@@ -113,7 +110,7 @@ public class HTMLUtils {
             <body onload="giveFocus()">
             """;
     private static String WEBPAGE_HEADER_AUTOREFRESH = "<meta http-equiv=\"refresh\" content=\"" + TITLE_PLACEHOLDER
-            + "\"/> \n";
+            + "\"> \n";
 
     /**
      * Private constructor. There is no reason to instantiate this class.
@@ -229,7 +226,7 @@ public class HTMLUtils {
         String includeJs = "";
         if (jsToInclude != null && jsToInclude.length > 0) {
             for (String js : jsToInclude) {
-                includeJs += "<script type=\"text/javascript\" src=\"" + js + "\"></script>\n";
+                includeJs += "<script src=\"" + js + "\"></script>\n";
             }
         }
 
@@ -241,7 +238,7 @@ public class HTMLUtils {
         generateNavigationTree(sb, (HttpServletRequest) context.getRequest(), url, "", locale);
         out.print(sb.toString());
         // The right column contains the active form content for this page
-        out.print("<td valign = \"top\" >\n");
+        out.print("<td>\n");
         // Language links
         generateLanguageLinks(out);
         log.debug("Loaded URL '" + url + "' with title '" + title + "'");
@@ -277,7 +274,7 @@ public class HTMLUtils {
         generateNavigationTree(sb, (HttpServletRequest) context.getRequest(), url, "", locale);
         out.print(sb.toString());
         // The right column contains the active form content for this page
-        out.print("<td valign = \"top\" >\n");
+        out.print("<td>\n");
         // Language links
         generateLanguageLinks(out);
         log.debug("Loaded URL '" + url + "' with title '" + title + "'");
@@ -328,14 +325,14 @@ public class HTMLUtils {
      */
     public static void generateNavigationTree(StringBuilder sb, HttpServletRequest req, String url, String subMenu, Locale locale) throws IOException {
         String s = I18N.getString(locale, "sidebar.title.menu");
-        sb.append("<td valign=\"top\" id=\"menu\">\n");
+        sb.append("<td id=\"menu\">\n");
         // The list of menu items is presented as a 1-column table
         sb.append("<table id=\"menu_table\">\n");
         sb.append("<tr><td><a class=\"sidebarHeader\" href=\"index.jsp\"><img src=\"");
         sb.append(req.getContextPath());
         sb.append("/transparent_menu_logo.png\" alt=\"");
         sb.append(s);
-        sb.append("\"/> ");
+        sb.append("\"> ");
         sb.append(s);
         sb.append("</a></td></tr>\n");
 
@@ -445,6 +442,43 @@ public class HTMLUtils {
         } else {
             return o.toString();
         }
+    }
+
+    /**
+     * Escapes all HTML special characters: &, <, >, " and '. Use this for any request-supplied or otherwise
+     * untrusted value written into an HTML page, either as element content or inside a quoted attribute value.
+     *
+     * @param input a string
+     * @return The string with values escaped. If input is null, the empty string is returned.
+     */
+    public static String htmlEscape(String input) {
+        if (input == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder(input.length() + 16);
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+            switch (c) {
+            case '&':
+                sb.append("&amp;");
+                break;
+            case '<':
+                sb.append("&lt;");
+                break;
+            case '>':
+                sb.append("&gt;");
+                break;
+            case '"':
+                sb.append("&quot;");
+                break;
+            case '\'':
+                sb.append("&#39;");
+                break;
+            default:
+                sb.append(c);
+            }
+        }
+        return sb.toString();
     }
 
     /**

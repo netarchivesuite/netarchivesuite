@@ -109,7 +109,7 @@ and reponse.getLocale use this locale.
     // this information is not available. 
     if (job.getStatus().equals(JobStatus.RESUBMITTED)
     	&& job.getResubmittedAsJob() != null) { 
-    	 jobstatusTdContents += "<br/>(<a href=\"" + jobdetailsUrl + "?" 
+    	 jobstatusTdContents += "<br>(<a href=\"" + jobdetailsUrl + "?" 
     	 	+ Constants.JOB_PARAM + "=" + job.getResubmittedAsJob() + "\">"
     	 	+ "Job " + job.getResubmittedAsJob() + "</a>" + ")";
     }
@@ -242,7 +242,7 @@ and reponse.getLocale use this locale.
        href="<%=HTMLUtils.escapeHtmlValues(url)%>"><%=
         HTMLUtils.escapeHtmlValues(shownSeed)%>
     </a>
-    <br/>
+    <br>
     <%
         }
     %>
@@ -261,9 +261,9 @@ if (job.getStatus().ordinal() > JobStatus.STARTED.ordinal()) {
 <p>
 <form method="post" action="/History/Harveststatus-searchcrawllog.jsp">
 <input type="hidden" name="<%= Constants.JOB_PARAM %>"
-value="<%= jobID %>"/>
-       <input type="submit" value="<fmt:message key="display.crawl.log.lines.matching.regexp"/>"/>
-       <input type="text" name="<%= Constants.REGEXP_PARAM %>" size="60"/>
+value="<%= jobID %>">
+       <input type="submit" value="<fmt:message key="display.crawl.log.lines.matching.regexp"/>">
+       <input type="text" name="<%= Constants.REGEXP_PARAM %>" size="60">
 </form>
 </p>
 
@@ -272,8 +272,8 @@ value="<%= jobID %>"/>
 
 <form method="post" action="/History/Harveststatus-searchcrawllog.jsp">
     <input type="hidden" name="<%= Constants.JOB_PARAM %>"
-           value="<%= jobID %>"/>
-    <input type="submit" value="<fmt:message key="crawl.log.lines.for.domain"/>"/>
+           value="<%= jobID %>">
+    <input type="submit" value="<fmt:message key="crawl.log.lines.for.domain"/>">
     <select name="<%= Constants.DOMAIN_SEARCH_PARAM %>">
         <% for (String domain : job.getDomainConfigurationMap().keySet()) {
         %>

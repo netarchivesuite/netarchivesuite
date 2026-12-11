@@ -51,19 +51,19 @@ Parameters:
 <h3 class="page_heading"><fmt:message key="pagetitle;create.domain"/></h3>
 
 <form method="post" action="Definitions-create-domain.jsp">
-    <fmt:message key="harvestdefinition.domains.enter"/> <br />
+    <fmt:message key="harvestdefinition.domains.enter"/> <br>
     <span id="focusElement">
         <textarea cols="20" rows="10" name="<%=Constants.DOMAINLIST_PARAM%>"></textarea>
-    </span><br />
-    <input type="submit" value="<fmt:message key="harvestdefinition.domains.create"/>" />
+    </span><br>
+    <input type="submit" value="<fmt:message key="harvestdefinition.domains.create"/>">
 </form>
-<br />
+<br>
 <fmt:message key="harvestdefinition.domains.import"/>
 <form method="post" action="Definitions-ingest-domains.jsp"
       enctype="multipart/form-data">
     <input size="50" type="file" name="<%=Constants.DOMAINLIST_PARAM%>"
-           value="<fmt:message key="harvestdefinition.domains.domainlist"/>"/>
-    <input type="submit" value="<fmt:message key="ingest"/>" />
+           value="<fmt:message key="harvestdefinition.domains.domainlist"/>">
+    <input type="submit" value="<fmt:message key="ingest"/>">
 </form>
 
 <%

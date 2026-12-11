@@ -194,6 +194,16 @@ public class HTMLUtilsTester {
         assertEquals("&lt;&gt;'&quot;&amp;amp;", HTMLUtils.escapeHtmlValues("<>'\"&amp;"), "Should escape values");
     }
 
+    /** Test full HTML escaping, including single quotes. */
+    @Test
+    public void testHtmlEscape() {
+        assertEquals("Should return empty string on null", "", HTMLUtils.htmlEscape(null));
+        assertEquals("Should leave plain text alone", "abc 123", HTMLUtils.htmlEscape("abc 123"));
+        assertEquals("Should escape values", "&lt;&gt;&#39;&quot;&amp;amp;", HTMLUtils.htmlEscape("<>'\"&amp;"));
+        assertEquals("Should neutralise markup", "&lt;script&gt;alert(1)&lt;/script&gt;",
+                HTMLUtils.htmlEscape("<script>alert(1)</script>"));
+    }
+
     @Test
     public void testGetRowClass() throws Exception {
         assertEquals("row0", HTMLUtils.getRowClass(0), "Should return white row");

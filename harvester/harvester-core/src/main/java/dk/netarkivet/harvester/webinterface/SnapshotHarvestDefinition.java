@@ -173,7 +173,7 @@ public class SnapshotHarvestDefinition {
 
             if (hd.getEdition() != edition) {
                 HTMLUtils.forwardWithRawErrorMessage(context, i18n, "errormsg;harvest.definition.changed.0.retry.1",
-                        "<br/><a href=\"Definitions-edit-snapshot-harvest.jsp?" + Constants.HARVEST_PARAM + "="
+                        "<br><a href=\"Definitions-edit-snapshot-harvest.jsp?" + Constants.HARVEST_PARAM + "="
                                 + HTMLUtils.encodeAndEscapeHTML(name) + "\">", "</a>");
 
                 throw new ForwardedToErrorPage("Harvest definition '" + name + "' has changed");

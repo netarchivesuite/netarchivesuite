@@ -44,7 +44,7 @@ This page contains javascript supporting calendar handling.
             = new I18n(Constants.TRANSLATIONS_BUNDLE);
 %>
 
-<script type="text/javascript">
+<script>
     var minutes = 0;
     var hours = 0;
     var day_of_week = 2;
@@ -163,13 +163,13 @@ This page contains javascript supporting calendar handling.
             //alert(freq_type);
         }
         if (freq_type == 'hours') {
-            spanElement.innerHTML = '<fmt:message key="on.the.0th.minute"><fmt:param><input type=\"text\" size=\"2\" name=\"frequency_minutes\" id=\"frequency_minutes\" onchange=\"check(\'atime\');\"/></fmt:param></fmt:message>';
+            spanElement.innerHTML = '<fmt:message key="on.the.0th.minute"><fmt:param><input type=\"text\" size=\"2\" name=\"frequency_minutes\" id=\"frequency_minutes\" onchange=\"check(\'atime\');\"></fmt:param></fmt:message>';
         } else if (freq_type == 'days') {
-            spanElement.innerHTML = '<fmt:message key="at.0.1"><fmt:param><input type=\"text\" size=\"2\" name=\"frequency_hours\" id=\"frequency_hours\" onchange=\"check(\'atime\');\"/></fmt:param><fmt:param><input type=\"text\" size=\"2\" name=\"frequency_minutes\" id=\"frequency_minutes\" onchange=\"check(\'atime\');\"/></fmt:param></fmt:message>';
+            spanElement.innerHTML = '<fmt:message key="at.0.1"><fmt:param><input type=\"text\" size=\"2\" name=\"frequency_hours\" id=\"frequency_hours\" onchange=\"check(\'atime\');\"></fmt:param><fmt:param><input type=\"text\" size=\"2\" name=\"frequency_minutes\" id=\"frequency_minutes\" onchange=\"check(\'atime\');\"></fmt:param></fmt:message>';
         } else if (freq_type == 'weeks') {
-            spanElement.innerHTML = '<fmt:message key="at.0.1.every.2"><fmt:param><input type=\"text\" size=\"2\" name=\"frequency_hours\" id=\"frequency_hours\" onchange=\"check(\'atime\');\"/></fmt:param><fmt:param><input type=\"text\" size=\"2\" name=\"frequency_minutes\" id=\"frequency_minutes\" onchange=\"check(\'atime\');\"/></fmt:param><fmt:param><select name="frequency_day" id="frequency_day" onchange="check(\'atime\');"><option value=\"2\"><fmt:message key="monday"/></option><option value=\"3\"><fmt:message key="tuesday"/></option><option value=\"4\"><fmt:message key="wednesday"/></option><option value=\"5\"><fmt:message key="thursday"/></option><option value=\"6\"><fmt:message key="friday"/></option><option value=\"7\"><fmt:message key="saturday"/></option><option value=\"1\"><fmt:message key="sunday"/></option></select></fmt:param></fmt:message>';
+            spanElement.innerHTML = '<fmt:message key="at.0.1.every.2"><fmt:param><input type=\"text\" size=\"2\" name=\"frequency_hours\" id=\"frequency_hours\" onchange=\"check(\'atime\');\"></fmt:param><fmt:param><input type=\"text\" size=\"2\" name=\"frequency_minutes\" id=\"frequency_minutes\" onchange=\"check(\'atime\');\"></fmt:param><fmt:param><select name="frequency_day" id="frequency_day" onchange="check(\'atime\');"><option value=\"2\"><fmt:message key="monday"/></option><option value=\"3\"><fmt:message key="tuesday"/></option><option value=\"4\"><fmt:message key="wednesday"/></option><option value=\"5\"><fmt:message key="thursday"/></option><option value=\"6\"><fmt:message key="friday"/></option><option value=\"7\"><fmt:message key="saturday"/></option><option value=\"1\"><fmt:message key="sunday"/></option></select></fmt:param></fmt:message>';
         } else if (freq_type == 'months') {
-            spanElement.innerHTML = '<fmt:message key="at.0.1.on.2"><fmt:param><input type=\"text\" size=\"2\" name=\"frequency_hours\" id=\"frequency_hours\" onchange=\"check(\'atime\');\"/></fmt:param><fmt:param><input type=\"text\" size=\"2\" name=\"frequency_minutes\" id=\"frequency_minutes\" onchange=\"check(\'atime\');\"/></fmt:param><fmt:param><input type="text" size="2" name="frequency_date" id="frequency_date" onchange="check(\'atime\');\"></fmt:param></fmt:message>';
+            spanElement.innerHTML = '<fmt:message key="at.0.1.on.2"><fmt:param><input type=\"text\" size=\"2\" name=\"frequency_hours\" id=\"frequency_hours\" onchange=\"check(\'atime\');\"></fmt:param><fmt:param><input type=\"text\" size=\"2\" name=\"frequency_minutes\" id=\"frequency_minutes\" onchange=\"check(\'atime\');\"></fmt:param><fmt:param><input type="text" size="2" name="frequency_date" id="frequency_date" onchange="check(\'atime\');\"></fmt:param></fmt:message>';
         } else if (freq_type == 'minutes') {
             atimerowElement.style.visibility='hidden';
             spanElement.innerHTML = '';

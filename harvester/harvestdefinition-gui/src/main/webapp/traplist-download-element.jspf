@@ -24,9 +24,9 @@ Date:        $Date$
 <form action="./Definitions-edit-global-crawler-traps.jsp"
       method="post" style="display:inline;">
     <input type="hidden" name="<%=Constants.TRAP_ACTION%>"
-           value="<%=TrapActionEnum.READ.name()%>"/>
+           value="<%=TrapActionEnum.READ.name()%>">
     <input type="hidden" name="<%=Constants.TRAP_ID%>"
-           value="<%=trapList.getId()%>"/>
+           value="<%=trapList.getId()%>">
     <td><select name="<%=Constants.TRAP_CONTENT_TYPE%>">
         <%
             String[] contentTypes = { "text/plain",
@@ -49,6 +49,5 @@ Date:        $Date$
         %>
     </select></td>
     <td><input type="submit" name="download"
-               value=<fmt:message key="harvestdefinition.templates.retrieve"/>
-            /></td>
+               value="<fmt:message key="harvestdefinition.templates.retrieve"/>"></td>
 </form>

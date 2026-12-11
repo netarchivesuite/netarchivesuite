@@ -193,10 +193,10 @@ String searchParam = request.getParameter(Constants.HARVEST_PARAM);
 <form method="post" name="filtersForm" action="<%=scriptName%>">
 <input type="hidden"
        name="<%=Constants.START_PAGE_PARAMETER%>"
-       value="<%=startPage%>"/>
+       value="<%=startPage%>">
 </form>
 
-<table class="selection_table" cols="6">
+<table class="selection_table">
 
 <%
 List<String> matchingDomainsSubList = 
@@ -213,7 +213,7 @@ for (String domainname : matchingDomainsSubList) {
 	for (String seed : seeds) {
 	%>
 	<tr>
-	    <td width="10%">&nbsp;</td>
+	    <td style="width: 10%;">&nbsp;</td>
 	    <td><%=seed%></td>
 <!--
         <td><a href="http://yourwaybackmachine/wayback/*/<%=seed%>" target="_blank"><%=seed%></a></td>

@@ -127,20 +127,20 @@ This page displays a list of running jobs.
 
 <%-- Input field for search --%>
 <form method="get" name="findJobForDomainForm" action="Harveststatus-running.jsp">
-    <input type="hidden" name="searchDone" value="1"/>
+    <input type="hidden" name="searchDone" value="1">
 
     <fmt:message key="running.jobs.finder.inputGroup">
         <fmt:param>
             <input type="text"
                    name="<%=FindRunningJobQuery.UI_FIELD.DOMAIN_NAME.name()%>"
                    size="30"
-                   value="<%=searchedDomainValue%>"/>
+                   value="<%=HTMLUtils.htmlEscape(searchedDomainValue)%>">
         </fmt:param>
     </fmt:message>
 
     <input type="submit"
            name="search"
-           value="<fmt:message key="running.jobs.finder.submit"/>"/>
+           value="<fmt:message key="running.jobs.finder.submit"/>">
 </form>
 
 <table class="selection_table">
@@ -408,30 +408,30 @@ This page displays a list of running jobs.
                     break;
                 }
             %>
-            <img src="<%=bullet%>" alt="<fmt:message key="<%=altStatus%>"/>" title="<fmt:message key="<%=altStatus%>"/>"/>
+            <img src="<%=bullet%>" alt="<fmt:message key="<%=altStatus%>"/>" title="<fmt:message key="<%=altStatus%>"/>">
             &nbsp;
             <a href="<%=info.getHostUrl()%>" target="_blank"><%=info.getHostName()%></a>
         </td>
-        <td align="right"><%=StringUtils.formatPercentage(info.getProgress())%></td>
-        <td align="right"><%=info.getElapsedTime()%></td>
-        <td align="right"><%=HTMLUtils.bytesToGB(info.getTotalBytesWritten(),2)%></td>
-        <td align="right"><fmt:formatNumber type="number" value="<%=info.getQueuedFilesCount()%>"/></td>
-        <td align="right"><fmt:formatNumber type="number" value="<%=info.getTotalQueuesCount()%>"/></td>
-        <td align="right"><fmt:formatNumber type="number" value="<%=info.getActiveQueuesCount()%>"/></td>
-        <td align="right"><fmt:formatNumber type="number" value="<%=info.getInactiveQueuesCount()%>"/></td>
-        <td align="right"><fmt:formatNumber type="number" value="<%=info.getExhaustedQueuesCount()%>"/></td>
-        <td align="right">
+        <td class="numeric"><%=StringUtils.formatPercentage(info.getProgress())%></td>
+        <td class="numeric"><%=info.getElapsedTime()%></td>
+        <td class="numeric"><%=HTMLUtils.bytesToGB(info.getTotalBytesWritten(),2)%></td>
+        <td class="numeric"><fmt:formatNumber type="number" value="<%=info.getQueuedFilesCount()%>"/></td>
+        <td class="numeric"><fmt:formatNumber type="number" value="<%=info.getTotalQueuesCount()%>"/></td>
+        <td class="numeric"><fmt:formatNumber type="number" value="<%=info.getActiveQueuesCount()%>"/></td>
+        <td class="numeric"><fmt:formatNumber type="number" value="<%=info.getInactiveQueuesCount()%>"/></td>
+        <td class="numeric"><fmt:formatNumber type="number" value="<%=info.getExhaustedQueuesCount()%>"/></td>
+        <td class="numeric">
             <%= StringUtils.formatNumber(info.getCurrentProcessedDocsPerSec(), locale)
                     + " (" + StringUtils.formatNumber(info.getProcessedDocsPerSec(), locale)
                     + ")" %>
         </td>
-        <td align="right">
+        <td class="numeric">
             <%= StringUtils.formatNumber(info.getCurrentProcessedKBPerSec(), locale)
                     + " (" + StringUtils.formatNumber(info.getProcessedKBPerSec(), locale)
                     + ")" %>
         </td>
-        <td align="right"><fmt:formatNumber type="number" value="<%=info.getActiveToeCount()%>"/></td>
-        <td align="right"><fmt:formatNumber type="number" value="<%=info.getAlertsCount()%>"/></td>
+        <td class="numeric"><fmt:formatNumber type="number" value="<%=info.getActiveToeCount()%>"/></td>
+        <td class="numeric"><fmt:formatNumber type="number" value="<%=info.getAlertsCount()%>"/></td>
     </tr>
     <%
             }
@@ -439,29 +439,29 @@ This page displays a list of running jobs.
     %>
 </table>
 
-<br/><br/>
+<br><br>
 &nbsp;
 <fmt:message key="table.running.jobs.legend">
     <fmt:param>
-    <img src="bluebullet.png" alt="<%=I18N.getString(request.getLocale(), "table.running.jobs.status.preCrawl")%>"/>
+    <img src="bluebullet.png" alt="<%=I18N.getString(request.getLocale(), "table.running.jobs.status.preCrawl")%>">
     </fmt:param>
     <fmt:param>
-    <img src="greenbullet.png" alt="<%=I18N.getString(request.getLocale(), "table.running.jobs.status.crawlerRunning")%>"/>
+    <img src="greenbullet.png" alt="<%=I18N.getString(request.getLocale(), "table.running.jobs.status.crawlerRunning")%>">
     </fmt:param>
     <fmt:param>
-    <img src="yellowbullet.png" alt="<%=I18N.getString(request.getLocale(), "table.running.jobs.status.crawlerPausing")%>"/>
+    <img src="yellowbullet.png" alt="<%=I18N.getString(request.getLocale(), "table.running.jobs.status.crawlerPausing")%>">
     </fmt:param>
     <fmt:param>
-    <img src="redbullet.png" alt="<%=I18N.getString(request.getLocale(), "table.running.jobs.status.crawlerPaused")%>"/>
+    <img src="redbullet.png" alt="<%=I18N.getString(request.getLocale(), "table.running.jobs.status.crawlerPaused")%>">
     </fmt:param>
     <fmt:param>
-    <img src="purplebullet.png" alt="<%=I18N.getString(request.getLocale(), "table.running.jobs.status.crawlerEmpty")%>"/>
+    <img src="purplebullet.png" alt="<%=I18N.getString(request.getLocale(), "table.running.jobs.status.crawlerEmpty")%>">
     </fmt:param>  
     <fmt:param>
-    <img src="greybullet.png" alt="<%=I18N.getString(request.getLocale(), "table.running.jobs.status.crawlFinished")%>"/>
+    <img src="greybullet.png" alt="<%=I18N.getString(request.getLocale(), "table.running.jobs.status.crawlFinished")%>">
     </fmt:param>
 </fmt:message>
-<br/><br/>
+<br><br>
 
 <% } %>
 <%

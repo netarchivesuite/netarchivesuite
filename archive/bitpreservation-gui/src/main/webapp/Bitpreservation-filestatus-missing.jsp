@@ -108,7 +108,7 @@ dk.netarkivet.common.webinterface.HTMLUtils"
 	    // Table and form header
 	    %>
 	    <form action="" method="post">
-	        <input type="hidden" name="bitarchive" value="<%=bitarchive.getName()%>"/>
+	        <input type="hidden" name="bitarchive" value="<%=bitarchive.getName()%>">
 	        <table>
 	    <%
 	    // Counter for number of files that can be uploaded with ADD_COMMAND.
@@ -160,9 +160,9 @@ dk.netarkivet.common.webinterface.HTMLUtils"
         %>
 
         </table>
-        <input type="submit" value="<fmt:message key="execute"/>"/>
+        <input type="submit" value="<fmt:message key="execute"/>">
         </form>
-        <br/>
+        <br>
         <%
         //convenience checkboxes to toggle multiple action checkboxes with a
         //single click.

@@ -88,7 +88,7 @@ no parameters.
         }
     }
 %>
-<script type="text/javascript">
+<script>
     window.onload = hideInactive
     function hideInactive() {
         var inactiveRows = document.getElementsByClassName("inactive");
@@ -129,10 +129,10 @@ no parameters.
             rowNumber++;
     %>
     <tr class="<%=rowClass%>">
-        <td><%=templateWithActivity.name%></td>
+        <td><%=HTMLUtils.htmlEscape(templateWithActivity.name)%></td>
         <td>
             <form method="post" action="Definitions-download-harvest-template.jsp">
-                <input name="order_xml_to_download" value="<%=templateWithActivity.name%>" type="hidden"/>
+                <input name="order_xml_to_download" value="<%=HTMLUtils.htmlEscape(templateWithActivity.name)%>" type="hidden">
                 <select name="requestedContentType">
                     <%
                         String[] contentTypes = { "text/plain", "text/xml",
@@ -152,16 +152,16 @@ no parameters.
                         }
                     %>
                 </select>
-                <input type="submit" name="download" value=<fmt:message key="harvestdefinition.templates.retrieve"/> />
+                <input type="submit" name="download" value="<fmt:message key="harvestdefinition.templates.retrieve"/>">
             </form>
         </td>
         <td>
             <form method="post" action="Definitions-upload-harvest-template.jsp"
                   enctype="multipart/form-data">
-                <input name="order_xml_to_replace" value="<%=templateWithActivity.name%>" type="hidden"/>
-                <input type="file" name="upload_file" size="<%=Constants.UPLOAD_FILE_FIELD_WIDTH%>" />
+                <input name="order_xml_to_replace" value="<%=HTMLUtils.htmlEscape(templateWithActivity.name)%>" type="hidden">
+                <input type="file" name="upload_file" size="<%=Constants.UPLOAD_FILE_FIELD_WIDTH%>">
                 <input type="submit" name="upload"
-                       value="<fmt:message key="harvestdefinition.templates.upload.replace"/>"/>
+                       value="<fmt:message key="harvestdefinition.templates.upload.replace"/>">
             </form>
         </td>
         <%
@@ -182,18 +182,17 @@ no parameters.
                 }
             %>
             <form
-                    id="<%=formId%>"
+                    id="<%=HTMLUtils.htmlEscape(formId)%>"
                     action="Definitions-edit-harvest-templates.jsp"
                     method="post"
                     ><input
                     type="hidden"
                     name="flipactive"
-                    value="<%=templateWithActivity.name%>"
-                    />
+                    value="<%=HTMLUtils.htmlEscape(templateWithActivity.name)%>">
                 <%
                     if (!isDefaultOrder) {
                 %>
-                <a href="" onclick="document.getElementById('<%=formId%>').submit(); return false;"><%=linkText%></a>
+                <a href="" onclick="this.closest('form').submit(); return false;"><%=linkText%></a>
                 <%
                     } else {
                 %>
@@ -213,16 +212,16 @@ no parameters.
 </table>
 
 
-<hr/>
+<hr>
 <h4><fmt:message key="upload"/></h4>
 
 <form method="post" action="Definitions-upload-harvest-template.jsp"
       enctype="multipart/form-data">
-    <fmt:message key="harvestdefinition.templates.upload.to.create"/><br />
+    <fmt:message key="harvestdefinition.templates.upload.to.create"/><br>
  <fmt:message key="harvestdefinition.templates.upload.template.name"/> <input name="order_xml_to_upload" size="<%=Constants.TEMPLATE_NAME_WIDTH %>" value="">
-<fmt:message key="prompt;harvestdefinition.templates.upload.select.file"/><input type="file" size="<%=Constants.UPLOAD_FILE_FIELD_WIDTH%>" name="upload_file"/>
+<fmt:message key="prompt;harvestdefinition.templates.upload.select.file"/><input type="file" size="<%=Constants.UPLOAD_FILE_FIELD_WIDTH%>" name="upload_file">
 <input type="submit" name="upload"
-       value="<fmt:message key="harvestdefinition.templates.upload.create"/>"/>
+       value="<fmt:message key="harvestdefinition.templates.upload.create"/>">
 </form>
 <%
     HTMLUtils.generateFooter(out);

@@ -34,7 +34,6 @@ harvestname (Constants.HARVEST_PARAM): The name of the harvest that will be
    displayed.
 
 --%>
-<?xml version="1.0" encoding="utf-8"?>
 <%@ page import="java.util.Date,
                  java.util.List,
                  dk.netarkivet.common.CommonSettings,
@@ -132,7 +131,7 @@ harvestname (Constants.HARVEST_PARAM): The name of the harvest that will be
 <form method="post" name="filtersForm" action="Harveststatus-perhd.jsp">
 <input type="hidden"
        name="<%=Constants.START_PAGE_PARAMETER%>"
-       value="<%=startPagePost%>"/>
+       value="<%=HTMLUtils.htmlEscape(startPagePost)%>">
 </form>
 
 <%
@@ -166,7 +165,7 @@ harvestname (Constants.HARVEST_PARAM): The name of the harvest that will be
 
               <h3 class="page_heading">
                 <fmt:message key="searching.for.0.gave.1.hits">
-                    <fmt:param value="<%=searchParam%>"/>
+                    <fmt:param value="<%=HTMLUtils.htmlEscape(searchParam)%>"/>
                     <fmt:param value="<%=hrList.size()%>"/>
                 </fmt:message>
                 </h3>

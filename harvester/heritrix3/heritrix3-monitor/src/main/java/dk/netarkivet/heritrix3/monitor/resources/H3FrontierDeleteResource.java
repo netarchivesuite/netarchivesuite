@@ -179,14 +179,14 @@ public class H3FrontierDeleteResource implements ResourceAbstract {
                             if (scriptResult.script.htmlOutput != null) {
                                 sb.append("<fieldset><!--<legend>htmlOut</legend>-->");
                                 sb.append(scriptResult.script.htmlOutput);
-                                sb.append("</fieldset><br />\n");
+                                sb.append("</fieldset><br>\n");
                             }
                             if (scriptResult.script.rawOutput != null) {
                                 sb.append("<fieldset><!--<legend>rawOut</legend>-->");
                                 sb.append("<pre>");
                                 sb.append(scriptResult.script.rawOutput);
                                 sb.append("</pre>");
-                                sb.append("</fieldset><br />\n");
+                                sb.append("</fieldset><br>\n");
                             }
                         }
                         sb.append("</pre>\n");
@@ -194,7 +194,7 @@ public class H3FrontierDeleteResource implements ResourceAbstract {
                         sb.append("</form>");
                     }
                 } else {
-                	sb.append("<b>Script did not return any response!</b><br/>\n");
+                	sb.append("<b>Script did not return any response!</b><br>\n");
                 }
             }
         } else {

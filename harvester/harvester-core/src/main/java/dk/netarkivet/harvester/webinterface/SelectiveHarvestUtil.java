@@ -228,7 +228,7 @@ public final class SelectiveHarvestUtil {
             }
             if (hdd.getEdition() != edition) {
                 HTMLUtils.forwardWithRawErrorMessage(context, i18n, "errormsg;harvest.definition.changed.0.retry.1",
-                        "<br/><a href=\"Definitions-edit-selective-harvest.jsp?" + Constants.HARVEST_PARAM + "="
+                        "<br><a href=\"Definitions-edit-selective-harvest.jsp?" + Constants.HARVEST_PARAM + "="
                                 + HTMLUtils.encodeAndEscapeHTML(name) + "\">", "</a>");
                 throw new ForwardedToErrorPage("Harvest definition '" + name + "' has changed");
             }

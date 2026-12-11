@@ -112,28 +112,27 @@ if (!ihd.iterator().hasNext()) { %>
     %>
     <tr class="<%=HTMLUtils.getRowClass(rowCount++)%>">
         <td><%=HTMLUtils.escapeHtmlValues(name)%></td>
-        <td width="15%"><fmt:formatNumber type="number"
+        <td style="width: 15%;"><fmt:formatNumber type="number"
                               value="<%=hd.getMaxCountObjects()%>"/></td>
-        <td width="15%"><fmt:formatNumber type="number"
+        <td style="width: 15%;"><fmt:formatNumber type="number"
                               value="<%=hd.getMaxBytes()%>"/></td>
-        <td width="15%"><%=HTMLUtils.escapeHtmlValues(isActive)%></td>
-        <td width="15%"><form 
+        <td style="width: 15%;"><%=HTMLUtils.escapeHtmlValues(isActive)%></td>
+        <td style="width: 15%;"><form 
                            id="flipActiveForm<%=hd.getOid()%>" 
                            action="Definitions-snapshot-harvests.jsp" 
                            method="post"
                         ><input 
                              type="hidden" 
                              name="<%=Constants.FLIPACTIVE_PARAM%>" 
-                             value="<%=HTMLUtils.escapeHtmlValues(hd.getName())%>"
-                          /><%=flipactiveLink%>
+                             value="<%=HTMLUtils.escapeHtmlValues(hd.getName())%>"><%=flipactiveLink%>
                         </form>
         </td>
-        <td width="15%">
+        <td style="width: 15%;">
             <a href="<%=HTMLUtils.escapeHtmlValues(editLink)%>">
             	<fmt:message key="edit"/>
             </a>
         </td>
-        <td width="10%">
+        <td style="width: 10%;">
             <% if (inclHistory)  { %>
                 <a href="<%=HTMLUtils.escapeHtmlValues(historicLink)%>">
                     <fmt:message key="harvestdefinition.linktext.historical"/></a>

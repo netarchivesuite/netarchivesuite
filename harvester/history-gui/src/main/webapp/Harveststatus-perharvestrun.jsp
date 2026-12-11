@@ -125,7 +125,7 @@ This page displays harvest details for one harvest definition run
     List<String> selectedJobs = new ArrayList<String>();
 %>
 
-<script type="text/javascript">
+<script>
 
 
 // Displays the next page of results (if available).
@@ -150,12 +150,12 @@ function resetPagination() {
 <%--Make line with comboboxes with job status and order to be shown. --%>
 <form method="get" name="filtersForm" action="Harveststatus-perharvestrun.jsp">
 <input type="hidden" name="<%=Constants.HARVEST_ID_PARAM%>"
-       value="<%=request.getParameter(Constants.HARVEST_ID_PARAM)%>"/>
+       value="<%=harvestID%>">
 <input type="hidden" name="<%=Constants.HARVEST_NUM_PARAM%>"
-       value="<%=request.getParameter(Constants.HARVEST_NUM_PARAM)%>"/>
+       value="<%=harvestNum%>">
 <input type="hidden" 
        name="<%=HarvestStatusQuery.UI_FIELD.START_PAGE_INDEX%>"
-       value="<%=query.getStartPageIndex()%>"/>
+       value="<%=query.getStartPageIndex()%>">
 
 <h4>
 
@@ -208,7 +208,7 @@ function resetPagination() {
 </fmt:message>
 <input type="submit" name="upload" 
        onclick="resetPagination();"
-       value="<fmt:message key="status.sort.order.job.show"/>"/>
+       value="<fmt:message key="status.sort.order.job.show"/>">
 </h4>
 </form>
 
@@ -340,30 +340,30 @@ function resetPagination() {
                                   action="Harveststatus-perharvestrun.jsp">
                                 <input type="hidden"
                                        name="<%=Constants.JOB_RESUBMIT_PARAM%>"
-                                       value="<%=js.getJobID()%>"/>
+                                       value="<%=js.getJobID()%>">
                                 <input type="hidden"
                                        name="<%=Constants.HARVEST_ID_PARAM%>"
-                                       value="<%=harvestID%>"/>
+                                       value="<%=harvestID%>">
                                 <input type="hidden"
                                        name="<%=Constants.HARVEST_NUM_PARAM%>"
-                                       value="<%=harvestNum%>"/>
+                                       value="<%=harvestNum%>">
                                 <input type="hidden"
                                        name="<%=Constants.JOBIDORDER_PARAM%>"
                                        value="<%=sortAscending ?
                                         HarvestStatusQuery.SORT_ORDER.ASC.name()
-                                        : HarvestStatusQuery.SORT_ORDER.DESC.name()%>"/>
+                                        : HarvestStatusQuery.SORT_ORDER.DESC.name()%>">
                                 <%
                                 // Add jobstatusname to param list.
                                 for(String job: selectedJobs) {
                                     %>
                                     <input type="hidden"
                                            name="<%=Constants.JOBSTATUS_PARAM%>"
-                                           value="<%=job%>"/>
+                                           value="<%=job%>">
                                     <%
                                 }
                                 %>
                                 <input type="submit"
-                                       value="<fmt:message key="button;restart"/>"/>
+                                       value="<fmt:message key="button;restart"/>">
                             </form>
                     <%
                     }

@@ -105,7 +105,7 @@ public class IngestDomainList {
                         if (print) {
                             out.print(I18N.getString(theLocale, "domain.number.0.1.added.at.2", countDomains,
                                     domainName, d));
-                            out.print("<br/>");
+                            out.print("<br>");
                             out.flush();
                         }
                     }
@@ -122,7 +122,7 @@ public class IngestDomainList {
                         if (print) {
                             out.print(I18N.getString(theLocale, "errormsg;domain.0.is.not.a.valid" + ".domainname",
                                     domainName));
-                            out.print("<br/>");
+                            out.print("<br>");
                             out.flush();
                         }
                     }
@@ -131,7 +131,7 @@ public class IngestDomainList {
                     if (print) {
                         out.print(I18N.getString(theLocale, "errormsg;unable.to.create" + ".domain.0.due.to.error.1",
                                 domainName, e.getMessage()));
-                        out.print("<br/>\n");
+                        out.print("<br>\n");
                         out.flush();
                     }
                 }

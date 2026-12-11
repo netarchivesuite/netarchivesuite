@@ -115,13 +115,13 @@ harvestName (Constants.HARVEST_SNAPSHOT_PARAM):
     <!-- create hidden fields -->
     <% if (hd == null) {
         // the createnew parameter is only set when no name was given %>
-        <input type="hidden" name="<%=Constants.CREATENEW_PARAM%>" value="1" />
+        <input type="hidden" name="<%=Constants.CREATENEW_PARAM%>" value="1">
   <% } else { %>
     <input type="hidden" name="<%= Constants.EDITION_PARAM %>"
-           value="<%= hd.getEdition() %>"/>              
+           value="<%= hd.getEdition() %>">              
   <% } %>
-    <input type="hidden" name="<%= Constants.UPDATE_PARAM %>" value="1"/>
-    <input type="hidden" name="<%= Constants.HARVEST_OLD_PARAM %>" value="<%=HTMLUtils.escapeHtmlValues(harvestName) %>"/>
+    <input type="hidden" name="<%= Constants.UPDATE_PARAM %>" value="1">
+    <input type="hidden" name="<%= Constants.HARVEST_OLD_PARAM %>" value="<%=HTMLUtils.escapeHtmlValues(harvestName) %>">
     
     <table>
         <tr>
@@ -130,11 +130,11 @@ harvestName (Constants.HARVEST_SNAPSHOT_PARAM):
           <% if (hd == null) { %>
               <span id="focusElement">
                 <input type="text" name="<%= Constants.HARVEST_PARAM%>"
-                       size="20"/>
+                       size="20">
               </span>
           <% } else { %>
                 <input type="text" name="<%= Constants.HARVEST_PARAM %>"
-                     value="<%=HTMLUtils.escapeHtmlValues(harvestName)%>"/>
+                     value="<%=HTMLUtils.escapeHtmlValues(harvestName)%>">
           <% } %>
             </td>
         </tr>
@@ -150,7 +150,7 @@ harvestName (Constants.HARVEST_SNAPSHOT_PARAM):
                 value="<%= HTMLUtils.localiseLong(
                     (hd != null ? hd.getMaxCountObjects() : dftMaxObjects), 
                     pageContext)                
-                   %>"/>
+                   %>">
              </td>
         </tr>
         <tr>
@@ -165,7 +165,7 @@ harvestName (Constants.HARVEST_SNAPSHOT_PARAM):
                 value="<%= HTMLUtils.localiseLong(
                     (hd != null ? hd.getMaxBytes() : dftMaxBytes), 
                     pageContext)                
-                   %>"/>
+                   %>">
              </td>
         </tr>
         <tr> <!-- edit area for max job running time -->
@@ -180,7 +180,7 @@ harvestName (Constants.HARVEST_SNAPSHOT_PARAM):
                 value="<%= HTMLUtils.localiseLong(
                     (hd != null ? hd.getMaxJobRunningTime() : dftMaxJobRunningTime), 
                     pageContext)                
-                   %>"/>
+                   %>">
              </td>
         </tr>
 <%
@@ -264,14 +264,14 @@ harvestName (Constants.HARVEST_SNAPSHOT_PARAM):
 %>
     </table>
 
-    <br/>
-    <br/>
+    <br>
+    <br>
 
-    <fmt:message key="prompt;comments"/><br/>
+    <fmt:message key="prompt;comments"/><br>
     <textarea rows="5" cols="42" name="comments"><%=
        HTMLUtils.escapeHtmlValues(hd != null?hd.getComments():"")
     %></textarea>
-    <br/><br/>
+    <br><br>
 	<!-- select harvest to continue BEGINS -->
 	<fmt:message key="prompt;harvest.only.unfinished.domains"/>
 	<select name="<%= Constants.OLDSNAPSHOT_PARAM %>" size="1">
@@ -301,7 +301,7 @@ harvestName (Constants.HARVEST_SNAPSHOT_PARAM):
 	%>
     </select>
     <!--   select harvest to continue ENDS -->
-    <br/>
+    <br>
     <input type="submit" value="<fmt:message key="save"/>">
 </form>
 <%

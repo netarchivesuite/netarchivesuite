@@ -306,7 +306,7 @@ will not appear here.
                + "&applicationinstanceid=" + HTMLUtils.escapeHtmlValues(entry.getApplicationInstanceID())
                + "&applicationname=" + HTMLUtils.escapeHtmlValues(entry.getApplicationName())
                + "&oldquery=" + java.net.URLEncoder.encode("" + request.getQueryString())
-               + "'\" type=\"button\" value=\""%><fmt:message key="tablefield;removeapplication"/><%="\" />"
+               + "'\" type=\"button\" value=\""%><fmt:message key="tablefield;removeapplication"/><%="\">"
                + "</form>"
             %>
         </td>

@@ -120,7 +120,7 @@ public class DomainDefinition {
                     context,
                     i18n,
                     "errormsg;domain.definition.changed.0.retry.1",
-                    "<br/><a href=\"Definitions-edit-domain.jsp?" + Constants.DOMAIN_PARAM + "="
+                    "<br><a href=\"Definitions-edit-domain.jsp?" + Constants.DOMAIN_PARAM + "="
                             + HTMLUtils.escapeHtmlValues(HTMLUtils.encode(name)) + "\">", "</a>");
             throw new ForwardedToErrorPage("Domain '" + name + "' has changed");
         }
@@ -462,20 +462,20 @@ public class DomainDefinition {
                     message.append("<h4>");
                     message.append(I18N.getString(response.getLocale(),
                             "harvestdefinition.domains.created"));
-                    message.append("</h4><br/>");
+                    message.append("</h4><br>");
 
                     for (String domain : validDomains) {
                         if (DomainDAO.getInstance().exists(domain)) {
                             message.append(DomainDefinition.makeDomainLink(domain));
-                            message.append("<br/>");
+                            message.append("<br>");
                         }
                     }
                 }
                 if (invalidDomainNames.size() > 0) {
-                    message.append("<br/>");
+                    message.append("<br>");
                     message.append(I18N.getString(response.getLocale(),
                             "harvestdefinition.domains.notcreated"));
-                    message.append("<br/>");
+                    message.append("<br>");
                     DomainDAO dao = DomainDAO.getInstance();
                     for (String invalid : invalidDomainNames) {
                         if (dao.exists(invalid)) {
@@ -484,7 +484,7 @@ public class DomainDefinition {
                         } else {
                             message.append(invalid);
                         }
-                        message.append("<br/>");
+                        message.append("<br>");
                     }
                 }
                 request.setAttribute("message", message.toString());

@@ -114,7 +114,7 @@ inactive or vice-versa.
     <fmt:message key="create.new.selective.harvestdefinition"/>
 </a>
 <p>
-<table class="selection_table" cols="6">
+<table class="selection_table">
     <tr>
         <th><fmt:message key="harvestdefinition.selective.header.harvestdefinition"/></th>
         <th><fmt:message key="harvestdefinition.selective.header.numberofruns"/></th>
@@ -165,9 +165,9 @@ inactive or vice-versa.
                 out.print(Constants.NoNextDate);
             } %>
         </td>
-        <td width="<%=COMMANDWIDTH%>"><%=HTMLUtils.escapeHtmlValues(isActive)%>
+        <td style="width: <%=COMMANDWIDTH%>;"><%=HTMLUtils.escapeHtmlValues(isActive)%>
         </td>
-        <td width="<%=COMMANDWIDTH%>">
+        <td style="width: <%=COMMANDWIDTH%>;">
             <form
                     id="flipActiveForm<%=sph.getOid()%>"
                     action="Definitions-selective-harvests.jsp"
@@ -175,21 +175,20 @@ inactive or vice-versa.
                     ><input
                     type="hidden"
                     name="<%=Constants.FLIPACTIVE_PARAM%>"
-                    value="<%=HTMLUtils.escapeHtmlValues(sph.getName())%>"
-                    /><%=flipactiveLink%>
+                    value="<%=HTMLUtils.escapeHtmlValues(sph.getName())%>"><%=flipactiveLink%>
             </form>
         </td>
-        <td width="<%=COMMANDWIDTH%>">
+        <td style="width: <%=COMMANDWIDTH%>;">
             <a href="<%=HTMLUtils.escapeHtmlValues(editLink)%>">
                 <fmt:message key="edit"/>
             </a>
         </td>
-        <td width="<%=COMMANDWIDTH%>">
+        <td style="width: <%=COMMANDWIDTH%>;">
             <a href="<%=HTMLUtils.escapeHtmlValues(seedsLink)%>">
                 <fmt:message key="harvestdefinition.linktext.seeds"/>
             </a>
         </td>
-        <td width="<%=COMMANDWIDTH%>">
+        <td style="width: <%=COMMANDWIDTH%>;">
             <% if (inclHistory) { %>
             <a href="<%=HTMLUtils.escapeHtmlValues(historicLink)%>">
                 <fmt:message key="harvestdefinition.linktext.historical"/></a>

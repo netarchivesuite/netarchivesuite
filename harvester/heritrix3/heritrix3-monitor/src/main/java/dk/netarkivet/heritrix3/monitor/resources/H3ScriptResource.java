@@ -134,7 +134,7 @@ public class H3ScriptResource implements ResourceAbstract {
                         sb.append("</pre>");
                     }
                 } else {
-                	sb.append("<b>Script did not return any response!</b><br/>\n");
+                	sb.append("<b>Script did not return any response!</b><br>\n");
                 }
             }
         }

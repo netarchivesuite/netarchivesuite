@@ -61,28 +61,27 @@ ExtendedFieldTypeDAO typedao = ExtendedFieldTypeDAO.getInstance();
 List<ExtendedFieldType> typelist = typedao.getAll();
 if (typelist.size() == 0) { %>
    <fmt:message key="extendedfields.no.extendedfieldtypes"/>
-   <p/>
+   <p></p>
 <% } else {
     for (ExtendedFieldType type : typelist) {
     	ExtendedFieldDAO extdao = ExtendedFieldDAO.getInstance();
     	List<ExtendedField> extlist = extdao.getAll(type.getExtendedFieldTypeID());
     	String name = type.getName();
    		%>
-        <table class="selection_table" cols="2">
-        <th colspan="3"><%=name%></th>
+        <table class="selection_table">
+        <tr><th colspan="3"><%=HTMLUtils.htmlEscape(name)%></th></tr>
    		<%
 
         if (extlist.size() == 0) { %>
             <tr class="row0">
                 <td colspan="3"><fmt:message key="extendedfields.no.extendedfields"/></td>
             </tr>
-        <p>
         <% } else {
             for (ExtendedField field : extlist) {
                 %>
                 <tr class="row0">
                     <td><%= HTMLUtils.escapeHtmlValues(field.getName()) %></td>
-                    <td width="15%">
+                    <td style="width: 15%;">
                         <a href="Definitions-edit-extendedfield.jsp?<%=
                        	ExtendedFieldConstants.EXTF_ACTION
                         %>=<%=ExtendedFieldConstants.EXTF_ACTION_READ%>&<%=
@@ -91,7 +90,7 @@ if (typelist.size() == 0) { %>
                         ExtendedFieldConstants.EXTF_TYPE_ID
                         %>=<%=field.getExtendedFieldTypeID()%>">
                         <fmt:message key="edit"/></a></td>
-                    <td width="15%">
+                    <td style="width: 15%;">
                         <a href="Definitions-edit-extendedfield.jsp?<%=
                         ExtendedFieldConstants.EXTF_ACTION
                         %>=<%=ExtendedFieldConstants.EXTF_ACTION_DELETE%>&<%=
@@ -115,7 +114,7 @@ if (typelist.size() == 0) { %>
         	ExtendedFieldConstants.EXTF_TYPE_ID
         %>=<%=type.getExtendedFieldTypeID()%>">
         <fmt:message key="extendedfields.create.extendedfield"/></a>
-        <p/>
+        <p></p>
         <%
     }
 }
