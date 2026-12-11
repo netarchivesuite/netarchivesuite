@@ -247,9 +247,9 @@ public final class BatchGUI {
 
             JspWriter out = context.getOut();
             out.write("Executing batchjob with the following parameters. " + "<br>\n");
-            out.write("BatchJob name: " + jobName + "<br>\n");
-            out.write("Replica: " + rep.getName() + "<br>\n");
-            out.write("Regular expression: " + regex + "<br>\n");
+            out.write("BatchJob name: " + HTMLUtils.htmlEscape(jobName) + "<br>\n");
+            out.write("Replica: " + HTMLUtils.htmlEscape(rep.getName()) + "<br>\n");
+            out.write("Regular expression: " + HTMLUtils.htmlEscape(regex) + "<br>\n");
         } catch (Exception e) {
             throw new IOFailure("Could not instantiate the batchjob.", e);
         }
