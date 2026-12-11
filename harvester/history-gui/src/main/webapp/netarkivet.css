@@ -22,92 +22,129 @@
  *
  *
  * CSS style rules for the webarchive interface
+ *
+ * NOTE: identical copies of this file live in every *-gui module and in
+ * heritrix3-monitor. Keep them in sync.
  */
 
 
+/* Palette
+ * The colours are refinements of the original ones: the same blues, a cooler
+ * grey and the orange of the NetarchiveSuite logo as a small accent.
+ */
+:root {
+    --nas-text: #2b2f33;
+    --nas-text-muted: #66707a;
+    --nas-heading: #1f3a5f;
+    --nas-link: #2a5d8f;
+    --nas-link-hover: #183e64;
+    --nas-accent: #e8501f;          /* logo orange */
+    --nas-accent-text: #b8401a;     /* logo orange, darkened for readable text */
+    --nas-surface: #f4f6f8;         /* menu, footer, striped rows */
+    --nas-border: #dfe4e9;
+    --nas-border-strong: #b9c3cd;
+    --nas-th: #dce7f2;
+    --nas-th-group: #c9dbee;
+    --nas-row-hover: #e9f1f9;
+    --nas-focus: rgba(42, 93, 143, 0.25);
+    --nas-font: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", "Liberation Sans", Arial, sans-serif;
+    --nas-font-mono: SFMono-Regular, Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
+}
+
 body {
     background-color: #ffffff;
-    font-family: Verdana, Arial, Helvetica, Geneva, sans-serif;
+    border-top: 3px solid var(--nas-accent);
+    color: var(--nas-text);
+    font-family: var(--nas-font);
+    font-size: 14px;
+    line-height: 1.45;
     margin: 0;
     padding: 0;
 }
 
 h1 {
     color: #8b0000;
-    font-weight: bold;
-    font-size: 240%;
+    font-weight: 600;
+    font-size: 2em;
+    line-height: 1.2;
 }
 
 h2 {
-    color: black;
-    font-weight: bold;
-    font-size: 140%;
+    color: var(--nas-text);
+    font-weight: 600;
+    font-size: 1.45em;
+    line-height: 1.25;
 }
 
 h3 {
     background-color: transparent;
-    color: #113366;
-    font-size:24px;
-    font-weight:bold;
-    margin: .6em 0 0.5em;
-    padding: .2em 0px;
+    border-bottom: 1px solid var(--nas-border);
+    color: var(--nas-heading);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.25;
+    margin: .6em 0 0.6em;
+    padding: .2em 0 .35em;
 }
 
 h4 {
-    color: black;
-    font-weight: bold;
-    font-size: 120%;
+    color: var(--nas-text);
+    font-weight: 600;
+    font-size: 15px;
 }
 
 h5 {
-    color: black;
-    font-weight: bold;
-    font-size: 100%;
+    color: var(--nas-text);
+    font-weight: 600;
+    font-size: 14px;
 }
 
 h6 {
-    color: black;
-    font-weight: bold;
-    font-size: 90%;
+    color: var(--nas-text);
+    font-weight: 600;
+    font-size: 13px;
 }
 
 
 a {
-    color: #336699;
+    color: var(--nas-link);
     cursor: pointer;
-    font-family: verdana, Arial, Helvetica, sans-serif;
-    font-size: 14px;
-    text-decoration:none;
+    text-decoration: none;
 }
 
 a:hover {
-    color: #1e3b57;
-    text-decoration:underline ;
+    color: var(--nas-link-hover);
+    text-decoration: underline;
 }
 
 a:active {
-    text-decoration:underline ;
+    text-decoration: underline;
 }
 
-h3 a{
+h3 a {
     text-decoration: underline;
 }
 
 
-p{
+p {
     margin: .5em 0;
 }
 
-br{
+br {
     margin: .5em 0;
 }
 
-hr{
-    border-bottom: 0;
-    border-top: 1px solid #999;
+hr {
+    border: 0;
+    border-top: 1px solid var(--nas-border);
 }
 
-pre{
+pre, code, tt {
+    font-family: var(--nas-font-mono);
+    font-size: 12px;
+}
+
+pre {
     margin: .2em 0;
 }
 
@@ -116,56 +153,156 @@ img {
 }
 
 /* Input styles */
-input, select{
+input, select {
     margin: 0.2em 20px 0.2em 0;
 }
 
-input[type="submit"]{
+input[type="text"],
+input[type="password"],
+input[type="number"],
+input[type="email"],
+input[type="search"],
+input[type="url"],
+input[type="date"],
+select,
+textarea {
+    background-color: #ffffff;
+    border: 1px solid var(--nas-border-strong);
+    border-radius: 3px;
+    color: var(--nas-text);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 4px 6px;
+    transition: border-color .15s, box-shadow .15s;
+}
+
+textarea {
+    font-family: var(--nas-font-mono);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+input[type="email"]:focus,
+input[type="search"]:focus,
+input[type="url"]:focus,
+input[type="date"]:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--nas-link);
+    box-shadow: 0 0 0 3px var(--nas-focus);
+    outline: none;
+}
+
+input[type="checkbox"], input[type="radio"] {
+    accent-color: var(--nas-link);
+    vertical-align: middle;
+}
+
+input[type="submit"] {
     margin: .5em .5em .5em 0;
 }
 
-[readonly="readonly"] {
-    background-color: #eee;
+/* Buttons. Elements with Bootstrap's .btn class (heritrix3-monitor) keep their own look. */
+input[type="submit"]:not(.btn),
+input[type="button"]:not(.btn),
+input[type="reset"]:not(.btn),
+button:not(.btn) {
+    background-color: #eef2f6;
+    background-image: linear-gradient(#ffffff, #e9eef3);
+    border: 1px solid var(--nas-border-strong);
+    border-radius: 3px;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+    color: var(--nas-heading);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 14px;
+}
+
+input[type="submit"]:not(.btn):hover,
+input[type="button"]:not(.btn):hover,
+input[type="reset"]:not(.btn):hover,
+button:not(.btn):hover {
+    background-image: linear-gradient(#ffffff, #dde5ee);
+    border-color: #9eaab7;
+}
+
+input[type="submit"]:not(.btn):active,
+input[type="button"]:not(.btn):active,
+input[type="reset"]:not(.btn):active,
+button:not(.btn):active {
+    background-image: none;
+    background-color: #dde5ee;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+input[type="submit"]:not(.btn):focus-visible,
+input[type="button"]:not(.btn):focus-visible,
+input[type="reset"]:not(.btn):focus-visible,
+button:not(.btn):focus-visible {
+    box-shadow: 0 0 0 3px var(--nas-focus);
+    outline: none;
+}
+
+input:disabled, select:disabled, textarea:disabled, button:disabled {
+    cursor: default;
+    opacity: .6;
+}
+
+[readonly="readonly"], input[readonly], textarea[readonly] {
+    background-color: #f1f3f5;
+    color: var(--nas-text-muted);
 }
 
 input[name=addDomains] {
-    position:relative;
+    position: relative;
 }
 
 /* Table styles */
-table{
+table {
     border-collapse: collapse;
-    font-size: 12px;
+    font-size: 13px;
     margin-bottom: 1em;
 }
 
 tr.row0 {
-    background-color: #f0f0f0;
+    background-color: var(--nas-surface);
 }
 
 tr.row1 {
     background-color: white;
 }
 
-tr.row0  td, th{
+tr.row0  td, th {
     border: 1px solid white;
 }
 
-tr.row1  td, #system_state_table tr td{
-    border: 1px solid #f0f0f0;
+tr.row1  td, #system_state_table tr td {
+    border: 1px solid #edf0f3;
 }
 
-tr.row1  td:first-child, #system_state_table tr td:first-child{
+tr.row1  td:first-child, #system_state_table tr td:first-child {
     border-left: 0px;
 }
 
-tr.row1  td:last-child, #system_state_table tr td:last-child{
+tr.row1  td:last-child, #system_state_table tr td:last-child {
     border-right: 0px;
 }
 
-th{
-    background-color: #b5d0eb;
-    font-size: 14px;
+tr.row0:hover, tr.row1:hover {
+    background-color: var(--nas-row-hover);
+}
+
+th {
+    background-color: var(--nas-th);
+    border-bottom: 2px solid #c3d4e5;
+    color: var(--nas-heading);
+    font-size: 13px;
+    font-weight: 600;
     padding: 0.5em 10px;
 }
 
@@ -174,21 +311,21 @@ td {
 }
 
 /* Table special case styles */
-#main_table, .selection_table  {
-    width:100%;
+#main_table, .selection_table {
+    width: 100%;
 }
 
 .selection_table th {
     text-align: left;
 }
 
-#main_table > tbody > tr > td{
+#main_table > tbody > tr > td {
     border: 0;
     padding: 20px;
 }
 
-#main_table > tbody > tr > td:last-child{
-    padding: 0 20px 0 20px;
+#main_table > tbody > tr > td:last-child {
+    padding: 0 24px 0 24px;
 }
 
 table.selection_table, table#system_state_table {
@@ -196,16 +333,16 @@ table.selection_table, table#system_state_table {
 }
 
 /* Going for 3 successive colored rows because this patterne is used in all other tables in the Netarchive Suite */
-#system_state_table tr:nth-child(6n + 2), #system_state_table tr:nth-child(6n + 3), #system_state_table tr:nth-child(6n + 4){
-    background-color: #f0f0f0;
+#system_state_table tr:nth-child(6n + 2), #system_state_table tr:nth-child(6n + 3), #system_state_table tr:nth-child(6n + 4) {
+    background-color: var(--nas-surface);
 }
 
-#system_state_table tr:nth-child(6n + 2) td, #system_state_table tr:nth-child(6n + 3) td, #system_state_table tr:nth-child(6n + 4) td{
+#system_state_table tr:nth-child(6n + 2) td, #system_state_table tr:nth-child(6n + 3) td, #system_state_table tr:nth-child(6n + 4) td {
     border: 1px solid white;
 }
 
 /* Overwriting inline stylesheet for templates */
-table[id="templates"]{
+table[id="templates"] {
     margin-top: 1em;
 }
 
@@ -215,52 +352,66 @@ table table[id="templates"] tr.light td, table table[id="templates"] tr.dark td 
 }
 
 table table[id="templates"] tr.dark td {
-    background-color: white; /*#dde4e9;*/
-    border: 1px solid #f0f0f0;
+    background-color: white;
+    border: 1px solid #edf0f3;
 }
 
 table table[id="templates"] tr.light td { /* Many selectors to overwrite inline style */
-    background-color: #f0f0f0; /*#eaf1f6;*/
+    background-color: var(--nas-surface);
 }
 
 table table[id="templates"] td a {
-    color: #336699;
+    color: var(--nas-link);
 }
 
-table table[id="templates"] tr td:first-child{
+table table[id="templates"] tr td:first-child {
     border-left: 0px;
 }
 
-table table[id="templates"] tr td:last-child{
+table table[id="templates"] tr td:last-child {
     border-right: 0px;
 }
 
 /* Menu styles */
-td#menu, table#menu_table{
-    background-color: #f0f0f0;
+td#menu, table#menu_table {
+    background-color: var(--nas-surface);
     width: 22em;
 }
 
-table#menu_table td{
+td#menu {
+    border-right: 1px solid var(--nas-border);
+}
+
+table#menu_table td {
     border: 0;
     padding: 0;
 }
 
-table#menu_table a{
+table#menu_table a {
     display: inline-block;
+    font-size: 14px;
     padding: .2em 0;
 }
 
+table#menu_table a b {
+    color: var(--nas-heading);
+    font-weight: 600;
+}
+
 .sidebarHeader {
-    font-family: sans-serif;
-    font-size: 18pt;
-    color: black;
+    color: var(--nas-text);
+    font-size: 22px;
     line-height: 54px;
     margin-bottom: .5em;
     margin-top: .2em;
 }
 
+table#menu_table a.sidebarHeader {
+    font-size: 22px;
+}
+
 .sidebarHeader:hover {
+    color: var(--nas-text);
     text-decoration: none;
 }
 
@@ -269,91 +420,108 @@ table#menu_table a{
 }
 
 /* Logo */
-#main_table > tbody > tr > td > a > img{
+#main_table > tbody > tr > td > a > img {
     margin-top: 2em;
 }
 
 /* Language bar styles */
-.languagelinks{
+.languagelinks {
     margin-right: -20px;
-    padding-top: .2em;
+    padding-top: .3em;
     text-align: right;
 }
 
-.languagelinks a{
-    border-right: 1px solid #ccc;
-    color: #666;
+.languagelinks a {
+    border-right: 1px solid var(--nas-border);
+    color: var(--nas-text-muted);
     display: inline-block;
     font-size: 12px;
-    padding: .1em 0.4em .1em .2em;
+    padding: .1em 0.5em .1em .3em;
 }
 
-.languagelinks a:last-child{
+.languagelinks a:hover {
+    color: var(--nas-link-hover);
+}
+
+.languagelinks a:last-child {
     border-right: 0px;
 }
 
 /* Special case styles */
-.edit_box{
-    border: 1px solid #D4ECFB;
-    padding: 0 1em;
+.edit_box {
+    background-color: #fafbfd;
+    border: 1px solid #d6e2ee;
+    border-radius: 4px;
+    padding: 0 1em .5em;
 }
 
-#error_message, #message{
-    background-color:#ffffcc;
-    font-size: 16px;
-    border: 1px solid black;
-    padding: 1em;
+#error_message, #message {
+    background-color: #fdf8e3;
+    border: 1px solid #ecdb98;
+    border-left: 4px solid #d8b23e;
+    border-radius: 3px;
+    color: #4a3f12;
+    font-size: 14px;
+    margin: .75em 0;
+    padding: .75em 1em;
 }
 
-#message a{
-    font-size: 14pt;
+#error_message {
+    background-color: #fbefed;
+    border-color: #ebc2bc;
+    border-left-color: #c0392b;
+    color: #6e1d14;
+}
+
+#message a, #error_message a {
+    font-weight: 600;
 }
 
 form.inlineform {
     display: inline;
-    font-size: 12pt;
-    border-style:none;
+    border-style: none;
 }
 
-form h4{ /* Statuspage with no header */
+form h4 { /* Statuspage with no header */
     font-weight: normal;
     margin-top: 2em;
 }
 
-form h4 select[name="JOB_STATUS"]{ /* Statuspage top select */
+form h4 select[name="JOB_STATUS"] { /* Statuspage top select */
     margin-bottom: 1em;
     vertical-align: top;
 }
 
-#configuration input, #configuration textarea{
+#configuration input, #configuration textarea {
     margin-bottom: 1em;
 }
 
 /* Footer styles */
 .systeminfo {
-    background-color: #f0f0f0;
-    color: #f04e23; /*#666;*/
+    background-color: var(--nas-surface);
+    border-top: 1px solid var(--nas-border);
+    color: var(--nas-accent-text);
     font-size: 12px;
     margin-top: 2em;
-    padding: .2em 20px;
+    padding: .5em 20px;
     text-align: center;
 }
 
 /* only in history-gui */
 .selection_table .harvestHeader {
     text-align: center;
-    background-color: #cce1f4;
-    font-size:14px;
-    font-weight:bold;
+    background-color: var(--nas-th-group);
+    font-size: 14px;
+    font-weight: 600;
 }
 
-.selection_table .spacerRowSmall td{
+.selection_table .spacerRowSmall td {
     font-size: 50%; /* To minimize height of these empty rows */
     padding: 0;
 }
 
 .crawlerHost a:link {
-    font-weight:bold;
+    font-weight: 600;
 }
 
 .crawlerhost a:visited {
