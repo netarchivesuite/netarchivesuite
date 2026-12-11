@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,16 +22,15 @@
  */
 package dk.netarkivet.harvester.datamodel;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import org.junit.jupiter.api.Test;
 
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
 
-import org.junit.Test;
-
-import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * Tests a monthly frequency.
@@ -43,8 +42,8 @@ public class MonthlyFrequencyTester {
     @Test
     public void testTimeunitIsMonthly() {
         MonthlyFrequency freq = new MonthlyFrequency(20);
-        assertEquals("Timeunit must be monthly.", freq.ordinal(), TimeUnit.MONTHLY.ordinal());
-        assertEquals("Check TimeUnit monthly", TimeUnit.MONTHLY, TimeUnit.fromOrdinal(TimeUnit.MONTHLY.ordinal()));
+        assertEquals(freq.ordinal(), TimeUnit.MONTHLY.ordinal(), "Timeunit must be monthly.");
+        assertEquals(TimeUnit.MONTHLY, TimeUnit.fromOrdinal(TimeUnit.MONTHLY.ordinal()), "Check TimeUnit monthly");
     }
 
     /**
@@ -59,7 +58,7 @@ public class MonthlyFrequencyTester {
         cal.set(2005, Calendar.AUGUST, 25, 22, 42);
         Date d1 = cal.getTime();
         Date d2 = freq.getFirstEvent(d1);
-        assertEquals("First event should happen at once.", d1, d2);
+        assertEquals(d1, d2, "First event should happen at once.");
     }
 
     /**
@@ -77,7 +76,7 @@ public class MonthlyFrequencyTester {
         cal.add(Calendar.DAY_OF_YEAR, ((31 + 5) - (25 + 1)));
         Date d3 = cal.getTime();
         Date d2 = freq.getFirstEvent(d1);
-        assertEquals("First event should happen on the 5th day, on the 22nd minute of the 4th hour.", d3, d2);
+        assertEquals(d3, d2, "First event should happen on the 5th day, on the 22nd minute of the 4th hour.");
     }
 
     /**
@@ -93,7 +92,7 @@ public class MonthlyFrequencyTester {
         cal.add(Calendar.MONTH, 4);
         Date d3 = cal.getTime();
         Date d4 = freq.getNextEvent(d1);
-        assertEquals("Second event should happen four months later", d3, d4);
+        assertEquals(d3, d4, "Second event should happen four months later");
     }
 
     /**
@@ -112,8 +111,8 @@ public class MonthlyFrequencyTester {
         cal.add(Calendar.DATE, ((31 + 5) - (25 + 1)));
         Date d3 = cal.getTime();
         Date d4 = freq.getNextEvent(d1);
-        assertEquals("Second event should happen four months later, on 5th day, on the 23rd minute of the 5th hour",
-                d3, d4);
+        assertEquals(
+                d3, d4, "Second event should happen four months later, on 5th day, on the 23rd minute of the 5th hour");
     }
 
     /**
@@ -130,7 +129,7 @@ public class MonthlyFrequencyTester {
         Calendar cal2 = new GregorianCalendar(2005, Calendar.DECEMBER, 5, 5, 23);
         Date d3 = cal2.getTime();
         Date d4 = freq.getNextEvent(d1);
-        assertEquals("Second event should happen four months later", d3, d4);
+        assertEquals(d3, d4, "Second event should happen four months later");
     }
 
     /**
@@ -149,11 +148,11 @@ public class MonthlyFrequencyTester {
         Calendar cal3 = new GregorianCalendar(2005, Calendar.MARCH, 31, 12, 0);
         Date d3 = cal3.getTime();
         Date d4 = freq.getFirstEvent(d1);
-        assertEquals("First event should happen 31st jan", d1, d4);
+        assertEquals(d1, d4, "First event should happen 31st jan");
         Date d5 = freq.getNextEvent(d4);
-        assertEquals("Second event should happen 29th of feb", d2, d5);
+        assertEquals(d2, d5, "Second event should happen 29th of feb");
         Date d6 = freq.getNextEvent(d5);
-        assertEquals("Third event should happen 31st of mar", d3, d6);
+        assertEquals(d3, d6, "Third event should happen 31st of mar");
     }
 
     /**
@@ -172,11 +171,11 @@ public class MonthlyFrequencyTester {
         Calendar cal3 = new GregorianCalendar(2004, Calendar.MARCH, 29, 12, 0);
         Date d3 = cal3.getTime();
         Date d4 = freq.getFirstEvent(d1);
-        assertEquals("First event should happen 31st jan", d1, d4);
+        assertEquals(d1, d4, "First event should happen 31st jan");
         Date d5 = freq.getNextEvent(d4);
-        assertEquals("Second event should happen 29th of feb", d2, d5);
+        assertEquals(d2, d5, "Second event should happen 29th of feb");
         Date d6 = freq.getNextEvent(d5);
-        assertEquals("Third event should happen 31st of mar", d3, d6);
+        assertEquals(d3, d6, "Third event should happen 31st of mar");
     }
 
     /**
@@ -197,11 +196,11 @@ public class MonthlyFrequencyTester {
         Calendar cal3 = new GregorianCalendar(2005, Calendar.MARCH, 31, 12, 0);
         Date d3 = cal3.getTime();
         Date d4 = freq.getFirstEvent(d);
-        assertEquals("First event should happen 31st jan", d1, d4);
+        assertEquals(d1, d4, "First event should happen 31st jan");
         Date d5 = freq.getNextEvent(d4);
-        assertEquals("Second event should happen 29th of feb", d2, d5);
+        assertEquals(d2, d5, "Second event should happen 29th of feb");
         Date d6 = freq.getNextEvent(d5);
-        assertEquals("Third event should happen 31st of mar", d3, d6);
+        assertEquals(d3, d6, "Third event should happen 31st of mar");
     }
 
     /**

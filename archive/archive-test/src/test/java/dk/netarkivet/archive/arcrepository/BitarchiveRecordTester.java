@@ -2,46 +2,25 @@
  * #%L
  * Netarchivesuite - archive - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
  * #L%
  */
 package dk.netarkivet.archive.arcrepository;
-
-import static org.junit.Assert.assertEquals;
-
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.io.OutputStream;
-
-import org.archive.io.arc.ARCReader;
-import org.archive.io.arc.ARCReaderFactory;
-import org.archive.io.arc.ARCRecord;
-import org.archive.io.warc.WARCReader;
-import org.archive.io.warc.WARCReaderFactory;
-import org.archive.io.warc.WARCRecord;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 import dk.netarkivet.common.CommonSettings;
 import dk.netarkivet.common.distribute.arcrepository.BitarchiveRecord;
@@ -50,10 +29,23 @@ import dk.netarkivet.common.utils.Settings;
 import dk.netarkivet.common.utils.StreamUtils;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
 import dk.netarkivet.testutils.preconfigured.UseTestRemoteFile;
+import org.archive.io.arc.ARCReader;
+import org.archive.io.arc.ARCReaderFactory;
+import org.archive.io.arc.ARCRecord;
+import org.archive.io.warc.WARCReader;
+import org.archive.io.warc.WARCReaderFactory;
+import org.archive.io.warc.WARCRecord;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.*;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class BitarchiveRecordTester {
-    private UseTestRemoteFile utrf = new UseTestRemoteFile();
     ReloadSettings rs = new ReloadSettings();
+    private UseTestRemoteFile utrf = new UseTestRemoteFile();
     private File testFile = new File(TestInfo.DISTRIBUTE_ARCREPOSITORY_ORIGINALS_DIR,
             "3-3-20070119143010-00000-sb-test-har-001.statsbiblioteket.dk.arc");
     /**
@@ -84,17 +76,17 @@ public class BitarchiveRecordTester {
      */
     private long bigWarcRecordOffset = 100262;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         rs.setUp();
         utrf.setUp();
         Settings.set(CommonSettings.BITARCHIVE_LIMIT_FOR_RECORD_DATATRANSFER_IN_FILE, "10000");
         TestInfo.DISTRIBUTE_ARCREPOSITORY_WORKING_DIR.mkdir();
         Settings.set(CommonSettings.DIR_COMMONTEMPDIR,
-        		TestInfo.DISTRIBUTE_ARCREPOSITORY_WORKING_DIR.getAbsolutePath());
+                TestInfo.DISTRIBUTE_ARCREPOSITORY_WORKING_DIR.getAbsolutePath());
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         utrf.tearDown();
         FileUtils.removeRecursively(TestInfo.DISTRIBUTE_ARCREPOSITORY_WORKING_DIR);
@@ -113,7 +105,7 @@ public class BitarchiveRecordTester {
         ARCRecord record = (ARCRecord) ar.get(2001); // record representing record of size 9471 bytes
         BitarchiveRecord br = new BitarchiveRecord(record, f.getName());
         byte[] contents = StreamUtils.inputStreamToBytes(br.getData(), (int) br.getLength());
-        assertEquals("Should have same length", contents.length, br.getLength());
+        assertEquals(contents.length, br.getLength(), "Should have same length");
 
         // getData(outputStream)
         ar = ARCReaderFactory.get(f);
@@ -123,7 +115,7 @@ public class BitarchiveRecordTester {
         f = new File(TestInfo.DISTRIBUTE_ARCREPOSITORY_WORKING_DIR, "BitarchiveRecordGetData");
         OutputStream os = new FileOutputStream(f);
         br.getData(os);
-        assertEquals("Output file should have same length as record length", f.length(), br.getLength());
+        assertEquals(f.length(), br.getLength(), "Output file should have same length as record length");
         f.delete();
     }
 
@@ -141,7 +133,7 @@ public class BitarchiveRecordTester {
         BitarchiveRecord br = new BitarchiveRecord(record, f.getName());
 
         byte[] contents = StreamUtils.inputStreamToBytes(br.getData(), (int) br.getLength());
-        assertEquals("Should have same length", contents.length, br.getLength());
+        assertEquals(contents.length, br.getLength(), "Should have same length");
 
         // getData(outputStream)
         ar = WARCReaderFactory.get(f);
@@ -152,7 +144,7 @@ public class BitarchiveRecordTester {
         OutputStream os = new FileOutputStream(f);
         br.getData(os);
         // assertFalse("Failed: " + FileUtils.readFile(f), true);
-        assertEquals("Output file should have same length as record length", f.length(), br.getLength());
+        assertEquals(f.length(), br.getLength(), "Output file should have same length as record length");
 
         f.delete();
     }
@@ -169,7 +161,7 @@ public class BitarchiveRecordTester {
         ARCRecord record = (ARCRecord) ar.get(11563); // record representing record of size 395390 bytes
         BitarchiveRecord br = new BitarchiveRecord(record, f.getName());
         byte[] contents = StreamUtils.inputStreamToBytes(br.getData(), (int) br.getLength());
-        assertEquals("Should have same length: ", contents.length, br.getLength());
+        assertEquals(contents.length, br.getLength(), "Should have same length: ");
 
         // getData(outputStream)
         ar = ARCReaderFactory.get(f);
@@ -179,7 +171,7 @@ public class BitarchiveRecordTester {
         f = new File(TestInfo.DISTRIBUTE_ARCREPOSITORY_WORKING_DIR, "BitarchiveRecordGetData");
         OutputStream os = new FileOutputStream(f);
         br.getData(os);
-        assertEquals("Output file should have same length as record length", f.length(), br.getLength());
+        assertEquals(f.length(), br.getLength(), "Output file should have same length as record length");
         f.delete();
     }
 
@@ -195,7 +187,7 @@ public class BitarchiveRecordTester {
         WARCRecord record = (WARCRecord) ar.get(bigWarcRecordOffset);
         BitarchiveRecord br = new BitarchiveRecord(record, f.getName());
         byte[] contents = StreamUtils.inputStreamToBytes(br.getData(), (int) br.getLength());
-        assertEquals("Should have same length: ", contents.length, br.getLength());
+        assertEquals(contents.length, br.getLength(), "Should have same length: ");
 
         // getData(outputStream)
         ar = WARCReaderFactory.get(f);
@@ -205,7 +197,7 @@ public class BitarchiveRecordTester {
         f = new File(TestInfo.DISTRIBUTE_ARCREPOSITORY_WORKING_DIR, "BitarchiveRecordGetData");
         OutputStream os = new FileOutputStream(f);
         br.getData(os);
-        assertEquals("Output file should have same length as record length", f.length(), br.getLength());
+        assertEquals(f.length(), br.getLength(), "Output file should have same length as record length");
         f.delete();
     }
 
@@ -232,10 +224,10 @@ public class BitarchiveRecordTester {
         f = new File(TestInfo.DISTRIBUTE_ARCREPOSITORY_WORKING_DIR, "BitarchiveRecordGetData");
         OutputStream os = new FileOutputStream(f);
         brCopy.getData(os);
-        assertEquals("Output file should have same length as record length", f.length(), br.getLength());
+        assertEquals(f.length(), br.getLength(), "Output file should have same length as record length");
 
         // finally, compare their states
-        assertEquals("After serialization, their state is different", relevantState(br), relevantState(brCopy));
+        assertEquals(relevantState(br), relevantState(brCopy), "After serialization, their state is different");
     }
 
     private String relevantState(BitarchiveRecord br) {

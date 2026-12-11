@@ -1,21 +1,20 @@
 package dk.netarkivet.systemtest;
 
 //import org.junit.Assert;
+
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-//import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.htmlunit.HtmlUnitDriver;
 
-import java.io.File;
 import java.util.List;
 import java.util.Set;
 
-import com.gargoylesoftware.htmlunit.BrowserVersion;
+//import org.openqa.selenium.chrome.ChromeDriver;
 
-public class SeleniumSession<U extends WebDriver & JavascriptExecutor> implements AutoCloseable,WebDriver,JavascriptExecutor {
+public class SeleniumSession<U extends WebDriver & JavascriptExecutor> implements AutoCloseable, WebDriver, JavascriptExecutor {
 
     public final U driver;
 
@@ -34,7 +33,7 @@ public class SeleniumSession<U extends WebDriver & JavascriptExecutor> implement
 
     //Not currently used, but can be commented in easily, if we need to test on a system not using chrome.
     private U firefoxDriver() {
-        return (U)new FirefoxDriver();
+        return (U) new FirefoxDriver();
     }
 
     private U htmlUnitDriver() {
@@ -47,16 +46,10 @@ public class SeleniumSession<U extends WebDriver & JavascriptExecutor> implement
         };*/
         return (U) new HtmlUnitDriver();
 
-/*    private U chromeDriver() {
-        String driverString = "/usr/lib/chromium-browser/chromedriver";
-        System.setProperty("webdriver.chrome.driver", driverString);
-        Assert.assertTrue("Chromedriver '"+driverString+"' does not exist",new File(driverString).exists());
-        return  (U) new ChromeDriver();
-    }*/
     }
 
     @Override
-    public void close()  {
+    public void close() {
         driver.close();
     }
 
@@ -131,6 +124,8 @@ public class SeleniumSession<U extends WebDriver & JavascriptExecutor> implement
         return driver.executeAsyncScript(s, objects);
     }
 
-    public void setJavascriptEnabled(boolean b) {((HtmlUnitDriver) driver).setJavascriptEnabled(b);}
+    public void setJavascriptEnabled(boolean b) {
+        ((HtmlUnitDriver) driver).setJavascriptEnabled(b);
+    }
 
 }

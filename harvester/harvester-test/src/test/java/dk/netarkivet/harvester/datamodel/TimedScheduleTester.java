@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -26,19 +26,14 @@ package dk.netarkivet.harvester.datamodel;
  * Tests a timed schedule
  */
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import org.junit.jupiter.api.Test;
 
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
 
-import org.junit.Test;
-
-import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class TimedScheduleTester {
 
@@ -53,7 +48,7 @@ public class TimedScheduleTester {
         Schedule sched = Schedule.getInstance(null, cal2.getTime(), new MonthlyFrequency(12), "Tilykke", "med");
         int totalCount = 0;
         Date first = sched.getFirstEvent(cal.getTime());
-        assertNotNull("Should have non-null first time", first);
+        assertNotNull(first, "Should have non-null first time");
         if (first != null) {
             totalCount++;
         }
@@ -64,7 +59,7 @@ public class TimedScheduleTester {
                 totalCount++;
             }
         }
-        assertEquals("Should have scheduled 5 times", 5, totalCount);
+        assertEquals(5, totalCount, "Should have scheduled 5 times");
     }
 
     /**
@@ -76,11 +71,11 @@ public class TimedScheduleTester {
         Schedule sched = Schedule.getInstance(cal.getTime(), null, new MonthlyFrequency(12), "Half flag",
                 "In rememberance of the German occupation");
         Date first = sched.getFirstEvent(cal.getTime());
-        assertNotNull("First date should not be null", first);
+        assertNotNull(first, "First date should not be null");
         for (int i = 0; i < 10; i++) {
             cal.add(Calendar.MONTH, 12);
             Date next = sched.getNextEvent(cal.getTime(), 0);
-            assertNotNull("Next date should never be null", next);
+            assertNotNull(next, "Next date should never be null");
         }
     }
 
@@ -96,15 +91,15 @@ public class TimedScheduleTester {
         Calendar cal2 = new GregorianCalendar(1943, Calendar.APRIL, 9, 9, 29);
         Schedule sched = Schedule.getInstance(cal.getTime(), cal2.getTime(), new MonthlyFrequency(12), "Half flag",
                 "In rememberance of the German occupation");
-        assertTrue("Schedule should be timed", sched instanceof TimedSchedule);
+        assertInstanceOf(TimedSchedule.class, sched, "Schedule should be timed");
         Date next = sched.getNextEvent(cal.getTime(), 1);
         cal.add(Calendar.MONTH, 12);
-        assertEquals("Second event must happen next year.", cal.getTime(), next);
+        assertEquals(cal.getTime(), next, "Second event must happen next year.");
         next = sched.getNextEvent(cal.getTime(), 2);
         cal.add(Calendar.MONTH, 12);
-        assertEquals("Third event must happen year after.", cal.getTime(), next);
+        assertEquals(cal.getTime(), next, "Third event must happen year after.");
         next = sched.getNextEvent(cal.getTime(), 3);
-        assertNull("Fourth event should not happen.", next);
+        assertNull(next, "Fourth event should not happen.");
     }
 
     /**
@@ -119,17 +114,17 @@ public class TimedScheduleTester {
         Calendar cal2 = new GregorianCalendar(1943, Calendar.APRIL, 9, 11, 59);
         Schedule sched = Schedule.getInstance(cal.getTime(), cal2.getTime(), new MonthlyFrequency(12, 9, 12, 0),
                 "Full flag", "In rememberance of the German occupation");
-        assertTrue("Schedule should be timed", sched instanceof TimedSchedule);
+        assertInstanceOf(TimedSchedule.class, sched, "Schedule should be timed");
         Date next = sched.getNextEvent(cal.getTime(), 1);
         cal.set(Calendar.HOUR, 12);
         cal.set(Calendar.MINUTE, 00);
         cal.add(Calendar.MONTH, 12);
-        assertEquals("Second event must happen next year.", cal.getTime(), next);
+        assertEquals(cal.getTime(), next, "Second event must happen next year.");
         next = sched.getNextEvent(cal.getTime(), 2);
         cal.add(Calendar.MONTH, 12);
-        assertEquals("Third event must happen year after.", cal.getTime(), next);
+        assertEquals(cal.getTime(), next, "Third event must happen year after.");
         next = sched.getNextEvent(cal.getTime(), 3);
-        assertNull("Fourth event should not happen.", next);
+        assertNull(next, "Fourth event should not happen.");
     }
 
     /**
@@ -143,7 +138,7 @@ public class TimedScheduleTester {
         Calendar cal2 = new GregorianCalendar(1943, Calendar.APRIL, 9, 9, 29);
         Schedule sched = Schedule.getInstance(cal.getTime(), cal2.getTime(), new MonthlyFrequency(12, 9, 12, 0),
                 "Full flag", "In rememberance of the German occupation");
-        assertTrue("Schedule should be timed", sched instanceof TimedSchedule);
+        assertInstanceOf(TimedSchedule.class, sched, "Schedule should be timed");
         try {
             sched.getNextEvent(cal2.getTime(), -1);
             fail("Expected argument not valid on negative argument");

@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,24 +22,22 @@
  */
 package dk.netarkivet.harvester.datamodel;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import dk.netarkivet.common.utils.XmlUtils;
+import dk.netarkivet.harvester.harvesting.report.Heritrix1Constants;
+import org.dom4j.Document;
+import org.dom4j.DocumentFactory;
+import org.dom4j.Node;
+import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.util.List;
 
-import org.dom4j.Document;
-import org.dom4j.DocumentFactory;
-import org.dom4j.Node;
-import org.junit.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
-import dk.netarkivet.common.exceptions.ArgumentNotValid;
-import dk.netarkivet.common.utils.XmlUtils;
-import dk.netarkivet.harvester.harvesting.report.Heritrix1Constants;
-
-/** Testclass for class HeritrixTemplate. */
+/**
+ * Testclass for class HeritrixTemplate.
+ */
 @SuppressWarnings({"unchecked"})
 public class HeritrixTemplateTester {
 
@@ -69,7 +67,7 @@ public class HeritrixTemplateTester {
             fail("ArgumentNotValid exception not expected with verify set to false: " + e);
         }
 
-        Object[][] orderXmls = { {"default_orderxml.xml", new Callback() {
+        Object[][] orderXmls = {{"default_orderxml.xml", new Callback() {
             @Override
             public void check(File f) {
                 checkArcValues(f);
@@ -94,14 +92,10 @@ public class HeritrixTemplateTester {
         doc = XmlUtils.getXmlDoc(f);
         try {
             H1HeritrixTemplate ht = new H1HeritrixTemplate(doc, true);
-            assertFalse("HeritrixTemplate should be missing a write processor", ht.isVerified());
+            assertFalse(ht.isVerified(), "HeritrixTemplate should be missing a write processor");
         } catch (ArgumentNotValid e) {
             // expected
         }
-    }
-
-    private interface Callback {
-        public void check(File f);
     }
 
     private void checkHeritrixTemplate(String orderXmlFilename, Callback callback) {
@@ -196,37 +190,41 @@ public class HeritrixTemplateTester {
             try {
                 XmlUtils.setNode(doc, xpath, value);
                 H1HeritrixTemplate ht = new H1HeritrixTemplate(doc, true);
-                assertFalse(msg + ": '" + value + "' should not be legal", ht.isVerified());
+                assertFalse(ht.isVerified(), msg + ": '" + value + "' should not be legal");
             } catch (ArgumentNotValid e) {
                 // expected
             }
         }
     }
 
-    /** Check that the given values are legal in the xpath given. */
+    /**
+     * Check that the given values are legal in the xpath given.
+     */
     private void checkLegalValues(String msg, Document doc, String xpath, String... values) {
         for (String value : values) {
             try {
                 XmlUtils.setNode(doc, xpath, value);
                 H1HeritrixTemplate ht = new H1HeritrixTemplate(doc, true);
-                assertTrue(msg + ": '" + value + "' should be legal", ht.isVerified());
+                assertTrue(ht.isVerified(), msg + ": '" + value + "' should be legal");
             } catch (ArgumentNotValid e) {
                 fail(msg + ": '" + value + "' should be legal: " + e);
             }
         }
     }
 
-    /** Test methods getTemplate(), isVerified(). */
+    /**
+     * Test methods getTemplate(), isVerified().
+     */
     @Test
     public void testIsVerified() {
         File f = new File(TestInfo.TOPDATADIR, "default_orderxml.xml");
         Document doc = XmlUtils.getXmlDoc(f);
         H1HeritrixTemplate ht = new H1HeritrixTemplate(doc);
-        assertTrue("Should be true", ht.isVerified());
+        assertTrue(ht.isVerified(), "Should be true");
         ht = new H1HeritrixTemplate(doc, true);
-        assertTrue("Should be true", ht.isVerified());
+        assertTrue(ht.isVerified(), "Should be true");
         ht = new H1HeritrixTemplate(doc, false);
-        assertFalse("Should be false", ht.isVerified());
+        assertFalse(ht.isVerified(), "Should be false");
     }
 
     @Test
@@ -235,9 +233,9 @@ public class HeritrixTemplateTester {
         Document doc = XmlUtils.getXmlDoc(f);
         H1HeritrixTemplate ht = new H1HeritrixTemplate(doc);
         Document doc1 = ht.getTemplate();
-        assertEquals("should have equal contents", doc1.asXML(), doc.asXML());
+        assertEquals(doc1.asXML(), doc.asXML(), "should have equal contents");
         String templateAsXML = ht.getXML();
-        assertEquals("should have equal contents", templateAsXML, doc.asXML());
+        assertEquals(templateAsXML, doc.asXML(), "should have equal contents");
     }
 
     @Test
@@ -245,11 +243,11 @@ public class HeritrixTemplateTester {
         File f = new File(TestInfo.TOPDATADIR, "default_orderxml.xml");
         Document doc = XmlUtils.getXmlDoc(f);
         String xpath = "/crawl-order/controller/newObject[@name='scope']"
-        		+ "[@class='" + Heritrix1Constants.DECIDINGSCOPE_CLASSNAME + "']";
+                + "[@class='" + Heritrix1Constants.DECIDINGSCOPE_CLASSNAME + "']";
         Node node = doc.selectSingleNode(xpath);
-        assertTrue("DecidingScope not found in order.xml", node != null);
+        assertTrue(node != null, "DecidingScope not found in order.xml");
         H1HeritrixTemplate ht = new H1HeritrixTemplate(doc);
-        assertTrue("Order not verified", ht.isVerified());
+        assertTrue(ht.isVerified(), "Order not verified");
     }
 
     @Test
@@ -260,5 +258,9 @@ public class HeritrixTemplateTester {
         File fwarc = new File(TestInfo.TOPDATADIR, "default_orderxml_warc.xml");
         ht = HeritrixTemplate.read(fwarc);
         ht.setArchiveFormat("warc");
+    }
+
+    private interface Callback {
+        public void check(File f);
     }
 }

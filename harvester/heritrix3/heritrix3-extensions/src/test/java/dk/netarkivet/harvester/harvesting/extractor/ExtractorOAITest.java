@@ -22,7 +22,7 @@
  */
 package dk.netarkivet.harvester.harvesting.extractor;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.io.IOException;
@@ -37,7 +37,7 @@ import org.archive.modules.extractor.Extractor;
 import org.archive.net.UURIFactory;
 import org.archive.util.Recorder;
 //import org.archive.util.HttpRecorder;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings({"serial"})
 public class ExtractorOAITest {

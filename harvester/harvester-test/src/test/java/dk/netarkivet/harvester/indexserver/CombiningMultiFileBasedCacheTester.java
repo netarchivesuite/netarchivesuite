@@ -22,8 +22,8 @@
  */
 package dk.netarkivet.harvester.indexserver;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.io.IOException;
@@ -35,9 +35,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.common.exceptions.IOFailure;
 
@@ -46,12 +46,12 @@ import dk.netarkivet.common.exceptions.IOFailure;
  */
 public class CombiningMultiFileBasedCacheTester extends CacheTestCase {
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         super.tearDown();
     }
@@ -101,7 +101,7 @@ public class CombiningMultiFileBasedCacheTester extends CacheTestCase {
         // Should not call combine again if file still exists.
         combined.clear();
         checkContainsExactly("Should get two elements for existing cache", list(1, 4), cache.cache(ids));
-        assertTrue("Should have nothing now", combined.isEmpty());
+        assertTrue(combined.isEmpty(), "Should have nothing now");
 
         // If asking for a set with an ungettable file, combine should not
         // be called on the full set, but on the existing subset.
@@ -110,13 +110,13 @@ public class CombiningMultiFileBasedCacheTester extends CacheTestCase {
         rawgotten.clear();
         checkContainsExactly("Should only get the existing element", list(1), cache.cache(ids));
         checkContainsExactly("Should have asked for both elements", list(1, 5), rawgotten);
-        assertEquals("Should not have called combine when parts were missing", 0, combined.size());
+        assertEquals( 0, combined.size(),"Should not have called combine when parts were missing");
     }
 
     static <T> void checkContainsExactly(String msg, Collection<T> wanted, Collection<T> gotten) {
-        assertEquals(msg + ": Sizes must be equal", wanted.size(), gotten.size());
+        assertEquals( wanted.size(), gotten.size(),msg + ": Sizes must be equal");
         for (T x : wanted) {
-            assertTrue(msg + ": Should have element " + x, gotten.contains(x));
+            assertTrue(gotten.contains(x), msg + ": Should have element " + x);
         }
     }
 

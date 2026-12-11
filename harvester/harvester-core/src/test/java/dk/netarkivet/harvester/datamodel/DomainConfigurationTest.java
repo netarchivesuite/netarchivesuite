@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -29,16 +29,14 @@ import dk.netarkivet.harvester.datamodel.eav.ContentAttrType_Generic;
 import dk.netarkivet.harvester.datamodel.eav.ContentAttribute_Generic;
 import dk.netarkivet.harvester.datamodel.eav.EAV;
 import dk.netarkivet.harvester.test.utils.OrderXmlBuilder;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.GregorianCalendar;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -57,232 +55,6 @@ public class DomainConfigurationTest {
     public static final Password PASSWORD = new Password(PASSWORD_NAME, PASSWORD_COMMENT, PASSWORD_PASSWORD_DOMAIN,
             PASSWORD_REALM, PASSWORD_USERNAME, PASSWORD_PASSWORD);
 
-    @Test
-    public void testMaxBytes() {
-        DomainConfiguration newcfg = createDefaultDomainConfiguration();
-        assertEquals("maxBytes should start out at default value", Constants.DEFAULT_MAX_BYTES, newcfg.getMaxBytes());
-
-        final int maxBytes = 201 * 1024 * 1024;
-        newcfg.setMaxBytes(maxBytes);
-        assertEquals("maxBytes should reflect newly set value", maxBytes, newcfg.getMaxBytes());
-    }
-
-
-    @Test
-    public void testAddPassword() {
-        DomainConfiguration conf = createDefaultDomainConfiguration();
-        Domain domain = mock(Domain.class);
-        when(domain.getPassword(PASSWORD.getName())).thenReturn(PASSWORD);
-        conf.addPassword(domain, PASSWORD);
-        assertTrue("Configuration uses password", conf.usesPassword(PASSWORD_NAME));
-    }
-
-    @Test
-    public void testRemovePassword() {
-        DomainConfiguration conf = createDefaultDomainConfiguration();
-        Domain domain = mock(Domain.class);
-        when(domain.getPassword(PASSWORD.getName())).thenReturn(PASSWORD);
-        conf.addPassword(domain, PASSWORD);
-        conf.removePassword(PASSWORD_NAME);
-        assertFalse("Configuration should have password removed", conf.usesPassword(PASSWORD_NAME));
-    }
-
-    @Test(expected = UnknownID.class)
-    public void testRemoveUnusedPassword() {
-        DomainConfiguration conf = createDefaultDomainConfiguration();
-        conf.removePassword(PASSWORD_NAME);
-    }
-
-    @Test (expected = PermissionDenied.class)
-    public void testAddPasswordInconsistentName() {
-        DomainConfiguration conf = createDefaultDomainConfiguration();
-        Domain domain = mock(Domain.class);
-        when(domain.getPassword(anyString())).thenReturn(PASSWORD);
-        conf.addPassword(domain, new Password("Other name", PASSWORD_COMMENT,
-                PASSWORD_PASSWORD_DOMAIN, PASSWORD_REALM, PASSWORD_USERNAME,
-                PASSWORD_PASSWORD));
-        assertTrue("Configuration uses password", conf.usesPassword(PASSWORD_NAME));
-    }
-
-
-    @Test
-    public void testExpectedNumberOfObjectsDefaults() {
-        DomainConfiguration dc = createDefaultDomainConfiguration();
-        assertEquals("Unharvested config should return the default given number", 5000,
-                dc.getExpectedNumberOfObjects(-1L, -1L));
-    }
-
-    @Test
-    public void testExpectedNumberOfObjectsWithSetMaxObjects() {
-        DomainConfiguration dc = createDefaultDomainConfiguration();
-        assertEquals("Unharvested config should return the default given number", 5000,
-                dc.getExpectedNumberOfObjects(-1L, -1L));
-        dc.setMaxObjects(4000);
-        assertEquals("Unharvested config should the set number of objects", 4000,
-                dc.getExpectedNumberOfObjects(-1L, -1L));
-        assertEquals("Unharvested config should expect the configured number (4000 objects)", 4000,
-                dc.getExpectedNumberOfObjects(6000, -1L));
-    }
-
-    @Test
-    public void testExpectedNumberOfObjectsDownloadComplete()  {
-        DomainConfiguration dc = createDefaultDomainConfiguration();
-        addHistoryObject(dc, 100L, 1L, StopReason.DOWNLOAD_COMPLETE);
-        dc.setMaxObjects(1100);
-        assertEquals("Completed harvest should add 10% of difference", 200L, dc.getExpectedNumberOfObjects(-1L, -1L));
-        assertEquals("Completed harvest should add 10% of difference", 300L, dc.getExpectedNumberOfObjects(2100L, -1L));
-    }
-
-    @Test
-    public void testExpectedNumberOfObjectsObjectLimit() {
-        DomainConfiguration dc = createDefaultDomainConfiguration();
-        addHistoryObject(dc, 100L, 1L, StopReason.OBJECT_LIMIT);
-        dc.setMaxObjects(1100);
-        assertEquals("Unfinished harvest should add 50% of difference", 600L, dc.getExpectedNumberOfObjects(-1L, -1L));
-    }
-
-    @Test
-    public void testExpectedNumberOfObjectsOverrideflag() {
-        DomainConfiguration dc = createDefaultDomainConfiguration();
-        addHistoryObject(dc, 100L, 1L, StopReason.OBJECT_LIMIT);
-        dc.setMaxObjects(1100);
-        assertEquals("Unfinished harvest should add 50% of difference", 600L, dc.getExpectedNumberOfObjects(-1L, -1L));
-
-        dc.setMaxObjects(5000);
-        assertEquals("Override flag should not affect lower limits", 1150L, dc.getExpectedNumberOfObjects(2200L, -1L));
-        System.out.println("-------");
-        dc.setMaxObjects(200);
-        assertEquals("Override flag should be a maximum of the end result", 200L,
-                dc.getExpectedNumberOfObjects(2200L, -1L));
-
-        dc.setMaxObjects(1000);
-        assertEquals("Override flag should be a maximum of the end result", 1000L,
-                dc.getExpectedNumberOfObjects(2200L, -1L));
-    }
-
-    @Test
-    public void testExpectedNumberOfObjects() {
-        DomainConfiguration dc = createDefaultDomainConfiguration();
-        addHistoryObject(dc, 100L, 1L, StopReason.SIZE_LIMIT);
-        dc.setMaxObjects(1100);
-        assertEquals("Unfinished harvest should add 50% of difference", 1100L,
-                dc.getExpectedNumberOfObjects(2100L, -1L));
-    }
-
-    @Test
-    public void testExpectedNumberOfObjectsNewerSmallUnfinishedHarvest() {
-        DomainConfiguration dc = createDefaultDomainConfiguration();
-        addHistoryObject( dc, 200L, 1L, StopReason.DOWNLOAD_COMPLETE);
-        addSecondHistoryObject(dc, 100L, 1L, StopReason.SIZE_LIMIT);
-        assertEquals("Newer smaller unfinished harvest should not affect expectation", 400L,
-                dc.getExpectedNumberOfObjects(2200L, -1L));
-    }
-
-    @Test
-    public void testExpectedNumberOfObjectsNewerLargeUnfinishedHarvest() {
-        DomainConfiguration dc = createDefaultDomainConfiguration();
-        addHistoryObject(dc, 200L, 1L, StopReason.DOWNLOAD_COMPLETE);
-        addSecondHistoryObject(dc, 300L, 1L, StopReason.SIZE_LIMIT);
-        dc.setMaxObjects(2300);
-        assertEquals("Newer larger unfinished harvest should define expectation", 1300L,
-                dc.getExpectedNumberOfObjects(-1L, -1L));
-    }
-
-    @Test
-    public void testExpectedNumberOfObjectsOlderLargeUnfinishedHarvest() {
-        DomainConfiguration dc = createDefaultDomainConfiguration();
-        addHistoryObject(dc, 300L, 1L, StopReason.SIZE_LIMIT);
-        addSecondHistoryObject(dc, 200L, 1L, StopReason.DOWNLOAD_COMPLETE);
-        assertEquals("Older larger unfinished harvest should not affect expectation", 400L,
-                dc.getExpectedNumberOfObjects(2200L, -1L));
-    }
-
-    @Test
-    public void testExpectedNumberOfObjects40ObjectsHarvested() {
-        DomainConfiguration dc = createDefaultDomainConfiguration();
-        addHistoryObject(dc, 40L, 400L, StopReason.SIZE_LIMIT);
-        assertEquals("The expected object size should be 38000 because only 40 objects were harvested", 85L,
-                dc.getExpectedNumberOfObjects(-1L, 5000000L));
-    }
-
-    @Test
-    public void testExpectedNumberOfObjects100ObjectsHarvested() {
-        DomainConfiguration dc = createDefaultDomainConfiguration();
-        addHistoryObject(dc, 100L, 1000L, StopReason.SIZE_LIMIT);
-        assertEquals("The expected object size should be 10 because 100 objects were harvested", 250050L,
-                dc.getExpectedNumberOfObjects(-1L, 5000000L));
-    }
-
-    @Test
-    public void testExpectedNumberOfObjectsHeritrix1On1() {
-        DomainConfiguration dc = createDefaultDomainConfiguration();
-        addHistoryObject(dc, 1L, 1L, StopReason.SIZE_LIMIT);
-        assertEquals("When heritrix writes 1/1 we shouldn't expect too many objects next time", 66L,
-                dc.getExpectedNumberOfObjects(-1L, 5000000L));
-    }
-
-    @Test
-    public void testExpectedNumberOfObjectsLargeExpectation() {
-        DomainConfiguration dc = createDefaultDomainConfiguration();
-        addHistoryObject(dc, 10L, 10000000L, StopReason.SIZE_LIMIT);
-        assertEquals("Even on small harvests we should trust large expectations", 5L,
-                dc.getExpectedNumberOfObjects(-1L, 5000000L));
-    }
-
-    @Test
-    public void testSetSeedlist() {
-        DomainConfiguration dc = createDefaultDomainConfiguration();
-        String seedlistName = "default-domain.org";
-        SeedList domainSeedList = new SeedList(seedlistName, Arrays.asList(new String[] {"default-domain.org"}));
-        Domain mockDomain = mock(Domain.class);
-        when(mockDomain.getSeedList(seedlistName)).thenReturn(domainSeedList);
-
-        dc.setSeedLists(mockDomain, Arrays.asList(new SeedList[] {domainSeedList}));
-        SeedList confSeedList = dc.getSeedLists().next();
-        assertEquals(domainSeedList, confSeedList);
-    }
-
-    @Test  (expected = PermissionDenied.class)
-    public void testSetSeedlistUnknownSeedListName() {
-        DomainConfiguration dc = createDefaultDomainConfiguration();
-        String seedlistName = "default-domain.org";
-        SeedList domainSeedList = new SeedList(seedlistName, Arrays.asList(new String[] {"default-domain.org"}));
-        Domain mockDomain = mock(Domain.class);
-        when(mockDomain.getSeedList(seedlistName)).thenReturn(null);
-
-        dc.setSeedLists(mockDomain, Arrays.asList(new SeedList[] {domainSeedList}));
-    }
-
-    @Test  (expected = PermissionDenied.class)
-    public void testSetSeedlistInconsistententSeedList() {
-        DomainConfiguration dc = createDefaultDomainConfiguration();
-        String seedlistName = "default-domain.org";
-        SeedList domainSeedList = new SeedList(seedlistName, Arrays.asList(new String[] {"default-domain.org"}));
-        SeedList newSeedList = new SeedList(seedlistName, Arrays.asList(new String[] {"other-domain.org"}));
-        Domain mockDomain = mock(Domain.class);
-        when(mockDomain.getSeedList(seedlistName)).thenReturn(domainSeedList);
-
-        dc.setSeedLists(mockDomain, Arrays.asList (new SeedList[] {newSeedList}));
-    }
-
-
-
-    private void addHistoryObject(DomainConfiguration dc, final long countObjectRetrieved,
-            long sizeDataRetrieved, final StopReason stopReason) {
-        dc.getDomainhistory().addHarvestInfo(
-                new HarvestInfo(Long.valueOf(1L), "default-domain.org", dc.getName(),
-                        new GregorianCalendar(1970, 01, 01).getTime(), sizeDataRetrieved,
-                        countObjectRetrieved, stopReason));
-    }
-
-    private void addSecondHistoryObject(DomainConfiguration dc, final long countObjectRetrieved,
-            long sizeDataRetrieved, final StopReason stopReason) {
-        dc.getDomainhistory().addHarvestInfo(
-                new HarvestInfo(Long.valueOf(1L), "default-domain.org", dc.getName(),
-                        new GregorianCalendar(1980, 01, 01).getTime(), sizeDataRetrieved,
-                        countObjectRetrieved, stopReason));
-    }
-
     public static DomainConfiguration createDefaultDomainConfiguration() {
         return createDefaultDomainConfiguration("defaultdomain.org");
     }
@@ -291,12 +63,10 @@ public class DomainConfigurationTest {
         SeedList seedList = new SeedList("SeedList1", "netarchivesuite.org");
         DomainConfiguration domainConfiguration = new DomainConfiguration(
                 name, name, new DomainHistory(),
-                new ArrayList<String>(), Arrays.asList(new SeedList[] {seedList}), new ArrayList<Password>());
+                new ArrayList<String>(), Arrays.asList(new SeedList[]{seedList}), new ArrayList<Password>());
         domainConfiguration.setOrderXmlName(OrderXmlBuilder.DEFAULT_ORDER_XML_NAME);
         return domainConfiguration;
     }
-
-
 
     public static List<EAV.AttributeAndType> getAttributes(int maxHops, boolean obeyRobots, boolean extractJS) {
         List<EAV.AttributeAndType> attributeAndTypes = new ArrayList<>();
@@ -339,6 +109,237 @@ public class DomainConfigurationTest {
         attributeAndTypes.add(new EAV.AttributeAndType(atExtractJS, aatExtractJS));
 
         return attributeAndTypes;
+    }
+
+    @Test
+    public void testMaxBytes() {
+        DomainConfiguration newcfg = createDefaultDomainConfiguration();
+        assertEquals(Constants.DEFAULT_MAX_BYTES, newcfg.getMaxBytes(), "maxBytes should start out at default value");
+
+        final int maxBytes = 201 * 1024 * 1024;
+        newcfg.setMaxBytes(maxBytes);
+        assertEquals(maxBytes, newcfg.getMaxBytes(), "maxBytes should reflect newly set value");
+    }
+
+    @Test
+    public void testAddPassword() {
+        DomainConfiguration conf = createDefaultDomainConfiguration();
+        Domain domain = mock(Domain.class);
+        when(domain.getPassword(PASSWORD.getName())).thenReturn(PASSWORD);
+        conf.addPassword(domain, PASSWORD);
+        assertTrue(conf.usesPassword(PASSWORD_NAME), "Configuration uses password");
+    }
+
+    @Test
+    public void testRemovePassword() {
+        DomainConfiguration conf = createDefaultDomainConfiguration();
+        Domain domain = mock(Domain.class);
+        when(domain.getPassword(PASSWORD.getName())).thenReturn(PASSWORD);
+        conf.addPassword(domain, PASSWORD);
+        conf.removePassword(PASSWORD_NAME);
+        assertFalse(conf.usesPassword(PASSWORD_NAME), "Configuration should have password removed");
+    }
+
+    @Test
+    public void testRemoveUnusedPassword() {
+        DomainConfiguration conf = createDefaultDomainConfiguration();
+
+        assertThrows(UnknownID.class,
+                () -> conf.removePassword(PASSWORD_NAME));
+    }
+
+    @Test
+    public void testAddPasswordInconsistentName() {
+        DomainConfiguration conf = createDefaultDomainConfiguration();
+        Domain domain = mock(Domain.class);
+        when(domain.getPassword(anyString())).thenReturn(PASSWORD);
+
+        assertThrows(PermissionDenied.class,
+                () -> conf.addPassword(domain,
+                        new Password("Other name", PASSWORD_COMMENT,
+                                PASSWORD_PASSWORD_DOMAIN, PASSWORD_REALM,
+                                PASSWORD_USERNAME, PASSWORD_PASSWORD)));
+    }
+
+    @Test
+    public void testExpectedNumberOfObjectsDefaults() {
+        DomainConfiguration dc = createDefaultDomainConfiguration();
+        assertEquals(5000,
+                dc.getExpectedNumberOfObjects(-1L, -1L), "Unharvested config should return the default given number");
+    }
+
+    @Test
+    public void testExpectedNumberOfObjectsWithSetMaxObjects() {
+        DomainConfiguration dc = createDefaultDomainConfiguration();
+        assertEquals(5000,
+                dc.getExpectedNumberOfObjects(-1L, -1L), "Unharvested config should return the default given number");
+        dc.setMaxObjects(4000);
+        assertEquals(4000,
+                dc.getExpectedNumberOfObjects(-1L, -1L), "Unharvested config should the set number of objects");
+        assertEquals(4000,
+                dc.getExpectedNumberOfObjects(6000, -1L), "Unharvested config should expect the configured number (4000 objects)");
+    }
+
+    @Test
+    public void testExpectedNumberOfObjectsDownloadComplete() {
+        DomainConfiguration dc = createDefaultDomainConfiguration();
+        addHistoryObject(dc, 100L, 1L, StopReason.DOWNLOAD_COMPLETE);
+        dc.setMaxObjects(1100);
+        assertEquals(200L, dc.getExpectedNumberOfObjects(-1L, -1L), "Completed harvest should add 10% of difference");
+        assertEquals(300L, dc.getExpectedNumberOfObjects(2100L, -1L), "Completed harvest should add 10% of difference");
+    }
+
+    @Test
+    public void testExpectedNumberOfObjectsObjectLimit() {
+        DomainConfiguration dc = createDefaultDomainConfiguration();
+        addHistoryObject(dc, 100L, 1L, StopReason.OBJECT_LIMIT);
+        dc.setMaxObjects(1100);
+        assertEquals(600L, dc.getExpectedNumberOfObjects(-1L, -1L), "Unfinished harvest should add 50% of difference");
+    }
+
+    @Test
+    public void testExpectedNumberOfObjectsOverrideflag() {
+        DomainConfiguration dc = createDefaultDomainConfiguration();
+        addHistoryObject(dc, 100L, 1L, StopReason.OBJECT_LIMIT);
+        dc.setMaxObjects(1100);
+        assertEquals(600L, dc.getExpectedNumberOfObjects(-1L, -1L), "Unfinished harvest should add 50% of difference");
+
+        dc.setMaxObjects(5000);
+        assertEquals(1150L, dc.getExpectedNumberOfObjects(2200L, -1L), "Override flag should not affect lower limits");
+        System.out.println("-------");
+        dc.setMaxObjects(200);
+        assertEquals(200L,
+                dc.getExpectedNumberOfObjects(2200L, -1L), "Override flag should be a maximum of the end result");
+
+        dc.setMaxObjects(1000);
+        assertEquals(1000L,
+                dc.getExpectedNumberOfObjects(2200L, -1L), "Override flag should be a maximum of the end result");
+    }
+
+    @Test
+    public void testExpectedNumberOfObjects() {
+        DomainConfiguration dc = createDefaultDomainConfiguration();
+        addHistoryObject(dc, 100L, 1L, StopReason.SIZE_LIMIT);
+        dc.setMaxObjects(1100);
+        assertEquals(1100L,
+                dc.getExpectedNumberOfObjects(2100L, -1L), "Unfinished harvest should add 50% of difference");
+    }
+
+    @Test
+    public void testExpectedNumberOfObjectsNewerSmallUnfinishedHarvest() {
+        DomainConfiguration dc = createDefaultDomainConfiguration();
+        addHistoryObject(dc, 200L, 1L, StopReason.DOWNLOAD_COMPLETE);
+        addSecondHistoryObject(dc, 100L, 1L, StopReason.SIZE_LIMIT);
+        assertEquals(400L,
+                dc.getExpectedNumberOfObjects(2200L, -1L), "Newer smaller unfinished harvest should not affect expectation");
+    }
+
+    @Test
+    public void testExpectedNumberOfObjectsNewerLargeUnfinishedHarvest() {
+        DomainConfiguration dc = createDefaultDomainConfiguration();
+        addHistoryObject(dc, 200L, 1L, StopReason.DOWNLOAD_COMPLETE);
+        addSecondHistoryObject(dc, 300L, 1L, StopReason.SIZE_LIMIT);
+        dc.setMaxObjects(2300);
+        assertEquals(1300L,
+                dc.getExpectedNumberOfObjects(-1L, -1L), "Newer larger unfinished harvest should define expectation");
+    }
+
+    @Test
+    public void testExpectedNumberOfObjectsOlderLargeUnfinishedHarvest() {
+        DomainConfiguration dc = createDefaultDomainConfiguration();
+        addHistoryObject(dc, 300L, 1L, StopReason.SIZE_LIMIT);
+        addSecondHistoryObject(dc, 200L, 1L, StopReason.DOWNLOAD_COMPLETE);
+        assertEquals(400L,
+                dc.getExpectedNumberOfObjects(2200L, -1L), "Older larger unfinished harvest should not affect expectation");
+    }
+
+    @Test
+    public void testExpectedNumberOfObjects40ObjectsHarvested() {
+        DomainConfiguration dc = createDefaultDomainConfiguration();
+        addHistoryObject(dc, 40L, 400L, StopReason.SIZE_LIMIT);
+        assertEquals(85L,
+                dc.getExpectedNumberOfObjects(-1L, 5000000L), "The expected object size should be 38000 because only 40 objects were harvested");
+    }
+
+    @Test
+    public void testExpectedNumberOfObjects100ObjectsHarvested() {
+        DomainConfiguration dc = createDefaultDomainConfiguration();
+        addHistoryObject(dc, 100L, 1000L, StopReason.SIZE_LIMIT);
+        assertEquals(250050L,
+                dc.getExpectedNumberOfObjects(-1L, 5000000L), "The expected object size should be 10 because 100 objects were harvested");
+    }
+
+    @Test
+    public void testExpectedNumberOfObjectsHeritrix1On1() {
+        DomainConfiguration dc = createDefaultDomainConfiguration();
+        addHistoryObject(dc, 1L, 1L, StopReason.SIZE_LIMIT);
+        assertEquals(66L,
+                dc.getExpectedNumberOfObjects(-1L, 5000000L), "When heritrix writes 1/1 we shouldn't expect too many objects next time");
+    }
+
+    @Test
+    public void testExpectedNumberOfObjectsLargeExpectation() {
+        DomainConfiguration dc = createDefaultDomainConfiguration();
+        addHistoryObject(dc, 10L, 10000000L, StopReason.SIZE_LIMIT);
+        assertEquals(5L,
+                dc.getExpectedNumberOfObjects(-1L, 5000000L), "Even on small harvests we should trust large expectations");
+    }
+
+    @Test
+    public void testSetSeedlist() {
+        DomainConfiguration dc = createDefaultDomainConfiguration();
+        String seedlistName = "default-domain.org";
+        SeedList domainSeedList = new SeedList(seedlistName, Arrays.asList(new String[]{"default-domain.org"}));
+        Domain mockDomain = mock(Domain.class);
+        when(mockDomain.getSeedList(seedlistName)).thenReturn(domainSeedList);
+
+        dc.setSeedLists(mockDomain, Arrays.asList(new SeedList[]{domainSeedList}));
+        SeedList confSeedList = dc.getSeedLists().next();
+        assertEquals(domainSeedList, confSeedList);
+    }
+
+    @Test
+    public void testSetSeedlistUnknownSeedListName() {
+        DomainConfiguration dc = createDefaultDomainConfiguration();
+        String seedlistName = "default-domain.org";
+        SeedList domainSeedList = new SeedList(seedlistName,
+                Arrays.asList(new String[]{"default-domain.org"}));
+        Domain mockDomain = mock(Domain.class);
+        when(mockDomain.getSeedList(seedlistName)).thenReturn(null);
+
+        assertThrows(PermissionDenied.class,
+                () -> dc.setSeedLists(mockDomain, Arrays.asList(new SeedList[]{domainSeedList})));
+    }
+
+    @Test
+    public void testSetSeedlistInconsistententSeedList() {
+        DomainConfiguration dc = createDefaultDomainConfiguration();
+        String seedlistName = "default-domain.org";
+        SeedList domainSeedList = new SeedList(seedlistName,
+                Arrays.asList(new String[]{"default-domain.org"}));
+        SeedList newSeedList = new SeedList(seedlistName,
+                Arrays.asList(new String[]{"other-domain.org"}));
+        Domain mockDomain = mock(Domain.class);
+        when(mockDomain.getSeedList(seedlistName)).thenReturn(domainSeedList);
+
+        assertThrows(PermissionDenied.class,
+                () -> dc.setSeedLists(mockDomain, Arrays.asList(new SeedList[]{newSeedList})));
+    }
+
+    private void addHistoryObject(DomainConfiguration dc, final long countObjectRetrieved,
+                                  long sizeDataRetrieved, final StopReason stopReason) {
+        dc.getDomainhistory().addHarvestInfo(
+                new HarvestInfo(Long.valueOf(1L), "default-domain.org", dc.getName(),
+                        new GregorianCalendar(1970, 01, 01).getTime(), sizeDataRetrieved,
+                        countObjectRetrieved, stopReason));
+    }
+
+    private void addSecondHistoryObject(DomainConfiguration dc, final long countObjectRetrieved,
+                                        long sizeDataRetrieved, final StopReason stopReason) {
+        dc.getDomainhistory().addHarvestInfo(
+                new HarvestInfo(Long.valueOf(1L), "default-domain.org", dc.getName(),
+                        new GregorianCalendar(1980, 01, 01).getTime(), sizeDataRetrieved,
+                        countObjectRetrieved, stopReason));
     }
 
 

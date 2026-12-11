@@ -2,36 +2,25 @@
  * #%L
  * Netarchivesuite - archive - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
  * #L%
  */
 package dk.netarkivet.archive.tools;
-
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.io.File;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 import dk.netarkivet.archive.arcrepository.MockupArcRepositoryClient;
 import dk.netarkivet.archive.arcrepository.distribute.JMSArcRepositoryClient;
@@ -40,29 +29,32 @@ import dk.netarkivet.common.CommonSettings;
 import dk.netarkivet.common.utils.RememberNotifications;
 import dk.netarkivet.common.utils.Settings;
 import dk.netarkivet.testutils.ReflectUtils;
-import dk.netarkivet.testutils.preconfigured.MockupJMS;
-import dk.netarkivet.testutils.preconfigured.MoveTestFiles;
-import dk.netarkivet.testutils.preconfigured.PreserveStdStreams;
-import dk.netarkivet.testutils.preconfigured.PreventSystemExit;
-import dk.netarkivet.testutils.preconfigured.ReloadSettings;
-import dk.netarkivet.testutils.preconfigured.UseTestRemoteFile;
+import dk.netarkivet.testutils.preconfigured.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit test for the archive upload tool.
  */
 public class UploadTester {
+    /**
+     * Max number of store retries.
+     */
+    private final int storeRetries = Settings.getInt(JMSArcRepositoryClient.ARCREPOSITORY_STORE_RETRIES);
+    ReloadSettings rs = new ReloadSettings();
     private UseTestRemoteFile ulrf = new UseTestRemoteFile();
     private PreventSystemExit pse = new PreventSystemExit();
     private PreserveStdStreams pss = new PreserveStdStreams(true);
     private MoveTestFiles mtf = new MoveTestFiles(TestInfo.DATA_DIR, TestInfo.WORKING_DIR);
     private MockupJMS mjms = new MockupJMS();
     private MockupArcRepositoryClient marc = new MockupArcRepositoryClient();
-    ReloadSettings rs = new ReloadSettings();
 
-    /** Max number of store retries. */
-    private final int storeRetries = Settings.getInt(JMSArcRepositoryClient.ARCREPOSITORY_STORE_RETRIES);
-
-    @Before
+    @BeforeEach
     public void setUp() {
         rs.setUp();
         ulrf.setUp();
@@ -74,7 +66,7 @@ public class UploadTester {
         Settings.set(CommonSettings.NOTIFICATIONS_CLASS, RememberNotifications.class.getName());
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         marc.tearDown();
         pse.tearDown();
@@ -96,7 +88,7 @@ public class UploadTester {
      */
     @Test
     public void testMainOneFile() {
-        Upload.main(new String[] {TestInfo.ARC1.getAbsolutePath()});
+        Upload.main(new String[]{TestInfo.ARC1.getAbsolutePath()});
         assertMsgCount(1, 0);
         assertStoreStatus(0, TestInfo.ARC1, true);
     }
@@ -106,7 +98,7 @@ public class UploadTester {
      */
     @Test
     public void testMainSeveralFiles() {
-        Upload.main(new String[] {TestInfo.ARC1.getAbsolutePath(), TestInfo.ARC2.getAbsolutePath()});
+        Upload.main(new String[]{TestInfo.ARC1.getAbsolutePath(), TestInfo.ARC2.getAbsolutePath()});
         assertMsgCount(2, 0);
         assertStoreStatus(0, TestInfo.ARC1, true);
         assertStoreStatus(1, TestInfo.ARC2, true);
@@ -118,7 +110,7 @@ public class UploadTester {
     @Test
     public void testMainNonArc() {
         try {
-            Upload.main(new String[] {TestInfo.ARC1.getAbsolutePath(), TestInfo.INDEX_DIR.getAbsolutePath()});
+            Upload.main(new String[]{TestInfo.ARC1.getAbsolutePath(), TestInfo.INDEX_DIR.getAbsolutePath()});
             fail("Calling Upload with non-arc file should System.exit");
         } catch (SecurityException e) {
             // Expected
@@ -131,7 +123,7 @@ public class UploadTester {
      */
     @Test
     public void testMainOneWarcFile() {
-        Upload.main(new String[] {TestInfo.WARC1.getAbsolutePath()});
+        Upload.main(new String[]{TestInfo.WARC1.getAbsolutePath()});
         assertMsgCount(1, 0);
         assertStoreStatus(0, TestInfo.WARC1, true);
     }
@@ -144,7 +136,7 @@ public class UploadTester {
     public void testMainStoreFails1() {
         marc.failOnFile(TestInfo.ARC1.getName());
 
-        Upload.main(new String[] {TestInfo.ARC1.getAbsolutePath(), TestInfo.ARC2.getAbsolutePath(),
+        Upload.main(new String[]{TestInfo.ARC1.getAbsolutePath(), TestInfo.ARC2.getAbsolutePath(),
                 TestInfo.ARC3.getAbsolutePath()});
         assertMsgCount(2, 1);
         int index = 0;
@@ -165,7 +157,7 @@ public class UploadTester {
     public void testMainStoreFails2() {
         marc.failOnFile(TestInfo.ARC2.getName());
 
-        Upload.main(new String[] {TestInfo.ARC1.getAbsolutePath(), TestInfo.ARC2.getAbsolutePath(),
+        Upload.main(new String[]{TestInfo.ARC1.getAbsolutePath(), TestInfo.ARC2.getAbsolutePath(),
                 TestInfo.ARC3.getAbsolutePath()});
         assertMsgCount(2, 1);
         int index = 0;
@@ -186,7 +178,7 @@ public class UploadTester {
     public void testMainStoreFails3() {
         marc.failOnFile(TestInfo.ARC3.getName());
 
-        Upload.main(new String[] {TestInfo.ARC1.getAbsolutePath(), TestInfo.ARC2.getAbsolutePath(),
+        Upload.main(new String[]{TestInfo.ARC1.getAbsolutePath(), TestInfo.ARC2.getAbsolutePath(),
                 TestInfo.ARC3.getAbsolutePath()});
         assertMsgCount(2, 1);
         int index = 0;
@@ -206,7 +198,7 @@ public class UploadTester {
     @Test
     public void testNoArguments() {
         try {
-            Upload.main(new String[] {});
+            Upload.main(new String[]{});
             fail("Calling Upload without arguments should System.exit");
         } catch (SecurityException e) {
             // Expected
@@ -218,29 +210,29 @@ public class UploadTester {
      * Asserts that we got the expected number of StoreMessages.
      *
      * @param succeeded Number of files successfully stored
-     * @param failed Number of files that never got stored
+     * @param failed    Number of files that never got stored
      */
     private void assertMsgCount(int succeeded, int failed) {
         int expected = succeeded + failed * storeRetries;
-        assertEquals("Upload should generate exactly 1 StoreMessage " + "per succeeded arc file and " + storeRetries
-                + " per failed store", expected, marc.getMsgCount());
+        assertEquals(expected, marc.getMsgCount(), "Upload should generate exactly 1 StoreMessage " + "per succeeded arc file and " + storeRetries
+                + " per failed store");
     }
 
     /**
      * Asserts that the nth StoreMessage is regarding the given arc file and that the arc file is delete if and only if
      * store succeeded.
      *
-     * @param n The relevant index to marc.getStoreMsgs()
-     * @param arcFile The arc file that was stored
+     * @param n             The relevant index to marc.getStoreMsgs()
+     * @param arcFile       The arc file that was stored
      * @param shouldSucceed Whether store was supposed to succeed
      */
     private void assertStoreStatus(int n, File arcFile, boolean shouldSucceed) {
         StoreMessage sm = marc.getStoreMsgs().get(n);
-        assertEquals("Upload should attempt to upload the specified files", arcFile.getName(), sm.getArcfileName());
+        assertEquals(arcFile.getName(), sm.getArcfileName(), "Upload should attempt to upload the specified files");
         if (shouldSucceed) {
-            assertFalse("Upload should delete a properly uploaded file", arcFile.exists());
+            assertFalse(arcFile.exists(), "Upload should delete a properly uploaded file");
         } else {
-            assertTrue("Upload should not delete a file that wasn't " + " properly uploaded", arcFile.exists());
+            assertTrue(arcFile.exists(), "Upload should not delete a file that wasn't " + " properly uploaded");
         }
     }
 }

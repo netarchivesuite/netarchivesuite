@@ -22,10 +22,10 @@
  */
 package dk.netarkivet.archive.arcrepository;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -35,9 +35,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.common.distribute.TestRemoteFile;
 import dk.netarkivet.common.distribute.arcrepository.BatchStatus;
@@ -58,13 +58,13 @@ public class BatchStatusTester {
 
     private UseTestRemoteFile utrf = new UseTestRemoteFile();
 
-    @Before
+    @BeforeEach
     public void setUp() {
         mtf.setUp();
         utrf.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         utrf.tearDown();
         mtf.tearDown();
@@ -80,7 +80,7 @@ public class BatchStatusTester {
         BatchStatus bs = new BatchStatus("ONE", emptyList, 1, lrf, new ArrayList<FileBatchJob.ExceptionOccurrence>(0));
         bs.copyResults(tmpFile);
         FileAsserts.assertFileContains("Should have copied result contents", fileContents, tmpFile);
-        assertTrue("Source (remote) file should be deleted", lrf.isDeleted());
+        assertTrue(lrf.isDeleted(), "Source (remote) file should be deleted");
         FileUtils.copyFile(tmpFile, TestInfo.DISTRIBUTE_ARCREPOSITORY_SAMPLE_FILE);
 
         File noSuchFile = new File(TestInfo.DISTRIBUTE_ARCREPOSITORY_WORKING_DIR, "noSuchFile");
@@ -90,14 +90,14 @@ public class BatchStatusTester {
         } catch (IllegalState e) {
             // expected
         }
-        assertFalse("Should not have made a result file", noSuchFile.exists());
+        assertFalse(noSuchFile.exists(), "Should not have made a result file");
 
         lrf = new TestRemoteFile(TestInfo.DISTRIBUTE_ARCREPOSITORY_EMPTY_FILE, false, false,
                 false);
         bs = new BatchStatus("KB", emptyList, 1, lrf, new ArrayList<FileBatchJob.ExceptionOccurrence>(0));
         bs.copyResults(tmpFile);
-        assertEquals("Should have zero-length file", 0, tmpFile.length());
-        assertTrue("Source (remote) file should be deleted", lrf.isDeleted());
+        assertEquals( 0, tmpFile.length(),"Should have zero-length file");
+        assertTrue(lrf.isDeleted(), "Source (remote) file should be deleted");
 
         bs = new BatchStatus("KB", emptyList, 0, null, new ArrayList<FileBatchJob.ExceptionOccurrence>(0));
         try {
@@ -106,7 +106,7 @@ public class BatchStatusTester {
         } catch (IllegalState e) {
             // expected
         }
-        assertFalse("Should not have made a result file", noSuchFile.exists());
+        assertFalse(noSuchFile.exists(), "Should not have made a result file");
 
         try {
             bs.copyResults(null);
@@ -114,7 +114,7 @@ public class BatchStatusTester {
         } catch (ArgumentNotValid e) {
             // expected
         }
-        assertFalse("Should not have made a result file", noSuchFile.exists());
+        assertFalse(noSuchFile.exists(), "Should not have made a result file");
     }
 
     @Test
@@ -126,8 +126,8 @@ public class BatchStatusTester {
         BatchStatus bs = new BatchStatus("KB", emptyList, 0, lrf, new ArrayList<FileBatchJob.ExceptionOccurrence>(0));
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         bs.appendResults(out);
-        assertEquals("Should have same contents in outputstream", fileContents, out.toString());
-        assertTrue("Should have deleted remotefile", lrf.isDeleted());
+        assertEquals( fileContents, out.toString(),"Should have same contents in outputstream");
+        assertTrue(lrf.isDeleted(), "Should have deleted remotefile");
 
         try {
             bs.appendResults(new OutputStream() {
@@ -177,20 +177,20 @@ public class BatchStatusTester {
                 false, false, false);
         BatchStatus bs = new BatchStatus("KB", emptyList, 0, lrf, new ArrayList<FileBatchJob.ExceptionOccurrence>(0));
         File tmpFile = new File(TestInfo.DISTRIBUTE_ARCREPOSITORY_WORKING_DIR, "newFile");
-        assertTrue("Should have result file when given", bs.hasResultFile());
+        assertTrue(bs.hasResultFile(), "Should have result file when given");
         bs.copyResults(tmpFile);
-        assertFalse("Should not have result file after copying", bs.hasResultFile());
+        assertFalse(bs.hasResultFile(), "Should not have result file after copying");
         FileUtils.copyFile(tmpFile, TestInfo.DISTRIBUTE_ARCREPOSITORY_SAMPLE_FILE);
 
         lrf = new TestRemoteFile(TestInfo.DISTRIBUTE_ARCREPOSITORY_SAMPLE_FILE, false, false,
                 false);
         bs = new BatchStatus("KB", emptyList, 0, lrf, new ArrayList<FileBatchJob.ExceptionOccurrence>(0));
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        assertTrue("Should have result file when given", bs.hasResultFile());
+        assertTrue(bs.hasResultFile(), "Should have result file when given");
         bs.appendResults(out);
-        assertFalse("Should not have result file after appending", bs.hasResultFile());
+        assertFalse(bs.hasResultFile(), "Should not have result file after appending");
 
         bs = new BatchStatus("KB", emptyList, 0, null, new ArrayList<FileBatchJob.ExceptionOccurrence>(0));
-        assertFalse("Should not have result file with no-result BS", bs.hasResultFile());
+        assertFalse(bs.hasResultFile(), "Should not have result file with no-result BS");
     }
 }

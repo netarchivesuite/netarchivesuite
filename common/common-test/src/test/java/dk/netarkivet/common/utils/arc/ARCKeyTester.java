@@ -22,9 +22,9 @@
  */
 package dk.netarkivet.common.utils.arc;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Created by IntelliJ IDEA. User: lc Date: Nov 4, 2004 Time: 2:38:17 PM To change this template use File | Settings |

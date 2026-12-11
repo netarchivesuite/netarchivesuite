@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,56 +22,41 @@
  */
 package dk.netarkivet.harvester.indexserver;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import dk.netarkivet.common.utils.AllDocsCollector;
+import dk.netarkivet.common.utils.FileUtils;
+import dk.netarkivet.common.utils.StringUtils;
+import is.hi.bok.deduplicator.DigestIndexer;
+import org.apache.lucene.document.Document;
+import org.apache.lucene.index.DirectoryReader;
+import org.apache.lucene.index.IndexReader;
+import org.apache.lucene.search.*;
+import org.apache.lucene.store.Directory;
+import org.apache.lucene.store.MMapDirectory;
+import org.apache.lucene.util.BytesRef;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.zip.GZIPInputStream;
 
-import org.apache.lucene.document.Document;
-import org.apache.lucene.index.DirectoryReader;
-import org.apache.lucene.index.IndexReader;
-import org.apache.lucene.search.ConstantScoreQuery;
-import org.apache.lucene.search.IndexSearcher;
-import org.apache.lucene.search.Query;
-import org.apache.lucene.search.ScoreDoc;
-import org.apache.lucene.search.TermRangeFilter;
-import org.apache.lucene.store.Directory;
-import org.apache.lucene.store.MMapDirectory;
-import org.apache.lucene.util.BytesRef;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
-import dk.netarkivet.common.utils.AllDocsCollector;
-import dk.netarkivet.common.utils.FileUtils;
-import dk.netarkivet.common.utils.StringUtils;
-import is.hi.bok.deduplicator.DigestIndexer;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit test(s) for the DedupCrawlLogIndexCache class.
  */
 public class DedupCrawlLogIndexCacheTester extends CacheTestCase {
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         super.tearDown();
     }
@@ -110,9 +95,9 @@ public class DedupCrawlLogIndexCacheTester extends CacheTestCase {
 
         cache.combine(files);
 
-        assertTrue("Result file should have contents after combining", resultFile.length() > 0);
-        assertFalse("Should not have left an unzipped lucene index",
-                new File(resultFile.getAbsolutePath().substring(0, resultFile.getAbsolutePath().length() - 4)).exists());
+        assertTrue(resultFile.length() > 0, "Result file should have contents after combining");
+        assertFalse(new File(resultFile.getAbsolutePath().substring(0, resultFile.getAbsolutePath().length() - 4)).exists(),
+                "Should not have left an unzipped lucene index");
         File unzipDir = new File(TestInfo.WORKING_DIR, "luceneindex");
         if (!unzipDir.mkdir()) {
             fail("Unable to create unzipDir '" + unzipDir.getAbsolutePath() + "' for luceneindex: ");
@@ -154,8 +139,8 @@ public class DedupCrawlLogIndexCacheTester extends CacheTestCase {
 
         verifySearchResult(origins, index);
 
-        assertTrue("Should have found all origins, but have still " + origins.size() + " left: " + origins,
-                origins.isEmpty());
+        assertTrue(origins.isEmpty(),
+                "Should have found all origins, but have still " + origins.size() + " left: " + origins);
     }
 
     private void verifySearchResult(Map<String, String> origins, IndexSearcher index) throws IOException {
@@ -173,9 +158,9 @@ public class DedupCrawlLogIndexCacheTester extends CacheTestCase {
                 String url = doc.get("url");
                 String origin = doc.get("origin");
                 if (!origins.get(url).equals(origin)) {
-                	errors.add("Should have correct origin for url '" + url + "' but was: '" + origin + "'");
+                    errors.add("Should have correct origin for url '" + url + "' but was: '" + origin + "'");
                 }
-                
+
                 // Ensure that each occurs only once.
                 String removedValue = origins.remove(url);
                 if (removedValue == null) {
@@ -186,7 +171,7 @@ public class DedupCrawlLogIndexCacheTester extends CacheTestCase {
             }
         }
         if (errors.size() > 0) {
-        	fail(errors.size() + " unexpected origins found: " + StringUtils.conjoin(",", errors)); 
+            fail(errors.size() + " unexpected origins found: " + StringUtils.conjoin(",", errors));
         }
     }
 
@@ -196,15 +181,15 @@ public class DedupCrawlLogIndexCacheTester extends CacheTestCase {
         File cdxUnsorted = dummyindexcache.getCacheFile(4L);
 
         File reader = DedupCrawlLogIndexCache.getSortedCDX(cdxUnsorted);
-        assertNotNull("Should get a file for an existing job", reader);
-        assertEquals("CDX file returned should have same content as presorted file",
-                FileUtils.readListFromFile(TestInfo.CDX_CACHE_4), FileUtils.readListFromFile(reader));
+        assertNotNull(reader, "Should get a file for an existing job");
+        assertEquals(
+                FileUtils.readListFromFile(TestInfo.CDX_CACHE_4), FileUtils.readListFromFile(reader), "CDX file returned should have same content as presorted file");
     }
 
     @Test
     public void testGetCacheFile() throws Exception {
         DedupCrawlLogIndexCache cache = new DedupCrawlLogIndexCache();
         File test = cache.getCacheFile(Collections.singleton((1L)));
-        assertEquals("Should have gzip dir as the cache file name", "1-cache", test.getName());
+        assertEquals("1-cache", test.getName(), "Should have gzip dir as the cache file name");
     }
 }

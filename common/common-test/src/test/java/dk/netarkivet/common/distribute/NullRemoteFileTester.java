@@ -27,26 +27,24 @@
 
 package dk.netarkivet.common.distribute;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
 import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.common.exceptions.NotImplementedException;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class NullRemoteFileTester {
 
     @Test
     public void testNewInstance() {
         RemoteFile nrf1 = NullRemoteFile.getInstance(null, false, false, false);
-        assertTrue(nrf1 instanceof NullRemoteFile);
-        assertEquals(nrf1.getSize(), 0);
-        assertEquals(nrf1.getInputStream(), null);
-        assertEquals(nrf1.getName(), null);
+        assertInstanceOf(NullRemoteFile.class, nrf1);
+        assertEquals(0, nrf1.getSize());
+        assertNull(nrf1.getInputStream());
+        assertNull(nrf1.getName());
         try {
             nrf1.getChecksum();
             fail("Should have thrown NotImplementedException");

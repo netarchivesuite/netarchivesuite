@@ -25,7 +25,7 @@ package dk.netarkivet.harvester.scheduler;
 import dk.netarkivet.harvester.datamodel.Job;
 import dk.netarkivet.harvester.datamodel.JobDAO;
 import dk.netarkivet.harvester.datamodel.JobStatus;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import javax.inject.Provider;
 import java.util.Arrays;

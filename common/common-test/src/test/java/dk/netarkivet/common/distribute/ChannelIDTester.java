@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - common - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,26 +22,18 @@
  */
 package dk.netarkivet.common.distribute;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotSame;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
-
 import dk.netarkivet.common.CommonSettings;
 import dk.netarkivet.common.exceptions.PermissionDenied;
 import dk.netarkivet.common.utils.Settings;
 import dk.netarkivet.testutils.StringAsserts;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+
+import java.io.*;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests the ChannelID class that defines instances of message channels (ie. queues and topics).
@@ -49,7 +41,7 @@ import dk.netarkivet.testutils.preconfigured.ReloadSettings;
 public class ChannelIDTester {
     ReloadSettings rs = new ReloadSettings();
 
-    @Before
+    @BeforeEach
     public void setUp() {
         rs.setUp();
         Settings.set(CommonSettings.APPLICATION_NAME, "dk.netarkivet.archive.indexserver.IndexServerApplication");
@@ -74,7 +66,7 @@ public class ChannelIDTester {
         ObjectInputStream ois = new ObjectInputStream(new ByteArrayInputStream(baos.toByteArray()));
         q1 = (ChannelID) ois.readObject();
         // Finally, compare their visible states:
-        assertEquals("The two channels should have the same name", q1.getName(), q2.getName());
+        assertEquals(q1.getName(), q2.getName(), "The two channels should have the same name");
     }
 
     /**
@@ -95,7 +87,7 @@ public class ChannelIDTester {
         ObjectInputStream ois = new ObjectInputStream(new ByteArrayInputStream(baos.toByteArray()));
         q1 = (ChannelID) ois.readObject();
         // Finally, compare their visible states:
-        assertEquals("The two channels should have the same name", q1.getName(), q2.getName());
+        assertEquals(q1.getName(), q2.getName(), "The two channels should have the same name");
     }
 
     /**
@@ -114,8 +106,8 @@ public class ChannelIDTester {
                     // Ignore the channels for the checksum replicas.
                     if (ALL_BAs[j] != null) {
                         if (i != j) {
-                            assertNotSame("Two ALL_BAs have the same name " + ALL_BAs[i].getName(),
-                                    ALL_BAs[i].getName(), ALL_BAs[j].getName());
+                            assertNotSame(
+                                    ALL_BAs[i].getName(), ALL_BAs[j].getName(), "Two ALL_BAs have the same name " + ALL_BAs[i].getName());
                         }
                     }
                 }
@@ -143,8 +135,8 @@ public class ChannelIDTester {
                     continue;
                 }
                 if (i != j) {
-                    assertNotSame("Two ANY_BAs have the same name " + ANY_BAs[i].getName(), ANY_BAs[i].getName(),
-                            ANY_BAs[j].getName());
+                    assertNotSame(ANY_BAs[i].getName(),
+                            ANY_BAs[j].getName(), "Two ANY_BAs have the same name " + ANY_BAs[i].getName());
                 }
             }
         }
@@ -162,16 +154,16 @@ public class ChannelIDTester {
             if (BAMONs[i] == null) {
                 continue;
             }
-            assertTrue("ChannelID.getAllArchives_BAMONs() returned a channel without BAMON " + "in its name: "
-                    + BAMONs[i].getName(), BAMONs[i].getName().indexOf("BAMON") != -1);
+            assertTrue(BAMONs[i].getName().indexOf("BAMON") != -1, "ChannelID.getAllArchives_BAMONs() returned a channel without BAMON " + "in its name: "
+                    + BAMONs[i].getName());
             for (int j = 0; j < BAMONs.length; j++) {
                 // Ignore the channels for the checksum replicas.
                 if (BAMONs[j] == null) {
                     continue;
                 }
                 if (i != j) {
-                    assertNotSame("Two BAMONs have the same name " + BAMONs[i].getName(), BAMONs[i].getName(),
-                            BAMONs[j].getName());
+                    assertNotSame(BAMONs[i].getName(),
+                            BAMONs[j].getName(), "Two BAMONs have the same name " + BAMONs[i].getName());
                 }
             }
         }
@@ -190,16 +182,16 @@ public class ChannelIDTester {
                 continue;
             }
             assertTrue(
-                    "ChannelID.getAllArchives_BAMONs() returned a channel without BAMON " + "in its name: "
-                            + CRs[i].getName(), CRs[i].getName().indexOf("THE_CR") != -1);
+                    CRs[i].getName().indexOf("THE_CR") != -1, "ChannelID.getAllArchives_BAMONs() returned a channel without BAMON " + "in its name: "
+                            + CRs[i].getName());
             for (int j = 0; j < CRs.length; j++) {
                 // Ignore the channels for the checksum replicas.
                 if (CRs[j] == null) {
                     continue;
                 }
                 if (i != j) {
-                    assertNotSame("Two BAMONs have the same name " + CRs[i].getName(), CRs[i].getName(),
-                            CRs[j].getName());
+                    assertNotSame(CRs[i].getName(),
+                            CRs[j].getName(), "Two BAMONs have the same name " + CRs[i].getName());
                 }
             }
         }
@@ -213,13 +205,13 @@ public class ChannelIDTester {
     public void testClients() {
         ChannelID client = Channels.getThisReposClient();
         assertTrue(
-                "ChannelID.getThisClient() returned a channel without " + "THIS_REPOS_CLIENT in its name: "
-                        + client.getName(), client.getName().indexOf("THIS_REPOS_CLIENT") != -1);
-        assertTrue("ChannelID.getThisClient() returned a channel without " + "application settings in its name: "
-                + client.getName(), client.getName().indexOf("_IS") != -1);
-        assertTrue("ChannelID.getThisClient() returned a channel without "
-                        + "application instance settings in its name: " + client.getName(),
-                client.getName().indexOf("_XXX") != -1);
+                client.getName().indexOf("THIS_REPOS_CLIENT") != -1, "ChannelID.getThisClient() returned a channel without " + "THIS_REPOS_CLIENT in its name: "
+                        + client.getName());
+        assertTrue(client.getName().indexOf("_IS") != -1, "ChannelID.getThisClient() returned a channel without " + "application settings in its name: "
+                + client.getName());
+        assertTrue(client.getName().indexOf("_XXX") != -1,
+                "ChannelID.getThisClient() returned a channel without "
+                        + "application instance settings in its name: " + client.getName());
     }
 
     /**
@@ -227,7 +219,7 @@ public class ChannelIDTester {
      * ArcRepository application, so this functionality cannot be implemented (or tested).
      */
     @Test
-    @Ignore("no ArcRepository application yet")
+    @Disabled("no ArcRepository application yet")
     public void excludedtesttestALL_ALL_BAsAccess() {
         try {
             Channels.getAllArchives_ALL_BAs();

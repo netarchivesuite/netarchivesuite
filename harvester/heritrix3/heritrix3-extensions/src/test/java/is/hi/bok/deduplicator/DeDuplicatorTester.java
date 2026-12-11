@@ -1,10 +1,10 @@
 package is.hi.bok.deduplicator;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 import is.hi.bok.deduplicator.DeDuplicator;
 import is.hi.bok.deduplicator.DeDuplicator.FilterMode;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class DeDuplicatorTester {
 

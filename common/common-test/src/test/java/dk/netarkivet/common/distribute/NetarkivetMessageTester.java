@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - common - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,22 +22,13 @@
  */
 package dk.netarkivet.common.distribute;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-
-import org.junit.Test;
-
 import dk.netarkivet.common.exceptions.ArgumentNotValid;
 import dk.netarkivet.common.exceptions.PermissionDenied;
+import org.junit.jupiter.api.Test;
+
+import java.io.*;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests the general class for distributed messages in Netarkivet.
@@ -56,7 +47,7 @@ public class NetarkivetMessageTester {
     @Test
     public void testConstructor() {
         NetarkivetMessage m = new TestMessage(toQ, replyToQ);
-        assertNotNull("Should not be null", m);
+        assertNotNull(m, "Should not be null");
     }
 
     /**
@@ -109,7 +100,7 @@ public class NetarkivetMessageTester {
         String id = m.getID();
         // should not update ID - id already set
         JMSConnectionMockupMQ.updateMsgID(m, "TESTMSGID6");
-        assertEquals("Method getId() returned different values on same message.", id, m.getID());
+        assertEquals(id, m.getID(), "Method getId() returned different values on same message.");
     }
 
     /**
@@ -132,8 +123,8 @@ public class NetarkivetMessageTester {
     @Test
     public void testGetTo() {
         NetarkivetMessage m = new TestMessage(toQ, replyToQ);
-        assertEquals("Expected to-queue to be '" + toQ.getName() + "' but was '" + m.getTo() + "'", toQ.getName(), m
-                .getTo().getName());
+        assertEquals(toQ.getName(), m
+                .getTo().getName(), "Expected to-queue to be '" + toQ.getName() + "' but was '" + m.getTo() + "'");
     }
 
     /**
@@ -142,8 +133,8 @@ public class NetarkivetMessageTester {
     @Test
     public void testReplyTo() {
         NetarkivetMessage m = new TestMessage(toQ, replyToQ);
-        assertEquals("Expected to-queue to be '" + replyToQ.getName() + "' but was '" + m.getReplyTo().getName() + "'",
-                replyToQ.getName(), m.getReplyTo().getName());
+        assertEquals(
+                replyToQ.getName(), m.getReplyTo().getName(), "Expected to-queue to be '" + replyToQ.getName() + "' but was '" + m.getReplyTo().getName() + "'");
     }
 
     /**
@@ -153,7 +144,7 @@ public class NetarkivetMessageTester {
     public void testErrMsgText() {
         NetarkivetMessage m = new TestMessage(toQ, replyToQ);
         m.setNotOk(ERR_MSG);
-        assertEquals("Wrong error message: " + m.getErrMsg(), ERR_MSG, m.getErrMsg());
+        assertEquals(ERR_MSG, m.getErrMsg(), "Wrong error message: " + m.getErrMsg());
     }
 
     /**
@@ -176,7 +167,7 @@ public class NetarkivetMessageTester {
     @Test
     public void testFreshIsOK() {
         NetarkivetMessage m = new TestMessage(toQ, replyToQ);
-        assertTrue("Fresh message wasn't ok.", m.isOk());
+        assertTrue(m.isOk(), "Fresh message wasn't ok.");
     }
 
     /**
@@ -186,7 +177,7 @@ public class NetarkivetMessageTester {
     public void testIsNotOK() {
         NetarkivetMessage m = new TestMessage(toQ, replyToQ);
         m.setNotOk(ERR_MSG);
-        assertFalse("Nok OK message returned true on isOk().", m.isOk());
+        assertFalse(m.isOk(), "Nok OK message returned true on isOk().");
     }
 
     /**
@@ -197,8 +188,8 @@ public class NetarkivetMessageTester {
         NetarkivetMessage m = new TestMessage(toQ, replyToQ);
         m.setNotOk(ERR_MSG);
         m.setNotOk(ERR_MSG);
-        assertEquals("Wrong error message: " + m.getErrMsg(), ERR_MSG + NetarkivetMessage.ERROR_DELIMITTER + ERR_MSG,
-                m.getErrMsg());
+        assertEquals(ERR_MSG + NetarkivetMessage.ERROR_DELIMITTER + ERR_MSG,
+                m.getErrMsg(), "Wrong error message: " + m.getErrMsg());
     }
 
     /**
@@ -217,7 +208,7 @@ public class NetarkivetMessageTester {
     /**
      * Verify that the class is Serializable.
      *
-     * @throws IOException If I/O fails.
+     * @throws IOException            If I/O fails.
      * @throws ClassNotFoundException If class loading fails.
      */
     @Test
@@ -237,8 +228,8 @@ public class NetarkivetMessageTester {
         NetarkivetMessage m2;
         m2 = (NetarkivetMessage) ois.readObject();
         // Finally, compare their visible states:
-        assertEquals("After serialization the states differed:\n" + relevantState(m1) + "\n" + relevantState(m2),
-                relevantState(m1), relevantState(m2));
+        assertEquals(
+                relevantState(m1), relevantState(m2), "After serialization the states differed:\n" + relevantState(m1) + "\n" + relevantState(m2));
     }
 
     /**

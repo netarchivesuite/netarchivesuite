@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - common - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,35 +22,22 @@
  */
 package dk.netarkivet.common.utils.cdx;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import dk.netarkivet.common.utils.FileUtils;
+import dk.netarkivet.common.utils.batch.BatchLocalFiles;
+import dk.netarkivet.common.utils.batch.FileBatchJob.ExceptionOccurrence;
+import org.archive.io.ArchiveReader;
+import org.archive.io.ArchiveReaderFactory;
+import org.archive.io.ArchiveRecord;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.io.OutputStream;
+import java.io.*;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 
-import org.archive.io.ArchiveReader;
-import org.archive.io.ArchiveReaderFactory;
-import org.archive.io.ArchiveRecord;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
-
-import dk.netarkivet.common.utils.FileUtils;
-import dk.netarkivet.common.utils.batch.BatchLocalFiles;
-import dk.netarkivet.common.utils.batch.FileBatchJob.ExceptionOccurrence;
-import junit.framework.TestCase;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test class used for investigating CDX generation from WARC-files using a modified ExtractCDXJob class.
@@ -68,18 +55,52 @@ public class ExtractCDXFromWarcJobTester {
     private int processed;
 
     /**
-     * @see TestCase#setUp()
+     * Helper method (no longer used).
+     *
+     * @param psWord
+     * @param psReplace
+     * @param psNewSeg
+     * @return
      */
-    @Before
+    public static String replace(String psWord, String psReplace, String psNewSeg) {
+        StringBuffer lsNewStr = new StringBuffer();
+        int liFound = 0;
+        int liLastPointer = 0;
+
+        do {
+
+            liFound = psWord.indexOf(psReplace, liLastPointer);
+
+            if (liFound < 0) {
+                lsNewStr.append(psWord.substring(liLastPointer, psWord.length()));
+            } else {
+
+                if (liFound > liLastPointer) {
+                    lsNewStr.append(psWord.substring(liLastPointer, liFound));
+                }
+
+                lsNewStr.append(psNewSeg);
+                liLastPointer = liFound + psReplace.length();
+            }
+
+        } while (liFound > -1);
+
+        return lsNewStr.toString();
+    }
+
+    /**
+     * @see setUp()
+     */
+    @BeforeEach
     public void setUp() throws Exception {
         processed = 0;
-        warcBlaf = new BatchLocalFiles(new File[] {TestInfo.WARC_FILE1, TestInfo.WARC_FILE2, TestInfo.WARC_FILE3,});
+        warcBlaf = new BatchLocalFiles(new File[]{TestInfo.WARC_FILE1, TestInfo.WARC_FILE2, TestInfo.WARC_FILE3,});
 
         FileUtils.createDir(TestInfo.CDX_DIR);
 
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         FileUtils.removeRecursively(TestInfo.CDX_DIR);
     }
@@ -94,32 +115,11 @@ public class ExtractCDXFromWarcJobTester {
         warcJob = new ExtractCDXFromWarcJob(false);
     }
 
-    /**
-     * Verify that the job runs without problems and visits all relevant records.
-     */
-    @Test
-    @Ignore("The correct number of records should be processed expected:<11> but was:<135>")
-    public void testRun() throws IOException {
-        warcJob = new ExtractCDXFromWarcJob() {
-            public void processRecord(ArchiveRecord sar, OutputStream os) {
-                super.processRecord(sar, new ByteArrayOutputStream());
-                processed++;
-            }
-        };
-        OutputStream os = new FileOutputStream(TestInfo.TEMP_FILE);
-        warcBlaf.run(warcJob, os);
-        os.close();
-        Exception[] es = warcJob.getExceptionArray();
-        printExceptions(es);
-        assertEquals("No exceptions should be thrown", 0, es.length);
-        assertEquals("The correct number of records should be processed", TestInfo.NUM_RECORDS, processed);
-    }
-
     @Test
     public void testExtractCDXJobWithWarcfilesExcludeChecsum() throws Exception {
         warcJob = new ExtractCDXFromWarcJob(false);
         OutputStream os = new ByteArrayOutputStream();
-        assertFalse("The to-be-generated file should not exist aforehand", TestInfo.CDX_FILE.exists());
+        assertFalse(TestInfo.CDX_FILE.exists(), "The to-be-generated file should not exist aforehand");
         os = new FileOutputStream(TestInfo.CDX_FILE);
         warcBlaf.run(warcJob, os);
         os.close();
@@ -136,7 +136,7 @@ public class ExtractCDXFromWarcJobTester {
     public void testExtractCDXJobWithWarcfilesIncludeChecksum() throws Exception {
         warcJob = new ExtractCDXFromWarcJob(true);
         OutputStream os = new ByteArrayOutputStream();
-        assertFalse("The to-be-generated file should not exist aforehand", TestInfo.CDX_FILE.exists());
+        assertFalse(TestInfo.CDX_FILE.exists(), "The to-be-generated file should not exist aforehand");
         os = new FileOutputStream(TestInfo.CDX_FILE);
         warcBlaf.run(warcJob, os);
         os.close();
@@ -158,7 +158,7 @@ public class ExtractCDXFromWarcJobTester {
             }
         };
         OutputStream os = new ByteArrayOutputStream();
-        assertFalse("The to-be-generated file should not exist aforehand", TestInfo.CDX_FILE.exists());
+        assertFalse(TestInfo.CDX_FILE.exists(), "The to-be-generated file should not exist aforehand");
         os = new FileOutputStream(TestInfo.CDX_FILE);
         warcBlaf.run(warcJob, os);
         os.close();
@@ -201,7 +201,7 @@ public class ExtractCDXFromWarcJobTester {
                 // System.out.println(b1[i]);
             }
         }
-        assertTrue("Output from cdx jobs should be the same", Arrays.equals(baos1.toByteArray(), baos2.toByteArray()));
+        assertTrue(Arrays.equals(baos1.toByteArray(), baos2.toByteArray()), "Output from cdx jobs should be the same");
     }
 
     @Test
@@ -210,26 +210,11 @@ public class ExtractCDXFromWarcJobTester {
         ArchiveReader archiveReader = ArchiveReaderFactory.get(TestInfo.WARC_FILE1);
 
         Iterator<? extends ArchiveRecord> it = archiveReader.iterator();
-        assertTrue("Warc should contains records", it.hasNext());
+        assertTrue(it.hasNext(), "Warc should contains records");
         while (it.hasNext()) {
             ArchiveRecord next = it.next();
             System.out.println("mimetype:" + next.getHeader().getMimetype());
             System.out.println("url:" + next.getHeader().getUrl());
-        }
-    }
-
-    /**
-     * A class used in testing Serializability. For this test, we need a job that doesn't finish until asked twice
-     */
-    private static class StubbornJob extends ExtractCDXFromWarcJob {
-        boolean askedBefore = false;
-
-        public void finish(OutputStream os) {
-            if (askedBefore) {
-                super.finish(os);
-            } else {
-                askedBefore = true;
-            }
         }
     }
 
@@ -249,36 +234,17 @@ public class ExtractCDXFromWarcJobTester {
     }
 
     /**
-     * Helper method (no longer used).
-     *
-     * @param psWord
-     * @param psReplace
-     * @param psNewSeg
-     * @return
+     * A class used in testing Serializability. For this test, we need a job that doesn't finish until asked twice
      */
-    public static String replace(String psWord, String psReplace, String psNewSeg) {
-        StringBuffer lsNewStr = new StringBuffer();
-        int liFound = 0;
-        int liLastPointer = 0;
+    private static class StubbornJob extends ExtractCDXFromWarcJob {
+        boolean askedBefore = false;
 
-        do {
-
-            liFound = psWord.indexOf(psReplace, liLastPointer);
-
-            if (liFound < 0) {
-                lsNewStr.append(psWord.substring(liLastPointer, psWord.length()));
+        public void finish(OutputStream os) {
+            if (askedBefore) {
+                super.finish(os);
             } else {
-
-                if (liFound > liLastPointer) {
-                    lsNewStr.append(psWord.substring(liLastPointer, liFound));
-                }
-
-                lsNewStr.append(psNewSeg);
-                liLastPointer = liFound + psReplace.length();
+                askedBefore = true;
             }
-
-        } while (liFound > -1);
-
-        return lsNewStr.toString();
+        }
     }
 }

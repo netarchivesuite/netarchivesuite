@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - archive - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,31 +22,11 @@
  */
 package dk.netarkivet.archive.checksum.distribute;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.util.List;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 import dk.netarkivet.archive.ArchiveSettings;
 import dk.netarkivet.archive.bitarchive.distribute.UploadMessage;
 import dk.netarkivet.archive.checksum.ChecksumFileApplication;
 import dk.netarkivet.common.CommonSettings;
-import dk.netarkivet.common.distribute.ChannelID;
-import dk.netarkivet.common.distribute.Channels;
-import dk.netarkivet.common.distribute.JMSConnectionFactory;
-import dk.netarkivet.common.distribute.JMSConnectionMockupMQ;
-import dk.netarkivet.common.distribute.RemoteFile;
-import dk.netarkivet.common.distribute.RemoteFileFactory;
+import dk.netarkivet.common.distribute.*;
 import dk.netarkivet.common.distribute.arcrepository.Replica;
 import dk.netarkivet.common.utils.FileUtils;
 import dk.netarkivet.common.utils.RememberNotifications;
@@ -59,16 +39,25 @@ import dk.netarkivet.testutils.preconfigured.PreserveStdStreams;
 import dk.netarkivet.testutils.preconfigured.PreventSystemExit;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
 import dk.netarkivet.testutils.preconfigured.UseTestRemoteFile;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class FileChecksumServerTester {
 
     ReloadSettings rs = new ReloadSettings();
-    private UseTestRemoteFile utrf = new UseTestRemoteFile();
     JMSConnectionMockupMQ conn;
-
     ChecksumFileServer cfs;
+    private UseTestRemoteFile utrf = new UseTestRemoteFile();
 
-    @Before
+    @BeforeEach
     public void setUp() {
         rs.setUp();
         utrf.setUp();
@@ -99,7 +88,7 @@ public class FileChecksumServerTester {
         conn = (JMSConnectionMockupMQ) JMSConnectionFactory.getInstance();
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         // ??
         JMSConnectionMockupMQ.clearTestQueues();
@@ -142,11 +131,11 @@ public class FileChecksumServerTester {
 
         // make sure that there is 1 listener
         int expectedListeners = 1;
-        assertEquals("Number of listeners on queue " + theCs + " should be " + expectedListeners + " before upload.",
-                expectedListeners, conn.getListeners(theCs).size());
+        assertEquals(
+                expectedListeners, conn.getListeners(theCs).size(), "Number of listeners on queue " + theCs + " should be " + expectedListeners + " before upload.");
 
         File testFile = TestInfo.UPLOADMESSAGE_TESTFILE_1;
-        assertTrue("The test file must already exist.", testFile.isFile());
+        assertTrue(testFile.isFile(), "The test file must already exist.");
         RemoteFile rf = RemoteFileFactory.getInstance(testFile, false, false, false);
         UploadMessage upMsg = new UploadMessage(theCs, arcReposQ, rf);
         JMSConnectionMockupMQ.updateMsgID(upMsg, "upload1");
@@ -157,13 +146,13 @@ public class FileChecksumServerTester {
 
         // Check that UploadMessage has been replied to arcrepos queue.
         // It should have been received by GenericMessageListener:
-        assertTrue("Should have received at least one message on the arcRepos queue",
-                listener.messagesReceived.size() >= 1);
+        assertTrue(listener.messagesReceived.size() >= 1,
+                "Should have received at least one message on the arcRepos queue");
 
         // Retrieve the map of the checksums.
         GetAllChecksumsMessage gacMsg = new GetAllChecksumsMessage(theCs, arcReposQ, "THREE");
         JMSConnectionMockupMQ.updateMsgID(gacMsg, "getallchecksums1");
-        assertEquals("The GetAllChecksumsMessage should have replica id THREE", "THREE", gacMsg.getReplicaId());
+        assertEquals("THREE", gacMsg.getReplicaId(), "The GetAllChecksumsMessage should have replica id THREE");
         cfs.visit(gacMsg);
         conn.waitForConcurrentTasksToFinish();
         // retrieve the results
@@ -175,7 +164,7 @@ public class FileChecksumServerTester {
         // Retrieve all file names
         GetAllFilenamesMessage afnMsg = new GetAllFilenamesMessage(theCs, arcReposQ, "THREE");
         JMSConnectionMockupMQ.updateMsgID(afnMsg, "allfilenames1");
-        assertEquals("The GetAllFilenamesMessage should have replica id THREE", "THREE", afnMsg.getReplicaId());
+        assertEquals("THREE", afnMsg.getReplicaId(), "The GetAllFilenamesMessage should have replica id THREE");
         cfs.visit(afnMsg);
         conn.waitForConcurrentTasksToFinish();
 
@@ -188,7 +177,7 @@ public class FileChecksumServerTester {
         List<String> names = FileUtils.readListFromFile(outfile);
 
         // Assume more than one file has been uploaded (
-        assertTrue("There should be files within the ChecksumArchive.", names.size() > 0);
+        assertTrue(names.size() > 0, "There should be files within the ChecksumArchive.");
 
         // Retrieve and verify checksum of all records in archive.
         // (one file at the time)
@@ -199,27 +188,27 @@ public class FileChecksumServerTester {
             conn.waitForConcurrentTasksToFinish();
 
             // Check that the message is OK and message exists.
-            assertTrue("Retrieving checksum for file '" + name + "'", csMsg.isOk());
-            assertNotNull("The checksum of file '" + name + "' may not be null.", csMsg.getChecksum());
+            assertTrue(csMsg.isOk(), "Retrieving checksum for file '" + name + "'");
+            assertNotNull( csMsg.getChecksum(),"The checksum of file '" + name + "' may not be null.");
 
             // check that the entry exists.
             assertTrue(
-                    "The archive should have a entry for the file with the correct checksum: " + name + "##"
-                            + csMsg.getChecksum(), archive.contains(name + "##" + csMsg.getChecksum()));
+                    archive.contains(name + "##" + csMsg.getChecksum()), "The archive should have a entry for the file with the correct checksum: " + name + "##"
+                            + csMsg.getChecksum());
         }
 
         // Retrieve the checksum for the uploaded file from the checksum
         // archive.
         csMsg = new GetChecksumMessage(theCs, arcReposQ, testFile.getName(), "THREE");
         JMSConnectionMockupMQ.updateMsgID(csMsg, "cs1");
-        assertEquals("The GetChecksumMessage should have replica id THREE", "THREE", csMsg.getReplicaId());
+        assertEquals("THREE", csMsg.getReplicaId(), "The GetChecksumMessage should have replica id THREE");
         cfs.visit(csMsg);
         conn.waitForConcurrentTasksToFinish();
 
         // Check that the checksum is correct.
         String res = csMsg.getChecksum();
-        assertEquals("The file '" + testFile.getName() + "' should have the checksum '"
-                + TestInfo.UPLOADFILE_1_CHECKSUM + "'", TestInfo.UPLOADFILE_1_CHECKSUM, res);
+        assertEquals(TestInfo.UPLOADFILE_1_CHECKSUM, res, "The file '" + testFile.getName() + "' should have the checksum '"
+                + TestInfo.UPLOADFILE_1_CHECKSUM + "'");
 
         // Check the CorrectMessage.
         CorrectMessage corMsg;
@@ -231,20 +220,20 @@ public class FileChecksumServerTester {
         cfs.visit(corMsg);
         conn.waitForConcurrentTasksToFinish();
 
-        assertFalse("It should not be allowed to correct with a wrong credential.", corMsg.isOk());
+        assertFalse(corMsg.isOk(), "It should not be allowed to correct with a wrong credential.");
         assertTrue(
-                "The error message of the correct message should contain the wrong credentials: " + corMsg.getErrMsg(),
-                corMsg.getErrMsg().contains("ERROR-CREDENTIALS!"));
+                corMsg.getErrMsg().contains("ERROR-CREDENTIALS!"),
+                "The error message of the correct message should contain the wrong credentials: " + corMsg.getErrMsg());
 
         // Check that a valid message will go through.
         corMsg = new CorrectMessage(theCs, arcReposQ, TestInfo.UPLOADFILE_1_CHECKSUM, corFile, "THREE",
                 "examplecredentials");
         JMSConnectionMockupMQ.updateMsgID(corMsg, "correct1");
-        assertEquals("The CorrectMessage should have replica id THREE", "THREE", corMsg.getReplicaId());
+        assertEquals( "THREE", corMsg.getReplicaId(),"The CorrectMessage should have replica id THREE");
         cfs.visit(corMsg);
         conn.waitForConcurrentTasksToFinish();
 
-        assertTrue("The correct message should be OK.", corMsg.isOk());
+        assertTrue(corMsg.isOk(), "The correct message should be OK.");
 
         // make sure, that the checksum of the file has changed.
         csMsg = new GetChecksumMessage(theCs, arcReposQ, TestInfo.CORRECTMESSAGE_TESTFILE_1.getName(), "THREE");
@@ -254,8 +243,8 @@ public class FileChecksumServerTester {
 
         // Checks that the new file has been uploaded.
         res = csMsg.getChecksum();
-        assertEquals("The checksum for the correct should be '" + TestInfo.CORRECTFILE_1_CHECKSUM + "', but was '"
-                + res + "'", TestInfo.CORRECTFILE_1_CHECKSUM, res);
+        assertEquals( TestInfo.CORRECTFILE_1_CHECKSUM, res,"The checksum for the correct should be '" + TestInfo.CORRECTFILE_1_CHECKSUM + "', but was '"
+                + res + "'");
 
         // Check that you cannot correct with a different checksum than within
         // the archive.
@@ -266,12 +255,12 @@ public class FileChecksumServerTester {
         cfs.visit(corMsg);
         conn.waitForConcurrentTasksToFinish();
 
-        assertFalse("The this correct message should not be OK.", corMsg.isOk());
+        assertFalse(corMsg.isOk(), "The this correct message should not be OK.");
 
         // test missing functions.
         assertTrue(
-                "The application id should contain the local IP '" + SystemUtils.getLocalIP() + "' but was '"
-                        + cfs.getAppId() + "'", cfs.getAppId().contains(SystemUtils.getLocalIP()));
+                cfs.getAppId().contains(SystemUtils.getLocalIP()), "The application id should contain the local IP '" + SystemUtils.getLocalIP() + "' but was '"
+                        + cfs.getAppId() + "'");
 
         cfs.close();
     }
@@ -302,8 +291,8 @@ public class FileChecksumServerTester {
         File tmp = File.createTempFile("tmp1", "tmp", TestInfo.BASE_FILE_DIR);
         gacMsg.getData(tmp);
 
-        assertNotNull("The file should exist.", tmp.isFile());
-        assertEquals("The file should have 0 lines.", 0, FileUtils.countLines(tmp));
+        assertNotNull(tmp.isFile(), "The file should exist.");
+        assertEquals(0, FileUtils.countLines(tmp), "The file should have 0 lines.");
 
         GetAllFilenamesMessage gafMsg = new GetAllFilenamesMessage(theCs, arcReposQ, Replica.getReplicaFromId("ONE")
                 .getId());
@@ -316,8 +305,8 @@ public class FileChecksumServerTester {
         gafMsg.getData(outfile);
         List<String> filenames = FileUtils.readListFromFile(outfile);
 
-        assertNotNull("An empty list of filenames should be retrievable, " + "not null.", filenames);
-        assertEquals("The list of filenames should be empty.", filenames.size(), 0);
+        assertNotNull(filenames, "An empty list of filenames should be retrievable, " + "not null.");
+        assertEquals(0, filenames.size(), "The list of filenames should be empty.");
 
         RemoteFile rf = RemoteFileFactory.getInstance(TestInfo.UPLOADMESSAGE_TESTFILE_1, true, false, true);
         UploadMessage upMsg = new UploadMessage(theCs, arcReposQ, rf);
@@ -336,8 +325,8 @@ public class FileChecksumServerTester {
         filenames = FileUtils.readListFromFile(outfile);
 
         // check that only one entry was given, and that it had correct name.
-        assertEquals("There should only be 1 file within the archive.", filenames.size(), 1);
-        assertEquals("Wrong file name retrieved.", TestInfo.UPLOADMESSAGE_TESTFILE_1.getName(), filenames.get(0));
+        assertEquals(1, filenames.size(), "There should only be 1 file within the archive.");
+        assertEquals(TestInfo.UPLOADMESSAGE_TESTFILE_1.getName(), filenames.get(0), "Wrong file name retrieved.");
     }
 
     /**
@@ -353,7 +342,7 @@ public class FileChecksumServerTester {
         pss.setUp();
 
         try {
-            ChecksumFileApplication.main(new String[] {"ERROR"});
+            ChecksumFileApplication.main(new String[]{"ERROR"});
             fail("It should throw an exception ");
         } catch (SecurityException e) {
             // expected !
@@ -362,8 +351,8 @@ public class FileChecksumServerTester {
         pss.tearDown();
         pse.tearDown();
 
-        assertEquals("Should give exit code 1", 1, pse.getExitValue());
-        assertTrue("Should tell that no arguments are expected.",
-                pss.getOut().contains("This application takes no arguments"));
+        assertEquals(1, pse.getExitValue(), "Should give exit code 1");
+        assertTrue(pss.getOut().contains("This application takes no arguments"),
+                "Should tell that no arguments are expected.");
     }
 }

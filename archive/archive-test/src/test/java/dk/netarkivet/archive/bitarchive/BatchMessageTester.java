@@ -22,14 +22,14 @@
  */
 package dk.netarkivet.archive.bitarchive;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.archive.bitarchive.distribute.BatchMessage;
 import dk.netarkivet.common.CommonSettings;
@@ -49,7 +49,7 @@ public class BatchMessageTester {
     //private ChannelID q1 = TestInfo.QUEUE_1;
     private static FileBatchJob job;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         job = new TestBatchJob();
     }
@@ -63,7 +63,7 @@ public class BatchMessageTester {
     	ChannelID q1 = Channels.getAnyBa();
         BatchMessage bm = new BatchMessage(q1, job, Settings.get(CommonSettings.USE_REPLICA_ID));
         BatchMessage bm2 = (BatchMessage) Serial.serial(bm);
-        assertEquals("Serializability failure for BatchMessage", relevantState(bm), relevantState(bm2));
+        assertEquals( relevantState(bm), relevantState(bm2),"Serializability failure for BatchMessage");
     }
 
     private String relevantState(BatchMessage bm) {

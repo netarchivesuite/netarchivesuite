@@ -3,7 +3,9 @@ package dk.netarkivet.testutils;
 import java.io.File;
 import java.net.URL;
 
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions.*;
+
+import static org.junit.jupiter.api.Assertions.fail;
 
 public class TestResourceUtils {
 
@@ -25,7 +27,7 @@ public class TestResourceUtils {
     		t.printStackTrace();
     	}
     	if (path == null) {
-    		Assert.fail("Didn't find resource '" + filename + "' on the classpath.");
+    		fail("Didn't find resource '" + filename + "' on the classpath.");
     	}
     	return path;
     }
@@ -33,7 +35,7 @@ public class TestResourceUtils {
     public static File getFile(String filename) {
     	File file = new File(getFilePath(filename));
     	if (!file.exists()) {
-    		Assert.fail("Resource '" + filename + "' does not exist.");
+    		fail("Resource '" + filename + "' does not exist.");
     	}
     	return file;
     }

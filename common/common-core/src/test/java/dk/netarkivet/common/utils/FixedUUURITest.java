@@ -22,11 +22,11 @@
  */
 package dk.netarkivet.common.utils;
 
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import org.archive.url.URIException;
 import org.archive.url.UsableURI;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class FixedUUURITest {
 

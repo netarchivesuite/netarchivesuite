@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,41 +22,60 @@
  */
 package dk.netarkivet.harvester.datamodel;
 
-import static java.util.Arrays.asList;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-
-import java.io.BufferedReader;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.io.StringReader;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
-import org.junit.Before;
-import org.junit.Test;
-import org.mockito.internal.util.collections.Sets;
-
 import ch.qos.logback.classic.Level;
 import dk.netarkivet.common.exceptions.ArgumentNotValid;
 import dk.netarkivet.harvester.harvesting.report.Heritrix1Constants;
 import dk.netarkivet.harvester.test.utils.OrderXmlBuilder;
 import dk.netarkivet.testutils.LogbackRecorder;
 import dk.netarkivet.testutils.TestFileUtils;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.internal.util.collections.Sets;
+
+import java.io.*;
+import java.util.*;
+
+import static java.util.Arrays.asList;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class JobTest {
     private static final HarvestChannel FOCUSED_CHANNEL = new HarvestChannel("FOCUSED", false, true, "");
 
     private LogbackRecorder logRecorder;
 
-    @Before
+    public static Job createDefaultJob() {
+        long harvestId = 1;
+        long forceMaxObjectsPerDomain = -1, forceMaxBytesPerDomain = -1, forceMaxJobRunningTime = -1;
+        int harvestNum = 1;
+        HeritrixTemplate ht = new H1HeritrixTemplate(OrderXmlBuilder.createDefault().getDoc());
+        return new Job(
+                harvestId,
+                DomainConfigurationTest.createDefaultDomainConfiguration(),
+                ht,
+                FOCUSED_CHANNEL,
+                forceMaxObjectsPerDomain,
+                forceMaxBytesPerDomain,
+                forceMaxJobRunningTime,
+                harvestNum);
+    }
+
+    public static Job createDefaultJob(DomainConfiguration domainConfiguration) {
+        long harvestId = 1;
+        long forceMaxObjectsPerDomain = -1, forceMaxBytesPerDomain = -1, forceMaxJobRunningTime = -1;
+        int harvestNum = 1;
+        HeritrixTemplate ht = new H1HeritrixTemplate(OrderXmlBuilder.createDefault().getDoc());
+        return new Job(
+                harvestId,
+                domainConfiguration,
+                ht,
+                FOCUSED_CHANNEL,
+                forceMaxObjectsPerDomain,
+                forceMaxBytesPerDomain,
+                forceMaxJobRunningTime,
+                harvestNum);
+    }
+
+    @BeforeEach
     public void initialise() {
         logRecorder = LogbackRecorder.startRecorder();
     }
@@ -69,7 +88,7 @@ public class JobTest {
     public void testSeedList() throws IOException {
         Job job = createDefaultJob();
 
-        String seed1 = "seed1.org", seed2 = "seed2.org", seed3 ="seed3.org";
+        String seed1 = "seed1.org", seed2 = "seed2.org", seed3 = "seed3.org";
         Set<String> seedListAsSet = Sets.newSet(seed1, seed2, seed3);
         String seedListAsString = seed1 + "\n" + seed2 + "\n" + seed3;
         job.setSeedList(seedListAsString);
@@ -90,11 +109,11 @@ public class JobTest {
     public void testInternationalCharsInSeedList() throws Exception {
         String seed1 = "http://www.pølse.dk/enfil";
         String seed2 = "http://www.pølse.dk/enpølse";
-        String seed3 ="http://www.uden.dk/enpølse";
-        SeedList seedList = new SeedList("pølse.dk", asList(new String[] {seed1, seed2, seed3}));
+        String seed3 = "http://www.uden.dk/enpølse";
+        SeedList seedList = new SeedList("pølse.dk", asList(new String[]{seed1, seed2, seed3}));
         DomainConfiguration domainConfiguration = new DomainConfiguration(
                 "pølse.dk", "pølse.dk", new DomainHistory(),
-                new ArrayList<String>(), asList(new SeedList[] {seedList}), new ArrayList<Password>());
+                new ArrayList<String>(), asList(new SeedList[]{seedList}), new ArrayList<Password>());
         Job job = createDefaultJob(domainConfiguration);
 
         Set<String> internationalizedSeeds = Sets.newSet(
@@ -127,7 +146,9 @@ public class JobTest {
         assertEquals(startDate, job.getActualStart());
     }
 
-    /** The setting of the stop date requires that a actual start is defined, so we have to do this initially */
+    /**
+     * The setting of the stop date requires that a actual start is defined, so we have to do this initially
+     */
     @Test
     public void testActualStop() {
         Job job = createDefaultJob();
@@ -142,8 +163,6 @@ public class JobTest {
         job.setActualStop(stopDate);
         assertEquals(stopDate, job.getActualStop());
     }
-
-
 
     @Test
     public void testLegalNew2FailedStatusChange() {
@@ -181,12 +200,16 @@ public class JobTest {
         job.setStatus(JobStatus.FAILED_REJECTED);
     }
 
-    /** Note as the legal status changes is based on the JobStatus class logic only a single sanity test is included */
-    @Test (expected = ArgumentNotValid.class)
+    /**
+     * Note as the legal status changes is based on the JobStatus class logic only a single sanity test is included
+     */
+    @Test
     public void testIllegalDone2NewInStatusChange() {
         Job job = createDefaultJob();
         job.setStatus(JobStatus.DONE);
-        job.setStatus(JobStatus.NEW);
+
+        assertThrows(ArgumentNotValid.class,
+                () -> job.setStatus(JobStatus.NEW));
     }
 
     @Test
@@ -207,19 +230,23 @@ public class JobTest {
         domainConfiguration.getDomainhistory().addHarvestInfo(hi);
 
         Job job = createDefaultJob(domainConfiguration);
-        assertEquals("First configuration should be accepted", 1, job.getCountDomains());
+        assertEquals(1, job.getCountDomains(), "First configuration should be accepted");
     }
 
-    @Test(expected = ArgumentNotValid.class)
+    @Test
     public void testAddNullConfiguration() {
-        createDefaultJob().addConfiguration(null);
+        assertThrows(ArgumentNotValid.class,
+                () -> createDefaultJob().addConfiguration(null));
     }
 
-    @Test(expected = ArgumentNotValid.class)
+    @Test
     public void testAddDuplicateConfiguration() {
-        DomainConfiguration defaultConfig = DomainConfigurationTest.createDefaultDomainConfiguration();
+        DomainConfiguration defaultConfig =
+                DomainConfigurationTest.createDefaultDomainConfiguration();
         Job job = createDefaultJob(defaultConfig);
-        job.addConfiguration(defaultConfig);
+
+        assertThrows(ArgumentNotValid.class,
+                () -> job.addConfiguration(defaultConfig));
     }
 
     /**
@@ -228,75 +255,87 @@ public class JobTest {
     @Test
     public void testStatusFields() {
         JobStatus s = JobStatus.NEW;
-        assertEquals("Error implementing status code names for NEW", s, JobStatus.valueOf(s.name()));
-        assertEquals("Error implementing status ordinal for NEW", s, JobStatus.fromOrdinal(s.ordinal()));
+        assertEquals(s, JobStatus.valueOf(s.name()), "Error implementing status code names for NEW");
+        assertEquals(s, JobStatus.fromOrdinal(s.ordinal()), "Error implementing status ordinal for NEW");
         s = JobStatus.SUBMITTED;
-        assertEquals("Error implementing status code names for " + s.name(), s, JobStatus.valueOf(s.name()));
-        assertEquals("Error implementing status ordinal for " + s.name(), s, JobStatus.fromOrdinal(s.ordinal()));
+        assertEquals(s, JobStatus.valueOf(s.name()), "Error implementing status code names for " + s.name());
+        assertEquals(s, JobStatus.fromOrdinal(s.ordinal()), "Error implementing status ordinal for " + s.name());
         s = JobStatus.STARTED;
-        assertEquals("Error implementing status code names for " + s.name(), s, JobStatus.valueOf(s.name()));
-        assertEquals("Error implementing status ordinal for " + s.name(), s, JobStatus.fromOrdinal(s.ordinal()));
+        assertEquals(s, JobStatus.valueOf(s.name()), "Error implementing status code names for " + s.name());
+        assertEquals(s, JobStatus.fromOrdinal(s.ordinal()), "Error implementing status ordinal for " + s.name());
         s = JobStatus.DONE;
-        assertEquals("Error implementing status code names for " + s.name(), s, JobStatus.valueOf(s.name()));
-        assertEquals("Error implementing status ordinal for " + s.name(), s, JobStatus.fromOrdinal(s.ordinal()));
+        assertEquals(s, JobStatus.valueOf(s.name()), "Error implementing status code names for " + s.name());
+        assertEquals(s, JobStatus.fromOrdinal(s.ordinal()), "Error implementing status ordinal for " + s.name());
         s = JobStatus.FAILED;
-        assertEquals("Error implementing status code names for " + s.name(), s, JobStatus.valueOf(s.name()));
-        assertEquals("Error implementing status ordinal for " + s.name(), s, JobStatus.fromOrdinal(s.ordinal()));
+        assertEquals(s, JobStatus.valueOf(s.name()), "Error implementing status code names for " + s.name());
+        assertEquals(s, JobStatus.fromOrdinal(s.ordinal()), "Error implementing status ordinal for " + s.name());
         s = JobStatus.RESUBMITTED;
-        assertEquals("Error implementing status code names for " + s.name(), s, JobStatus.valueOf(s.name()));
-        assertEquals("Error implementing status ordinal for " + s.name(), s, JobStatus.fromOrdinal(s.ordinal()));
+        assertEquals(s, JobStatus.valueOf(s.name()), "Error implementing status code names for " + s.name());
+        assertEquals(s, JobStatus.fromOrdinal(s.ordinal()), "Error implementing status ordinal for " + s.name());
     }
 
-    @Test(expected = ArgumentNotValid.class)
+    @Test
     public void testNullHarvestIDInConstructor() {
         Long nullHarvestID = null;
         HeritrixTemplate ht = new H1HeritrixTemplate(OrderXmlBuilder.createDefault().getDoc());
-        new Job(nullHarvestID,
-                DomainConfigurationTest.createDefaultDomainConfiguration(),
-                ht,
-                FOCUSED_CHANNEL, -1, -1, -1, 1);
+
+        assertThrows(ArgumentNotValid.class,
+                () -> new Job(nullHarvestID,
+                        DomainConfigurationTest.createDefaultDomainConfiguration(),
+                        ht,
+                        FOCUSED_CHANNEL, -1, -1, -1, 1));
     }
 
-    @Test(expected = ArgumentNotValid.class)
+    @Test
     public void testNegativeHarvestIDInConstructor() {
         Long negativHarvestID = -1L;
         HeritrixTemplate ht = new H1HeritrixTemplate(OrderXmlBuilder.createDefault().getDoc());
-        new Job(negativHarvestID,
-                DomainConfigurationTest.createDefaultDomainConfiguration(),
-                ht,
-                FOCUSED_CHANNEL, -1, -1, -1, 1);
+
+        assertThrows(ArgumentNotValid.class,
+                () -> new Job(negativHarvestID,
+                        DomainConfigurationTest.createDefaultDomainConfiguration(),
+                        ht,
+                        FOCUSED_CHANNEL, -1, -1, -1, 1));
     }
 
-    @Test(expected = ArgumentNotValid.class)
+    @Test
     public void testNullDomainConfigurationInConstructor() {
         DomainConfiguration nullDomainConfiguration = null;
         HeritrixTemplate ht = new H1HeritrixTemplate(OrderXmlBuilder.createDefault().getDoc());
-        new Job(1L,
-                nullDomainConfiguration,
-                ht,
-                FOCUSED_CHANNEL, -1, -1, -1, 1);
+
+        assertThrows(ArgumentNotValid.class,
+                () -> new Job(1L,
+                        nullDomainConfiguration,
+                        ht,
+                        FOCUSED_CHANNEL, -1, -1, -1, 1));
     }
 
-    @Test(expected = ArgumentNotValid.class)
+    @Test
     public void testNullChannelInConstructor() {
         HarvestChannel nullHarvestChannel = null;
         HeritrixTemplate ht = new H1HeritrixTemplate(OrderXmlBuilder.createDefault().getDoc());
-        new Job(1L,
-                DomainConfigurationTest.createDefaultDomainConfiguration(),
-                ht,
-                nullHarvestChannel, -1, -1, -1, 1);
+
+        assertThrows(ArgumentNotValid.class,
+                () -> new Job(1L,
+                        DomainConfigurationTest.createDefaultDomainConfiguration(),
+                        ht,
+                        nullHarvestChannel, -1, -1, -1, 1));
     }
 
-    @Test(expected = ArgumentNotValid.class)
+    @Test
     public void testNullStartDate() {
         Job job = createDefaultJob();
-        job.setActualStart(null);
+
+        assertThrows(ArgumentNotValid.class,
+                () -> job.setActualStart(null));
     }
 
-    @Test(expected = ArgumentNotValid.class)
+    @Test
     public void testNullEndDate() {
         Job job = createDefaultJob();
-        job.setActualStop(null);
+
+        assertThrows(ArgumentNotValid.class,
+                () -> job.setActualStop(null));
     }
 
     @Test
@@ -323,9 +362,9 @@ public class JobTest {
         // test capping of forceMaxObjectsPerDomain:
         DomainConfiguration domainConfiguration = DomainConfigurationTest.createDefaultDomainConfiguration();
         Job job = createDefaultJob(domainConfiguration);
-        assertEquals("forceMaxObjectsPerDomain not capped to domain config",
+        assertEquals(
                 domainConfiguration.getMaxObjects(),
-                job.getForceMaxObjectsPerDomain());
+                job.getForceMaxObjectsPerDomain(), "forceMaxObjectsPerDomain not capped to domain config");
 
         // check if updated in the Document object that the Job object holds:
         // xpath-expression that selects the appropriate node in order.xml:
@@ -340,38 +379,42 @@ public class JobTest {
 //                maxObjectsXML);
     }
 
-    @Test(expected = ArgumentNotValid.class)
+    @Test
     public void testForceNegativeMaxBytesPerDomain() {
         long harvestId = 1;
         long forceMaxObjectsPerDomain = -2, forceMaxBytesPerDomain = -1, forceMaxJobRunningTime = -1;
         int harvestNum = 1;
         HeritrixTemplate ht = new H1HeritrixTemplate(OrderXmlBuilder.createDefault().getDoc());
-        new Job(
-                harvestId,
-                DomainConfigurationTest.createDefaultDomainConfiguration(),
-                ht,
-                FOCUSED_CHANNEL,
-                forceMaxObjectsPerDomain,
-                forceMaxBytesPerDomain,
-                forceMaxJobRunningTime,
-                harvestNum);
+
+        assertThrows(ArgumentNotValid.class,
+                () -> new Job(
+                        harvestId,
+                        DomainConfigurationTest.createDefaultDomainConfiguration(),
+                        ht,
+                        FOCUSED_CHANNEL,
+                        forceMaxObjectsPerDomain,
+                        forceMaxBytesPerDomain,
+                        forceMaxJobRunningTime,
+                        harvestNum));
     }
 
-    @Test(expected = ArgumentNotValid.class)
+    @Test
     public void testForceNegativeMaxObjectsPerDomain() {
         long harvestId = 1;
         long forceMaxObjectsPerDomain = -1, forceMaxBytesPerDomain = -2, forceMaxJobRunningTime = -1;
         int harvestNum = 1;
         HeritrixTemplate ht = new H1HeritrixTemplate(OrderXmlBuilder.createDefault().getDoc());
-        new Job(
-                harvestId,
-                DomainConfigurationTest.createDefaultDomainConfiguration(),
-                ht,
-                FOCUSED_CHANNEL,
-                forceMaxObjectsPerDomain,
-                forceMaxBytesPerDomain,
-                forceMaxJobRunningTime,
-                harvestNum);
+
+        assertThrows(ArgumentNotValid.class,
+                () -> new Job(
+                        harvestId,
+                        DomainConfigurationTest.createDefaultDomainConfiguration(),
+                        ht,
+                        FOCUSED_CHANNEL,
+                        forceMaxObjectsPerDomain,
+                        forceMaxBytesPerDomain,
+                        forceMaxJobRunningTime,
+                        harvestNum));
     }
 
     @Test
@@ -396,9 +439,9 @@ public class JobTest {
         // assertTrue("Job2 should equal job1", job.equals(job2));
 
         assertEquals(
-                "After serialization the states differed:\n"
-                        + TestFileUtils.getDifferences(relevantState(job), relevantState(job2)), relevantState(job),
-                relevantState(job2));
+                 relevantState(job),
+                relevantState(job2),"After serialization the states differed:\n"
+                        + TestFileUtils.getDifferences(relevantState(job), relevantState(job2)));
 
         assertTrue(job.getSeedListAsString().equals(job2.getSeedListAsString()));
 
@@ -444,39 +487,13 @@ public class JobTest {
                 + Heritrix1Constants.DECIDERULESEQUENCE_CLASSNAME + "']/map[@name='rules']/"
                 + "/newObject[@name='" + dc2.getDomainName()
                 + "'][@class='" + Heritrix1Constants.MATCHESLISTREGEXPDECIDERULE_CLASSNAME + "']";
-        //FIXME test only appropriate for H1 templates 
-        /*
-        job.getOrderXMLdoc().normalize();
-        List<Node> nodes = job.getOrderXMLdoc().selectNodes(domain1CrawlerTrapsXpath);
-        assertFalse("There shouldn't be any crawler traps for domain '" + dc1.getDomainName() + "'", nodes.size() != 0);
-        nodes = job.getOrderXMLdoc().selectNodes(domain2CrawlerTrapsXpath);
-        assertTrue("There should be crawler traps for domain '" + dc2.getDomainName() + "'", nodes.size() == 1);
-        Node regexpListDeciderule = nodes.get(0);
-        */
+        //FIXME test only appropriate for H1 templates
+
         // TODO add checks for
         // <string name="decision">REJECT</string>
         // <string name="list-logic">OR</string>
 
-        /*
-         * FIXME test only appropriate for H1 templates
-     
-        nodes = regexpListDeciderule.selectNodes("stringList[@name='regexp-list']/string");
 
-        Set<String> regexpFound = new HashSet<String>();
-
-        for (Node n : nodes) {
-            String regexp = n.getText();
-            regexpFound.add(regexp);
-        }
-
-        int found = regexpFound.size();
-        assertTrue("Must only contain two regexp, but found " + found + "(" + regexpFound.toArray().toString() + ")",
-                found == 2);
-        assertTrue("Must contain regexp '" + crawlerTrap1 + "'.", regexpFound.contains(crawlerTrap1));
-        assertTrue("Must contain regexp '" + crawlerTrap2 + "'.", regexpFound.contains(crawlerTrap2));
-        */
-        
-        
     }
 
     private String relevantState(Job job) {
@@ -517,15 +534,15 @@ public class JobTest {
                 forceMaxBytesPerDomain,
                 forceMaxJobRunningTime,
                 harvestNum);
-        assertEquals("Job should have harvest num set", harvestNum, j.getHarvestNum());
-        assertEquals("Job should have harvest id set", Long.valueOf(1L), j.getOrigHarvestDefinitionID());
-        assertEquals("Job should have right prio", "FOCUSED", j.getChannel());
-        assertEquals("Job should have configuration object limit", domainConfiguration.getMaxObjects(),
-                j.getMaxObjectsPerDomain());
-        assertEquals("Job should have no byte limit (neither config nor hd sets it)", -1, j.getMaxBytesPerDomain());
-        assertEquals("Job should currently have one config", 1, j.getCountDomains());
-        assertEquals("Should be the right one", domainConfiguration.getName(),
-                j.getDomainConfigurationMap().values().iterator().next());
+        assertEquals(harvestNum, j.getHarvestNum(), "Job should have harvest num set");
+        assertEquals(Long.valueOf(1L), j.getOrigHarvestDefinitionID(), "Job should have harvest id set");
+        assertEquals("FOCUSED", j.getChannel(), "Job should have right prio");
+        assertEquals( domainConfiguration.getMaxObjects(),
+                j.getMaxObjectsPerDomain(),"Job should have configuration object limit");
+        assertEquals( -1, j.getMaxBytesPerDomain(),"Job should have no byte limit (neither config nor hd sets it)");
+        assertEquals( 1, j.getCountDomains(),"Job should currently have one config");
+        assertEquals( domainConfiguration.getName(),
+                j.getDomainConfigurationMap().values().iterator().next(),"Should be the right one");
     }
 
     @Test
@@ -536,7 +553,7 @@ public class JobTest {
         // in the group-max-success-kb node.
         // xpath-expression that selects the appropriate node in order.xml:
         Job job = createDefaultJob();
-        
+
         //FIXME only appropiate for H1
         /*
         Document orderXML = job.getOrderXMLdoc();
@@ -556,47 +573,19 @@ public class JobTest {
         job.setSeedList("http://www.netarkivet.dk\nhttp://www.kb.dk");
     }
 
-    @Test(expected = ArgumentNotValid.class)
+    @Test
     public void testSetSeedlistWithNull() {
         Job job = new Job();
-        job.setSeedList(null);
+
+        assertThrows(ArgumentNotValid.class,
+                () -> job.setSeedList(null));
     }
 
-    @Test(expected = ArgumentNotValid.class)
+    @Test
     public void testSetSeedlistWithEmptySeedlist() {
         Job job = new Job();
-        job.setSeedList("");
-    }
 
-    public static Job createDefaultJob() {
-        long harvestId = 1;
-        long forceMaxObjectsPerDomain = -1, forceMaxBytesPerDomain = -1, forceMaxJobRunningTime = -1;
-        int harvestNum = 1;
-        HeritrixTemplate ht = new H1HeritrixTemplate(OrderXmlBuilder.createDefault().getDoc());
-        return new Job(
-                harvestId,
-                DomainConfigurationTest.createDefaultDomainConfiguration(),
-                ht,
-                FOCUSED_CHANNEL,
-                forceMaxObjectsPerDomain,
-                forceMaxBytesPerDomain,
-                forceMaxJobRunningTime,
-                harvestNum);
-    }
-
-    public static Job createDefaultJob(DomainConfiguration domainConfiguration) {
-        long harvestId = 1;
-        long forceMaxObjectsPerDomain = -1, forceMaxBytesPerDomain = -1, forceMaxJobRunningTime = -1;
-        int harvestNum = 1;
-        HeritrixTemplate ht = new H1HeritrixTemplate(OrderXmlBuilder.createDefault().getDoc());
-        return new Job(
-                harvestId,
-                domainConfiguration,
-                ht,
-                FOCUSED_CHANNEL,
-                forceMaxObjectsPerDomain,
-                forceMaxBytesPerDomain,
-                forceMaxJobRunningTime,
-                harvestNum);
+        assertThrows(ArgumentNotValid.class,
+                () -> job.setSeedList(""));
     }
 }

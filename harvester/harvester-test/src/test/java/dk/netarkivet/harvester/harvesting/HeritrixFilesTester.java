@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,21 +22,19 @@
  */
 package dk.netarkivet.harvester.harvesting;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
-
-import java.io.File;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 import dk.netarkivet.common.CommonSettings;
 import dk.netarkivet.common.exceptions.ArgumentNotValid;
 import dk.netarkivet.common.utils.FileUtils;
 import dk.netarkivet.common.utils.Settings;
 import dk.netarkivet.harvester.datamodel.HeritrixTemplate;
 import dk.netarkivet.testutils.preconfigured.MockupJMS;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unittests for the class HeritrixFiles.
@@ -48,21 +46,22 @@ public class HeritrixFilesTester {
     private File defaultJmxPasswordFile = new File("/path/to/jmxpasswordfile");
     private File defaultJmxAccessFile = new File("/path/to/jmxaccessfile");
 
-    @Before
+    @BeforeEach
     public void setUp() {
         TestInfo.WORKING_DIR.mkdirs();
         mjms.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         mjms.tearDown();
         FileUtils.removeRecursively(TestInfo.WORKING_DIR);
     }
 
-    @Test(expected = ArgumentNotValid.class)
+    @Test
     public void testConstructorWithNull() {
-        new HeritrixFiles(null, null, null, null);
+        assertThrows(ArgumentNotValid.class,
+                () -> new HeritrixFiles(null, null, null, null));
     }
 
     /**
@@ -74,15 +73,15 @@ public class HeritrixFilesTester {
         HeritrixFiles hf = getStandardHeritrixFiles();
 
         // check, that crawlDir is correctly set
-        assertEquals("crawlDir should be set up correctly.", TestInfo.HERITRIX_TEMP_DIR.getAbsolutePath(), hf
-                .getCrawlDir().getAbsolutePath());
+        assertEquals(TestInfo.HERITRIX_TEMP_DIR.getAbsolutePath(), hf
+                .getCrawlDir().getAbsolutePath(), "crawlDir should be set up correctly.");
 
         // check, that arcFilePrefix is correctly set
-        assertEquals("arcFilePrefix should contain job id and harvest id", "42-42", hf.getArchiveFilePrefix());
-        assertEquals("jmxPasswordFile should be" + defaultJmxPasswordFile.getAbsolutePath(), defaultJmxPasswordFile,
-                hf.getJmxPasswordFile());
-        assertEquals("jmxAccessfile should be" + defaultJmxAccessFile.getAbsolutePath(), defaultJmxAccessFile,
-                hf.getJmxAccessFile());
+        assertEquals("42-42", hf.getArchiveFilePrefix(), "arcFilePrefix should contain job id and harvest id");
+        assertEquals(defaultJmxPasswordFile,
+                hf.getJmxPasswordFile(), "jmxPasswordFile should be" + defaultJmxPasswordFile.getAbsolutePath());
+        assertEquals(defaultJmxAccessFile,
+                hf.getJmxAccessFile(), "jmxAccessfile should be" + defaultJmxAccessFile.getAbsolutePath());
 
     }
 
@@ -93,21 +92,21 @@ public class HeritrixFilesTester {
     public void testAlternateConstructor() {
         HeritrixFiles hf = HeritrixFiles.getH1HeritrixFilesWithDefaultJmxFiles(TestInfo.HERITRIX_TEMP_DIR, new JobInfoTestImpl(42L, 42L));
         // check, that crawlDir is correctly set
-        assertEquals("crawlDir should be set up correctly.", TestInfo.HERITRIX_TEMP_DIR.getAbsolutePath(), hf
-                .getCrawlDir().getAbsolutePath());
+        assertEquals(TestInfo.HERITRIX_TEMP_DIR.getAbsolutePath(), hf
+                .getCrawlDir().getAbsolutePath(), "crawlDir should be set up correctly.");
 
         // check, that arcFilePrefix is correctly set
-        assertEquals("arcFilePrefix should contain job id and harvest id", "42-42", hf.getArchiveFilePrefix());
+        assertEquals("42-42", hf.getArchiveFilePrefix(), "arcFilePrefix should contain job id and harvest id");
 
         // check, that in the alternate constructor the JMX files to
         // be used by Heritrix is read from settings.
         File jmxPasswordFileFromSettings = new File(Settings.get(CommonSettings.JMX_PASSWORD_FILE));
         File jmxAccessFileFromSettings = new File(Settings.get(CommonSettings.JMX_ACCESS_FILE));
 
-        assertEquals("jmxPasswordFile should be" + jmxPasswordFileFromSettings.getAbsolutePath(),
-                jmxPasswordFileFromSettings, hf.getJmxPasswordFile());
-        assertEquals("jmxAccessfile should be" + jmxAccessFileFromSettings.getAbsolutePath(),
-                jmxAccessFileFromSettings, hf.getJmxAccessFile());
+        assertEquals(
+                jmxPasswordFileFromSettings, hf.getJmxPasswordFile(), "jmxPasswordFile should be" + jmxPasswordFileFromSettings.getAbsolutePath());
+        assertEquals(
+                jmxAccessFileFromSettings, hf.getJmxAccessFile(), "jmxAccessfile should be" + jmxAccessFileFromSettings.getAbsolutePath());
     }
 
     /**
@@ -125,8 +124,8 @@ public class HeritrixFilesTester {
         } catch (ArgumentNotValid e) {
             // Expected
         }
-        
-   
+
+
         // test, that order xml is written, if argument is valid
 
         //Document doc = XmlUtils.getXmlDoc(TestInfo.ORDER_FILE);
@@ -171,23 +170,27 @@ public class HeritrixFilesTester {
         }
     }
 
-    /** Check, that the getArcsDir method works. */
+    /**
+     * Check, that the getArcsDir method works.
+     */
     @Test
     public void testGetArcsDir() {
         TestInfo.HERITRIX_TEMP_DIR.mkdir();
         HeritrixFiles hf = getStandardHeritrixFiles();
         File arcsdir = hf.getArcsDir();
-        assertEquals("Wrong arcsdir", new File(TestInfo.HERITRIX_TEMP_DIR,
-                dk.netarkivet.common.Constants.ARCDIRECTORY_NAME), arcsdir);
+        assertEquals(new File(TestInfo.HERITRIX_TEMP_DIR,
+                dk.netarkivet.common.Constants.ARCDIRECTORY_NAME), arcsdir, "Wrong arcsdir");
     }
 
-    /** Check the getHeritrixOutput method */
+    /**
+     * Check the getHeritrixOutput method
+     */
     @Test
     public void testGetHeritrixOutput() {
         TestInfo.HERITRIX_TEMP_DIR.mkdir();
         HeritrixFiles hf = getStandardHeritrixFiles();
         File output = hf.getHeritrixOutput();
-        assertEquals("Wrong heritrixOutputDir", new File(hf.getCrawlDir(), "heritrix.out"), output);
+        assertEquals(new File(hf.getCrawlDir(), "heritrix.out"), output, "Wrong heritrixOutputDir");
     }
 
     /**

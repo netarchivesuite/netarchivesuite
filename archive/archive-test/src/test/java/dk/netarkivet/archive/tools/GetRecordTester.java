@@ -22,9 +22,9 @@
  */
 package dk.netarkivet.archive.tools;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -37,9 +37,9 @@ import org.archive.io.ArchiveRecord;
 import org.archive.format.arc.ARCConstants;
 import org.archive.io.arc.ARCRecord;
 import org.archive.io.arc.ARCRecordMetaData;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.archive.bitarchive.distribute.GetMessage;
 import dk.netarkivet.common.distribute.Channels;
@@ -69,7 +69,7 @@ public class GetRecordTester {
     private MockupJMS mjms = new MockupJMS();
     TestMessageListener listener;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         JMSConnectionMockupMQ.useJMSConnectionMockupMQ();
         JMSConnectionMockupMQ.clearTestQueues();
@@ -81,7 +81,7 @@ public class GetRecordTester {
         pse.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         pse.tearDown();
         pss.tearDown();
@@ -98,11 +98,11 @@ public class GetRecordTester {
             GetRecord.main(new String[] {TestInfo.INDEX_DIR.getAbsolutePath(), TestInfo.TEST_ENTRY_URI});
             fail("Should system exit");
         } catch (SecurityException e) {
-            assertEquals("Should have exited normally", 0, pse.getExitValue());
+            assertEquals( 0, pse.getExitValue(),"Should have exited normally");
         }
         System.out.flush();
         String returnedContent = pss.getOut();
-        assertEquals("Should return content unchanged, but was: " + returnedContent, CONTENT, returnedContent);
+        assertEquals( CONTENT, returnedContent,"Should return content unchanged, but was: " + returnedContent);
         lr.clearAllFilters(ch.qos.logback.classic.Logger.ROOT_LOGGER_NAME);
         lr.stopRecorder();
     }
@@ -114,12 +114,12 @@ public class GetRecordTester {
             GetRecord.main(new String[] {TestInfo.INDEX_DIR.getAbsolutePath()});
             fail("System should exit");
         } catch (SecurityException e) {
-            assertEquals("Should have exited with failure", 1, pse.getExitValue());
+            assertEquals( 1, pse.getExitValue(),"Should have exited with failure");
         }
         System.out.flush();
         String returned = pss.getErr();
-        assertTrue("Should contain the required arguments: '" + expectedResults + "', but was: '" + returned + "'.",
-                returned.contains(expectedResults));
+        assertTrue(returned.contains(expectedResults),
+                "Should contain the required arguments: '" + expectedResults + "', but was: '" + returned + "'.");
     }
 
     /**

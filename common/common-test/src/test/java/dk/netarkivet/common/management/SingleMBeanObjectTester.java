@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - common - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,36 +22,31 @@
  */
 package dk.netarkivet.common.management;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.lang.management.ManagementFactory;
-
-import javax.management.MBeanServer;
-import javax.management.MalformedObjectNameException;
-import javax.management.ObjectName;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 import dk.netarkivet.common.CommonSettings;
 import dk.netarkivet.common.exceptions.ArgumentNotValid;
 import dk.netarkivet.common.exceptions.IllegalState;
 import dk.netarkivet.common.utils.Settings;
 import dk.netarkivet.common.utils.SystemUtils;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import javax.management.MBeanServer;
+import javax.management.MalformedObjectNameException;
+import javax.management.ObjectName;
+import java.lang.management.ManagementFactory;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * This class tests the class dk.netarkivet.common.management.SingleMBeanObject.
  */
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class SingleMBeanObjectTester {
+    ReloadSettings rs = new ReloadSettings();
     private ObjectName name;
     private MBeanServer platformMBeanServer;
-    ReloadSettings rs = new ReloadSettings();
 
     {
         try {
@@ -65,7 +60,7 @@ public class SingleMBeanObjectTester {
         }
     }
 
-    @Before
+    @BeforeEach
     public void setUp() {
         rs.setUp();
         Settings.set(CommonSettings.APPLICATION_NAME, "TestApp1");
@@ -79,7 +74,7 @@ public class SingleMBeanObjectTester {
         platformMBeanServer = ManagementFactory.getPlatformMBeanServer();
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         if (platformMBeanServer.isRegistered(name)) {
             platformMBeanServer.unregisterMBean(name);
@@ -96,30 +91,30 @@ public class SingleMBeanObjectTester {
     public void testSingleMBeanObject() throws Exception {
         SingleMBeanObject test = new SingleMBeanObject("Test", new MyTestInterfaceObject(), MyTestInterface.class,
                 ManagementFactory.getPlatformMBeanServer());
-        assertEquals("Should have location in nameProperties", "NO",
-                test.getNameProperties().get(Constants.PRIORITY_KEY_LOCATION));
-        assertEquals("Should have machine in nameProperties", SystemUtils.getLocalHostName(), test.getNameProperties()
-                .get(Constants.PRIORITY_KEY_MACHINE));
-        assertEquals("Should have httpport in nameProperties", "1234",
-                test.getNameProperties().get(Constants.PRIORITY_KEY_HTTP_PORT));
-        assertEquals("Should have applicationname in nameProperties", "TestApp1",
-                test.getNameProperties().get(Constants.PRIORITY_KEY_APPLICATIONNAME));
-        assertEquals("Should have applicationinstanceid in nameProperties", "XX",
-                test.getNameProperties().get(Constants.PRIORITY_KEY_APPLICATIONINSTANCEID));
+        assertEquals("NO",
+                test.getNameProperties().get(Constants.PRIORITY_KEY_LOCATION), "Should have location in nameProperties");
+        assertEquals(SystemUtils.getLocalHostName(), test.getNameProperties()
+                .get(Constants.PRIORITY_KEY_MACHINE), "Should have machine in nameProperties");
+        assertEquals("1234",
+                test.getNameProperties().get(Constants.PRIORITY_KEY_HTTP_PORT), "Should have httpport in nameProperties");
+        assertEquals("TestApp1",
+                test.getNameProperties().get(Constants.PRIORITY_KEY_APPLICATIONNAME), "Should have applicationname in nameProperties");
+        assertEquals("XX",
+                test.getNameProperties().get(Constants.PRIORITY_KEY_APPLICATIONINSTANCEID), "Should have applicationinstanceid in nameProperties");
 
         try {
             new SingleMBeanObject((String) null, new MyTestInterfaceObject(), MyTestInterface.class,
                     ManagementFactory.getPlatformMBeanServer());
             fail("Should throw argument not valid on null argument");
         } catch (ArgumentNotValid e) {
-            assertTrue("Should complain about the right parameter 'domain'", e.getMessage().contains("domain"));
+            assertTrue(e.getMessage().contains("domain"), "Should complain about the right parameter 'domain'");
         }
 
         try {
             new SingleMBeanObject("Test", null, MyTestInterface.class, ManagementFactory.getPlatformMBeanServer());
             fail("Should throw argument not valid on null argument");
         } catch (ArgumentNotValid e) {
-            assertTrue("Should complain about the right parameter 'I object'", e.getMessage().contains("I object"));
+            assertTrue(e.getMessage().contains("I object"), "Should complain about the right parameter 'I object'");
         }
 
         try {
@@ -127,7 +122,7 @@ public class SingleMBeanObjectTester {
                     ManagementFactory.getPlatformMBeanServer());
             fail("Should throw argument not valid on empty argument");
         } catch (ArgumentNotValid e) {
-            assertTrue("Should complain about the right parameter", e.getMessage().contains("domain"));
+            assertTrue(e.getMessage().contains("domain"), "Should complain about the right parameter");
         }
     }
 
@@ -140,13 +135,13 @@ public class SingleMBeanObjectTester {
     public void testRegister() throws Exception {
         SingleMBeanObject test = new SingleMBeanObject("Test", new MyTestInterfaceObject(), MyTestInterface.class,
                 ManagementFactory.getPlatformMBeanServer());
-        assertFalse("Nothing should be registered under the name '" + name + "'",
-                platformMBeanServer.isRegistered(name));
+        assertFalse(platformMBeanServer.isRegistered(name),
+                "Nothing should be registered under the name '" + name + "'");
         test.register();
-        assertTrue("Something should be registered under the name '" + name + "'",
-                platformMBeanServer.isRegistered(name));
+        assertTrue(platformMBeanServer.isRegistered(name),
+                "Something should be registered under the name '" + name + "'");
         Object attribute = platformMBeanServer.getAttribute(name, "TestString");
-        assertEquals("Should get the right attribute", "Hello World", attribute.toString());
+        assertEquals("Hello World", attribute.toString(), "Should get the right attribute");
 
         try {
             test.register();
@@ -170,11 +165,11 @@ public class SingleMBeanObjectTester {
         test.register();
         System.out.println("name of test:" + test.getName());
         System.out.println("name:" + name);
-        assertTrue("Something should be registered under the name " + name, platformMBeanServer.isRegistered(name));
+        assertTrue(platformMBeanServer.isRegistered(name), "Something should be registered under the name " + name);
         test.unregister();
-        assertFalse("Nothing should be registered under the name " + name, platformMBeanServer.isRegistered(name));
+        assertFalse(platformMBeanServer.isRegistered(name), "Nothing should be registered under the name " + name);
         test.unregister();
-        assertFalse("Nothing should be registered under the name" + name, platformMBeanServer.isRegistered(name));
+        assertFalse(platformMBeanServer.isRegistered(name), "Nothing should be registered under the name" + name);
     }
 
     public interface MyTestInterface {

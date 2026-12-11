@@ -22,14 +22,11 @@
  */
 package dk.netarkivet.common.utils.batch;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
 import java.awt.datatransfer.MimeTypeParseException;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class BatchFilterTester {
     // Our main instance of BatchFilter:
@@ -85,8 +82,8 @@ public class BatchFilterTester {
             fail("Exception " + e + " not expected here with valid mimetype as argument: " + validMimetype);
         }
 
-        assertTrue("The return batchfilter should not be null", cfilter != null);
+        assertNotNull(cfilter, "The return batchfilter should not be null");
 
-        assertEquals(cfilter.getName(), "MimetypeBatchFilter-text/html");
+        assertEquals("MimetypeBatchFilter-text/html", cfilter.getName());
     }
 }

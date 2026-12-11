@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - common - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,8 +22,8 @@
  */
 package dk.netarkivet.common.utils.batch;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -32,8 +32,8 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
-import org.junit.Before;
-import org.junit.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Unit test for BatchLocalFiles.
@@ -46,22 +46,18 @@ public class BatchLocalFilesTester {
 
     // The number of test files:
     private static final int FILES = TEST_FILE_NAMES.length;
-
+    // Output stream for batch job
+    OutputStream os;
     // For making a File[] out of TEST_FILE_NAMES:
     private File[] testFiles;
-
     // Own instance of BatchLocalARCFiles
     private BatchLocalFiles blf;
-
     // Method call counters:
     private int initialized;
     private int processed;
     private int finished;
 
-    // Output stream for batch job
-    OutputStream os;
-
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         initialized = 0;
         processed = 0;
@@ -97,9 +93,9 @@ public class BatchLocalFilesTester {
             }
         };
         blf.run(job, os);
-        assertEquals("Initialize should have failed before counting", 0, initialized);
-        assertEquals("Failing initialize should have prevented processing", 0, processed);
-        assertEquals("Finish should still be called after failed initiailize", 1, finished);
+        assertEquals(0, initialized, "Initialize should have failed before counting");
+        assertEquals(0, processed, "Failing initialize should have prevented processing");
+        assertEquals(1, finished, "Finish should still be called after failed initialize");
     }
 
     /**
@@ -123,10 +119,10 @@ public class BatchLocalFilesTester {
             }
         };
         blf.run(job, os);
-        assertEquals("Should have called initialize", 1, initialized);
-        assertEquals("Should have called process twice", 3, processed);
-        assertEquals("Should have called finish", 1, finished);
-        assertEquals("Should have one exception collected", 1, job.getExceptions().size());
+        assertEquals(1, initialized, "Should have called initialize");
+        assertEquals(3, processed, "Should have called process twice");
+        assertEquals(1, finished, "Should have called finish");
+        assertEquals(1, job.getExceptions().size(), "Should have one exception collected");
     }
 
     /**
@@ -144,10 +140,10 @@ public class BatchLocalFilesTester {
             }
         };
         blf.run(job, os);
-        assertEquals("Should have called initialize", 1, initialized);
-        assertEquals("Should have processed all files", FILES, processed);
-        assertEquals("Should not have counted finish call", 0, finished);
-        assertEquals("Should have one exception collected", 1, job.getExceptions().size());
+        assertEquals(1, initialized, "Should have called initialize");
+        assertEquals(FILES, processed, "Should have processed all files");
+        assertEquals(0, finished, "Should not have counted finish call");
+        assertEquals(1, job.getExceptions().size(), "Should have one exception collected");
     }
 
     /**
@@ -173,12 +169,12 @@ public class BatchLocalFilesTester {
 
             public boolean processFile(File file, OutputStream os) {
                 boolean found = checkList.remove(file);
-                assertTrue("Should have found " + file.toString(), found);
+                assertTrue(found, "Should have found " + file.toString());
                 return super.processFile(file, os);
             }
 
             public void finish(OutputStream os) {
-                assertTrue("Expected empty list but found " + checkList.toString(), checkList.isEmpty());
+                assertTrue(checkList.isEmpty(), "Expected empty list but found " + checkList.toString());
                 super.finish(new ByteArrayOutputStream());
             }
         };

@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,26 +22,26 @@
  */
 package dk.netarkivet.harvester.datamodel;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import dk.netarkivet.common.exceptions.ArgumentNotValid;
+import dk.netarkivet.harvester.harvesting.metadata.MetadataEntry;
+import dk.netarkivet.testutils.StringAsserts;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.junit.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
-import dk.netarkivet.common.exceptions.ArgumentNotValid;
-import dk.netarkivet.harvester.harvesting.metadata.MetadataEntry;
-import dk.netarkivet.testutils.StringAsserts;
-
-/** Test-class for AliasInfo class. */
+/**
+ * Test-class for AliasInfo class.
+ */
 public class AliasInfoTester {
 
     final String nullString = null;
-    String emptyString = "";
     final Date nullDate = null;
+    String emptyString = "";
     Date realDate = new Date();
     String aliasDomain = "netarkivet.dk";
     String afatherDomain = "kb.dk";
@@ -117,9 +117,9 @@ public class AliasInfoTester {
     @Test
     public void testSetAndGetters() {
         AliasInfo ai = new AliasInfo(aliasDomain, afatherDomain, realDate);
-        assertEquals("getDomain returns wrong value", aliasDomain, ai.getDomain());
-        assertEquals("getAliasOf returns wrong value", afatherDomain, ai.getAliasOf());
-        assertTrue("getLastChange returns wrong value", realDate.equals(ai.getLastChange()));
+        assertEquals(aliasDomain, ai.getDomain(), "getDomain returns wrong value");
+        assertEquals(afatherDomain, ai.getAliasOf(), "getAliasOf returns wrong value");
+        assertEquals(realDate, ai.getLastChange(), "getLastChange returns wrong value");
     }
 
     /**
@@ -173,7 +173,7 @@ public class AliasInfoTester {
         } catch (Exception e) {
             fail("Exception not expected with valid arguments");
         }
-        assertEquals("makeAliasMetadataEntry should return null with empty list of aliases", null, meta);
+        assertEquals(null, meta, "makeAliasMetadataEntry should return null with empty list of aliases");
 
         /** add check that it does not add expired aliases to the metadataEntry */
         meta = MetadataEntry.makeAliasMetadataEntry(fiveAliases, origHarvestDefinitionID, harvestNum, jobId);
@@ -187,8 +187,8 @@ public class AliasInfoTester {
         String expectedURL = String
                 .format("metadata://netarkivet.dk/crawl/setup/aliases?majorversion=1&minorversion=0&harvestid=%s&harvestnum=%s&jobid=%s",
                         origHarvestDefinitionID, harvestNum, jobId);
-        assertEquals("URL is not correctly written to the MetadataEntry", expectedURL, meta.getURL());
-        assertEquals("Mimetype is not correctly written to the MetadataEntry", "text/plain", meta.getMimeType());
+        assertEquals( expectedURL, meta.getURL(),"URL is not correctly written to the MetadataEntry");
+        assertEquals( "text/plain", meta.getMimeType(),"Mimetype is not correctly written to the MetadataEntry");
         StringAsserts.assertStringContains("Alias not correctly written to entry",
                 "netarkivet.dk is an alias for kb.dk", new String(meta.getData()));
         StringAsserts.assertStringContains("Alias not correctly written to entry",
@@ -207,10 +207,10 @@ public class AliasInfoTester {
         Date expiredDate = new Date(now.getTime() - Constants.ALIAS_TIMEOUT_IN_MILLISECONDS - 500L);
 
         AliasInfo expired = new AliasInfo("aliasdomain2.dk", "fatherdomain2.dk", expiredDate);
-        assertEquals("Expired date should be in the past", new Date(now.getTime() - 500L), expired.getExpirationDate());
+        assertEquals(new Date(now.getTime() - 500L), expired.getExpirationDate(), "Expired date should be in the past");
 
         AliasInfo nonExpired = new AliasInfo(aliasDomain, afatherDomain, now);
-        assertEquals("Non-expired date should be in the future", new Date(now.getTime()
-                + Constants.ALIAS_TIMEOUT_IN_MILLISECONDS), nonExpired.getExpirationDate());
+        assertEquals(new Date(now.getTime()
+                + Constants.ALIAS_TIMEOUT_IN_MILLISECONDS), nonExpired.getExpirationDate(), "Non-expired date should be in the future");
     }
 }

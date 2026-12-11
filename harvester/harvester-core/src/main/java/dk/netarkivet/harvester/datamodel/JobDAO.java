@@ -24,6 +24,7 @@ package dk.netarkivet.harvester.datamodel;
 
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 import dk.netarkivet.common.exceptions.ArgumentNotValid;
 import dk.netarkivet.common.exceptions.IOFailure;
@@ -83,6 +84,15 @@ public abstract class JobDAO implements DAO, Iterable<Job> {
      * @return Number of jobs in jobs directory
      */
     public abstract int getCountJobs();
+
+    /**
+     * Returns the number of jobs in each job status. Every {@link JobStatus} is present in the returned map, with a
+     * count of 0 if no jobs currently have that status.
+     *
+     * @return A map from job status to the number of jobs with that status, in the order of {@link JobStatus}
+     * @throws IOFailure If the counts could not be read from persistent storage.
+     */
+    public abstract Map<JobStatus, Integer> getJobStatusCounts();
 
     /**
      * Reads a job from persistent storage.

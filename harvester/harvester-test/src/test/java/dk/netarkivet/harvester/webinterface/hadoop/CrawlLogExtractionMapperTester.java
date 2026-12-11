@@ -1,38 +1,53 @@
 package dk.netarkivet.harvester.webinterface.hadoop;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import dk.netarkivet.common.exceptions.IOFailure;
+import dk.netarkivet.common.hadoop.HadoopMiniClusterTestCase;
+import dk.netarkivet.common.utils.FileUtils;
+import dk.netarkivet.common.utils.hadoop.HadoopJobTool;
+import dk.netarkivet.common.utils.hadoop.HadoopJobUtils;
+import dk.netarkivet.harvester.webinterface.TestInfo;
+import dk.netarkivet.testutils.StringAsserts;
+import dk.netarkivet.testutils.preconfigured.MoveTestFiles;
+import dk.netarkivet.viewerproxy.webinterface.hadoop.CrawlLogExtractionMapper;
+import org.apache.hadoop.fs.Path;
+import org.apache.hadoop.util.Tool;
+import org.apache.hadoop.util.ToolRunner;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
-import dk.netarkivet.viewerproxy.webinterface.hadoop.CrawlLogExtractionMapper;
-import org.apache.hadoop.fs.Path;
-import org.apache.hadoop.util.Tool;
-import org.apache.hadoop.util.ToolRunner;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-
-import dk.netarkivet.common.exceptions.IOFailure;
-import dk.netarkivet.common.hadoop.HadoopMiniClusterTestCase;
-import dk.netarkivet.common.utils.FileUtils;
-import dk.netarkivet.common.utils.hadoop.HadoopJobTool;
-import dk.netarkivet.common.utils.hadoop.HadoopJobUtils;
-import dk.netarkivet.testutils.StringAsserts;
-import dk.netarkivet.testutils.preconfigured.MoveTestFiles;
-import dk.netarkivet.harvester.webinterface.TestInfo;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CrawlLogExtractionMapperTester extends HadoopMiniClusterTestCase {
     private static final File WORKING_DIR = new File(TestInfo.BASE_DIR, "working");
+    private static MoveTestFiles mtf;
     private final File WARC_FILE = new File(WORKING_DIR, "2-metadata-1.warc");
     private final File ARC_FILE = new File(WORKING_DIR, "2-metadata-1.arc");
-    private static MoveTestFiles mtf;
 
-    @Before
+    /**
+     * Helper method to create temp file for storage of result
+     *
+     * @param uuidSuffix Suffix of temp file.
+     * @return a new temp File.
+     */
+    private static File createTempResultFile(String uuidSuffix) {
+        File tempFile;
+        try {
+            tempFile = File.createTempFile("temp", uuidSuffix + ".txt");
+            tempFile.deleteOnExit();
+        } catch (IOException e) {
+            throw new IOFailure("Unable to create temporary file", e);
+        }
+        return tempFile;
+    }
+
+    @BeforeEach
     public void setUp() throws IOException {
         mtf = new MoveTestFiles(TestInfo.ORIGINALS_DIR, WORKING_DIR);
         mtf.setUp();
@@ -50,7 +65,7 @@ public class CrawlLogExtractionMapperTester extends HadoopMiniClusterTestCase {
         org.apache.commons.io.FileUtils.writeStringToFile(jobInputFile, "file://" + WARC_FILE.getAbsolutePath());
         jobInputFile.deleteOnExit();
         String regex = ".*(https?:\\/\\/(www\\.)?|dns:|ftp:\\/\\/)([\\w_-]+\\.)?([\\w_-]+\\.)?([\\w_-]+\\.)?"
-                + "netarkivet.dk" +  "($|\\/|\\w|\\s).*";
+                + "netarkivet.dk" + "($|\\/|\\w|\\s).*";
         conf.set("regex", regex);
 
 
@@ -58,8 +73,8 @@ public class CrawlLogExtractionMapperTester extends HadoopMiniClusterTestCase {
         try {
             Tool job = new HadoopJobTool(conf, new CrawlLogExtractionMapper());
             int exitCode = ToolRunner.run(conf, job,
-                    new String[] {"file://" + jobInputFile.toString(), outputURI});
-            Assert.assertEquals(0, exitCode); // job success
+                    new String[]{"file://" + jobInputFile.toString(), outputURI});
+            assertEquals(0, exitCode); // job success
 
             List<String> crawlLogLines = HadoopJobUtils.collectOutputLines(fileSystem, new Path(outputURI));
             final String uuid = UUID.randomUUID().toString();
@@ -70,12 +85,12 @@ public class CrawlLogExtractionMapperTester extends HadoopMiniClusterTestCase {
             FileUtils.remove(tempFile);
             List<String> lines = FileUtils.readListFromFile(sortedTempFile);
             //lines.forEach(System.out::println);
-            assertTrue("Should have found a result, but found none", lines.size() > 0);
+            assertTrue(lines.size() > 0, "Should have found a result, but found none");
             StringAsserts.assertStringContains("First line should be dns", "dns:", lines.get(0));
 
             StringAsserts.assertStringContains("Last line should be netarkivet.dk", "netarkivet.dk",
                     lines.get(lines.size() - 1));
-            assertEquals("Should have 161 lines", 161, lines.size());
+            assertEquals(161, lines.size(), "Should have 161 lines");
         } finally {
             fileSystem.delete(new Path(outputURI), true);
         }
@@ -96,8 +111,8 @@ public class CrawlLogExtractionMapperTester extends HadoopMiniClusterTestCase {
         try {
             Tool job = new HadoopJobTool(conf, new CrawlLogExtractionMapper());
             int exitCode = ToolRunner.run(conf, job,
-                    new String[] {"file://" + jobInputFile.toString(), outputURI});
-            Assert.assertEquals(0, exitCode); // job success
+                    new String[]{"file://" + jobInputFile.toString(), outputURI});
+            assertEquals(0, exitCode); // job success
 
             List<String> crawlLogLines = HadoopJobUtils.collectOutputLines(fileSystem, new Path(outputURI));
             final String uuid = UUID.randomUUID().toString();
@@ -108,33 +123,16 @@ public class CrawlLogExtractionMapperTester extends HadoopMiniClusterTestCase {
             FileUtils.remove(tempFile);
             List<String> lines = FileUtils.readListFromFile(sortedTempFile);
             //lines.forEach(System.out::println);
-            assertTrue("Should have found a result, but found none", lines.size() > 0);
+            assertTrue(lines.size() > 0, "Should have found a result, but found none");
             StringAsserts.assertStringContains("First line should be dns", "dns:", lines.get(0));
-            assertEquals("Should have 126 lines (2 dns, 1 netarchive.dk, 121 netarkivet.dk, "
-                            + "and 2 www.netarkivet.dk)", 126, lines.size());
+            assertEquals(126, lines.size(), "Should have 126 lines (2 dns, 1 netarchive.dk, 121 netarkivet.dk, "
+                    + "and 2 www.netarkivet.dk)");
         } finally {
             fileSystem.delete(new Path(outputURI), true);
         }
     }
 
-    /**
-     * Helper method to create temp file for storage of result
-     *
-     * @param uuidSuffix Suffix of temp file.
-     * @return a new temp File.
-     */
-    private static File createTempResultFile(String uuidSuffix) {
-        File tempFile;
-        try {
-            tempFile = File.createTempFile("temp", uuidSuffix + ".txt");
-            tempFile.deleteOnExit();
-        } catch (IOException e) {
-            throw new IOFailure("Unable to create temporary file", e);
-        }
-        return tempFile;
-    }
-
-    @After
+    @AfterEach
     public void tearDown() {
         mtf.tearDown();
     }

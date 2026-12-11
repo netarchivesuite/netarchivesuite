@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,54 +22,36 @@
  */
 package dk.netarkivet.harvester.datamodel;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import dk.netarkivet.common.exceptions.IOFailure;
+import dk.netarkivet.common.exceptions.PermissionDenied;
+import dk.netarkivet.common.utils.DBUtils;
+import dk.netarkivet.harvester.datamodel.extendedfield.*;
+import dk.netarkivet.harvester.scheduler.jobgen.DefaultJobGenerator;
+import dk.netarkivet.harvester.webinterface.ExtendedFieldConstants;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
-import java.sql.Statement;
-import java.sql.Timestamp;
-import java.sql.Types;
-import java.util.ArrayList;
+import java.sql.*;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-
-import dk.netarkivet.common.exceptions.IOFailure;
-import dk.netarkivet.common.exceptions.PermissionDenied;
-import dk.netarkivet.common.utils.DBUtils;
-import dk.netarkivet.common.utils.SlowTest;
-import dk.netarkivet.harvester.datamodel.extendedfield.ExtendedField;
-import dk.netarkivet.harvester.datamodel.extendedfield.ExtendedFieldDAO;
-import dk.netarkivet.harvester.datamodel.extendedfield.ExtendedFieldDBDAO;
-import dk.netarkivet.harvester.datamodel.extendedfield.ExtendedFieldTypes;
-import dk.netarkivet.harvester.datamodel.extendedfield.ExtendedFieldValue;
-import dk.netarkivet.harvester.datamodel.extendedfield.ExtendedFieldValueDAO;
-import dk.netarkivet.harvester.datamodel.extendedfield.ExtendedFieldValueDBDAO;
-import dk.netarkivet.harvester.scheduler.jobgen.DefaultJobGenerator;
-import dk.netarkivet.harvester.webinterface.ExtendedFieldConstants;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for the class dk.netarkivet.harvester.datamodel.DomainDBDAO.
  */
 public class DomainDBDAOTester extends DataModelTestCase {
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         super.tearDown();
     }
@@ -77,7 +59,7 @@ public class DomainDBDAOTester extends DataModelTestCase {
     /**
      * Unittest for extended Fields.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testExtendedFields() {
         ExtendedFieldDAO extDAO = ExtendedFieldDBDAO.getInstance();
@@ -126,7 +108,7 @@ public class DomainDBDAOTester extends DataModelTestCase {
      *
      * @throws Exception
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testBadUpdate() throws Exception {
         DomainDAO dao = DomainDAO.getInstance();
@@ -135,7 +117,8 @@ public class DomainDBDAOTester extends DataModelTestCase {
         try {
             dao.update(d);
             fail("Should fail with wrong edition");
-        } catch (PermissionDenied e) {}
+        } catch (PermissionDenied e) {
+        }
 
         // If the savepoint is not released after rollback, this will fail.
         d = dao.read("netarkivet.dk");
@@ -143,11 +126,11 @@ public class DomainDBDAOTester extends DataModelTestCase {
         dao.update(d);
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testIteratorLocking() {
         DomainDAO dao = DomainDAO.getInstance();
-        assertEquals("Should have 4 domains", 4, dao.getCountDomains());
+        assertEquals(4, dao.getCountDomains(), "Should have 4 domains");
         Iterator<Domain> domains = dao.getAllDomains();
 
         domains.hasNext();
@@ -160,113 +143,11 @@ public class DomainDBDAOTester extends DataModelTestCase {
         dao.update(d2);
     }
 
-    /** This stresstests the DB DAOs by running several updates in parallel. */
-    // Failing: Causes all subsequent test using the database to fail.
-    @Category(SlowTest.class)
-    @Test
-    @Ignore("Cause all subsequent tests using the database to fail")
-    public void failingTestMultipleSavepoints() {
-        // Enforce possible database migration
-        DomainDAO dummy = DomainDAO.getInstance();
-        assertNotNull("dummy should not be null", dummy);
-        final int maxLoop = 300;
-        // Make four threads doing updates in the daos
-        final int[] done = new int[1];
-        final Throwable[] scheduleException = new Throwable[1];
-        Thread schedThread = new Thread() {
-            public void run() {
-                try {
-                    ScheduleDAO dao = ScheduleDAO.getInstance();
-                    RepeatingSchedule s = (RepeatingSchedule) Schedule.getInstance(null, 1, new HourlyFrequency(1),
-                            "foo", "bar");
-                    dao.create(s);
-                    for (int i = 0; i < maxLoop; i++) {
-                        s.setComments("bar" + i);
-                        dao.update(s);
-                        Thread.yield();
-                    }
-                } catch (Throwable e) {
-                    scheduleException[0] = e;
-                } finally {
-                    synchronized (done) {
-                        done[0]++;
-                    }
-                }
-            }
-        };
-        final Throwable[] hdException = new Throwable[1];
-        Thread hdThread = new Thread() {
-            public void run() {
-                try {
-                    HarvestDefinitionDAO dao = HarvestDefinitionDAO.getInstance();
-                    DomainDAO ddao = DomainDAO.getInstance();
-                    Domain d = ddao.read("netarkivet.dk");
-                    d.getDefaultConfiguration();
-                    List<DomainConfiguration> dcs = new ArrayList<DomainConfiguration>(1);
-                    final Schedule schedule = Schedule.getInstance(null, 1, new HourlyFrequency(1), "arg", "splat");
-                    ScheduleDAO sDao = ScheduleDAO.getInstance();
-                    sDao.create(schedule);
-                    PartialHarvest ph = HarvestDefinition.createPartialHarvest(dcs, schedule, "testme", "here",
-                            "Everybody");
-                    dao.create(ph);
-                    for (int i = 0; i < maxLoop; i++) {
-                        ph.setComments("foo" + i);
-                        dao.update(ph);
-                        Thread.yield();
-                    }
-                } catch (Throwable e) {
-                    hdException[0] = e;
-                } finally {
-                    synchronized (done) {
-                        done[0]++;
-                    }
-                }
-            }
-        };
-        final Throwable[] domainException = new Throwable[1];
-        Thread domainThread = new Thread() {
-            public void run() {
-                try {
-                    DomainDAO dao = DomainDAO.getInstance();
-                    Domain d = dao.read("netarkivet.dk");
-                    for (int i = 0; i < maxLoop; i++) {
-                        d.setComments("qux" + i);
-                        dao.update(d);
-                        Thread.yield();
-                    }
-                } catch (Throwable e) {
-                    domainException[0] = e;
-                } finally {
-                    synchronized (done) {
-                        done[0]++;
-                    }
-                }
-            }
-        };
-        hdThread.start();
-        schedThread.start();
-        domainThread.start();
-        while (done[0] < 3) {
-            try {
-                Thread.sleep(100L);
-            } catch (InterruptedException e) {}
-        }
-        if (scheduleException[0] != null) {
-            System.out.println("Schedule: " + scheduleException[0] + scheduleException[0].getStackTrace());
-        }
-        if (hdException[0] != null) {
-            System.out.println("HarvestDefinition: " + hdException[0] + hdException[0].getStackTrace());
-        }
-        if (domainException[0] != null) {
-            System.out.println("Domain: " + domainException[0] + domainException[0].getStackTrace());
-        }
 
-        assertTrue("Should have no exceptions", domainException[0] == null && hdException[0] == null
-                && scheduleException[0] == null);
-    }
-
-    /** Test that non-ascii chars are correctly stored in clobs. */
-    @Category(SlowTest.class)
+    /**
+     * Test that non-ascii chars are correctly stored in clobs.
+     */
+    @Tag("SlowTest")
     @Test
     public void testNonAsciiClob() {
         // Simplest clob: seedlist
@@ -276,11 +157,11 @@ public class DomainDBDAOTester extends DataModelTestCase {
         d.addSeedList(sl);
         dao.update(d);
         Domain d2 = dao.read(TestInfo.EXISTINGDOMAINNAME);
-        assertTrue("Seed lists should be the different objects", sl != d2.getSeedList("nonascii"));
-        assertEquals("Seeds in seed lists should be the same", d.getSeedList("nonascii").getSeedsAsString(), d2
-                .getSeedList("nonascii").getSeedsAsString());
-        assertEquals("Seeds in seed list should be same as original", sl.getSeedsAsString(), d2.getSeedList("nonascii")
-                .getSeedsAsString());
+        assertNotSame(sl, d2.getSeedList("nonascii"), "Seed lists should be the different objects");
+        assertEquals(d.getSeedList("nonascii").getSeedsAsString(), d2
+                .getSeedList("nonascii").getSeedsAsString(), "Seeds in seed lists should be the same");
+        assertEquals(sl.getSeedsAsString(), d2.getSeedList("nonascii")
+                .getSeedsAsString(), "Seeds in seed list should be same as original");
 
         TemplateDAO tdao = TemplateDAO.getInstance();
         /*
@@ -299,7 +180,7 @@ public class DomainDBDAOTester extends DataModelTestCase {
     /**
      * Test method for testing DomainDBDAO.getAliases().
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetAliases() throws IllegalAccessException, NoSuchFieldException, InterruptedException {
 
@@ -347,21 +228,21 @@ public class DomainDBDAOTester extends DataModelTestCase {
 
         // This should return a list with length 2
         List<AliasInfo> aliasInfoList = dao.getAliases("test.dk");
-        assertEquals("Too few or too many AliasInfo objects returned", 2, aliasInfoList.size());
+        assertEquals(2, aliasInfoList.size(), "Too few or too many AliasInfo objects returned");
 
         aliasInfoList = dao.getAllAliases();
         // This should return a list with length 5
-        assertEquals("Wrong number of AliasInfo objects returned", 5, aliasInfoList.size());
+        assertEquals(5, aliasInfoList.size(), "Wrong number of AliasInfo objects returned");
 
-        assertEquals("Should get earliest first", "aliasdomainone.dk", aliasInfoList.get(0).getDomain());
+        assertEquals("aliasdomainone.dk", aliasInfoList.get(0).getDomain(), "Should get earliest first");
 
-        assertEquals("Should get right order", "aliasdomainthree.dk", aliasInfoList.get(1).getDomain());
+        assertEquals("aliasdomainthree.dk", aliasInfoList.get(1).getDomain(), "Should get right order");
 
-        assertEquals("Should get right order", "aliasdomainfive.dk", aliasInfoList.get(2).getDomain());
+        assertEquals("aliasdomainfive.dk", aliasInfoList.get(2).getDomain(), "Should get right order");
 
-        assertEquals("Should get right order", "aliasdomainfour.dk", aliasInfoList.get(3).getDomain());
+        assertEquals("aliasdomainfour.dk", aliasInfoList.get(3).getDomain(), "Should get right order");
 
-        assertEquals("Should get earliest first", "aliasdomaintwo.dk", aliasInfoList.get(4).getDomain());
+        assertEquals("aliasdomaintwo.dk", aliasInfoList.get(4).getDomain(), "Should get earliest first");
 
         /** Test for bug #746: Don't use DomainDAO.read() to get aliases */
         DomainDAOTester.setDomainDAO(new DomainDBDAO() {
@@ -372,10 +253,10 @@ public class DomainDBDAOTester extends DataModelTestCase {
         });
         dao = DomainDAO.getInstance();
         aliasInfoList = dao.getAliases("test.dk");
-        assertEquals("Too few or too many AliasInfo objects returned", 2, aliasInfoList.size());
+        assertEquals(2, aliasInfoList.size(), "Too few or too many AliasInfo objects returned");
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetTLDs() {
         // create some domains.
@@ -383,12 +264,12 @@ public class DomainDBDAOTester extends DataModelTestCase {
                 "one.com", "two.com", "one.dk", "two.net", "1.2.3.4", "3.63.102.33", "2.3.4.3");
         DomainDAO dao = DomainDAO.getInstance();
         List<TLDInfo> result = dao.getTLDs(1);
-        assertEquals("Expected 5 TLDs", 5, result.size());
-        assertEquals("Should have two subdomains of .com", 2, result.get(1).getCount());
-        assertEquals("Should have three IP subdomains", 3, result.get(0).getCount());
+        assertEquals(5, result.size(), "Expected 5 TLDs");
+        assertEquals(2, result.get(1).getCount(), "Should have two subdomains of .com");
+        assertEquals(3, result.get(0).getCount(), "Should have three IP subdomains");
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetMultiLevelTLD() {
         // create some domains.
@@ -397,36 +278,26 @@ public class DomainDBDAOTester extends DataModelTestCase {
                 "1.2.3.4", "3.63.102.33", "2.3.4.3");
         DomainDAO dao = DomainDAO.getInstance();
         List<TLDInfo> result = dao.getTLDs(1);
-        assertEquals("test level 1: Expected 6 TLDs", 6, result.size());
-        assertEquals("test level 1: Should have two subdomains of .com", 2, result.get(1).getCount());
-        assertEquals("test level 1: Should have three IP subdomains", 3, result.get(0).getCount());
+        assertEquals(6, result.size(), "test level 1: Expected 6 TLDs");
+        assertEquals(2, result.get(1).getCount(), "test level 1: Should have two subdomains of .com");
+        assertEquals(3, result.get(0).getCount(), "test level 1: Should have three IP subdomains");
 
         List<TLDInfo> result2 = dao.getTLDs(2);
-        assertEquals("test level 2: Expected 7 TLDs", 7, result2.size());
-        assertEquals("test level 2: Should have two subdomains of .com", 2, result2.get(1).getCount());
+        assertEquals(7, result2.size(), "test level 2: Expected 7 TLDs");
+        assertEquals(2, result2.get(1).getCount(), "test level 2: Should have two subdomains of .com");
 
-        assertEquals("test level 2: Should have three subdomains of .fr", 3, result2.get(3).getCount());
+        assertEquals(3, result2.get(3).getCount(), "test level 2: Should have three subdomains of .fr");
 
-        assertEquals("test level 2: Should have two subdomains of gouv.fr", 2, result2.get(4).getCount());
+        assertEquals(2, result2.get(4).getCount(), "test level 2: Should have two subdomains of gouv.fr");
 
-        assertEquals("test level 2: Should have three IP subdomains", 3, result2.get(0).getCount());
+        assertEquals(3, result2.get(0).getCount(), "test level 2: Should have three IP subdomains");
     }
 
-    @Ignore ("can't connect to the database error")
-    @Test
-    public void testGetCountDomains() {
-        // create some domains, ignore invalid domains
-        dk.netarkivet.harvester.webinterface.DomainDefinition.createDomains("venstre.dk", "todo.dk", "venstre.nu",
-                "sy-jonna.dk", "one.com", "two.com", "one.net", "two.net");
-        DomainDAO dao = DomainDAO.getInstance();
-        List<TLDInfo> result = dao.getTLDs(1);
-        assertEquals("Too few or too many TLDs found", 4, result.size());
-    }
 
     /**
      * Unittest for method getDomainJobInfo.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetDomainJobInfo() {
         HarvestDefinitionDAO hdDao = HarvestDefinitionDAO.getInstance();
@@ -456,7 +327,7 @@ public class DomainDBDAOTester extends DataModelTestCase {
         }
     }
 
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetDomainHarvestInfo() {
         Job job1 = JobDAOTester.createDefaultJobInDB(0);
@@ -466,7 +337,7 @@ public class DomainDBDAOTester extends DataModelTestCase {
         String theDomainName = domainConfMapping.getKey();
         String configName = domainConfMapping.getValue();
         final Date NOW = new Date();
-        final Date ONE_DAY_AGO = new Date(System.currentTimeMillis()-3600*24*1000);
+        final Date ONE_DAY_AGO = new Date(System.currentTimeMillis() - 3600 * 24 * 1000);
         job1.setActualStart(NOW);
         job2.setActualStart(ONE_DAY_AGO);
         JobDAO.getInstance().update(job1);
@@ -493,13 +364,13 @@ public class DomainDBDAOTester extends DataModelTestCase {
         Date d0 = hinfos.get(0).getStartDate();
         Date d1 = hinfos.get(1).getStartDate();
 
-        assertTrue("Should have dates in inverse start order not '" + d0 + "," + d1 + "'", d0.after(d1));
+        assertTrue(d0.after(d1), "Should have dates in inverse start order not '" + d0 + "," + d1 + "'");
 
         hinfos = dao.listDomainHarvestInfo(theDomainName, "startdate", true);
         d0 = hinfos.get(0).getStartDate();
         d1 = hinfos.get(1).getStartDate();
 
-        assertTrue("Should have dates in start order not '" + d0 + "," + d1 + "'", d1.after(d0));
+        assertTrue(d1.after(d0), "Should have dates in start order not '" + d0 + "," + d1 + "'");
 
     }
 

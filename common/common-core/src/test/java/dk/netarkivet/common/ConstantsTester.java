@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - common
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,16 +22,17 @@
  */
 package dk.netarkivet.common;
 
+import dk.netarkivet.common.utils.Settings;
+import org.junit.jupiter.api.Test;
+
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.junit.Assert;
-import org.junit.Test;
-
-import dk.netarkivet.common.utils.Settings;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * Unit tests for methods in class dk.netarkivet.common.Constants.
@@ -45,21 +46,21 @@ public class ConstantsTester {
         String[] matchingFiles = new String[]{
                 "1-metadata-1.warc", "1-metadata-1.arc", "1-metadata-1.warc.gz", "1-metadata-1.arc.gz"
         };
-        for (String metadataFile: matchingFiles) {
+        for (String metadataFile : matchingFiles) {
             if (!metadataFile.matches(pattern)) {
-                Assert.fail("File '" + metadataFile + "' is not found by pattern '" + pattern + "'"); 
+                fail("File '" + metadataFile + "' is not found by pattern '" + pattern + "'");
             }
         }
     }
-    
+
     @Test
-    /** 
+    /**
      * TODO Tests our H1 version used, however only H3 is really used, currently.
      */
     public void is_getHeritrixVersionString_sameAsConstant() {
-        Assert.assertEquals("HeritrixVersionString is wrong", "1.14.4", Constants.getHeritrixVersionString());
+        assertEquals("1.14.4", Constants.getHeritrixVersionString(), "HeritrixVersionString is wrong");
     }
-    
+
     /**
      * Try to see if getIsoDateFormatter is thread safe.
      */
@@ -74,7 +75,7 @@ public class ConstantsTester {
         // FIXME: What do we actually want to do here?
 
         // This is a latch, so we don't need to synchronize
-        final boolean[] failed = new boolean[] {false};
+        final boolean[] failed = new boolean[]{false};
 
         for (int i = 0; i < 30; i++) {
             threads.add(new Thread() {
@@ -100,7 +101,8 @@ public class ConstantsTester {
         for (Thread t : threads) {
             t.start();
         }
-        WAITLOOP: do {
+        WAITLOOP:
+        do {
             Thread.sleep(10);
             if (failed[0]) {
                 break;
@@ -115,7 +117,7 @@ public class ConstantsTester {
         } while (true);
 
         if (failed[0]) {
-            Assert.fail("Failed to handle parallel use of SimpleDateFormat");
+            fail("Failed to handle parallel use of SimpleDateFormat");
         }
     }
 }

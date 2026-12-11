@@ -1,20 +1,5 @@
 package dk.netarkivet.harvester.indexserver.hadoop;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.util.Arrays;
-import java.util.List;
-import java.util.UUID;
-
-import org.apache.hadoop.fs.Path;
-import org.apache.hadoop.util.Tool;
-import org.apache.hadoop.util.ToolRunner;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-
 import dk.netarkivet.common.hadoop.HadoopMiniClusterTestCase;
 import dk.netarkivet.common.utils.ZipUtils;
 import dk.netarkivet.common.utils.hadoop.GetMetadataMapper;
@@ -23,20 +8,34 @@ import dk.netarkivet.common.utils.hadoop.HadoopJobUtils;
 import dk.netarkivet.harvester.harvesting.metadata.MetadataFile;
 import dk.netarkivet.harvester.indexserver.TestInfo;
 import dk.netarkivet.testutils.preconfigured.MoveTestFiles;
+import org.apache.hadoop.fs.Path;
+import org.apache.hadoop.util.Tool;
+import org.apache.hadoop.util.ToolRunner;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class GetMetadataMapperTester extends HadoopMiniClusterTestCase {
-    private MoveTestFiles mtf;
     private final File METADATA_DIR = new File(TestInfo.WORKING_DIR, "metadata");
+    private MoveTestFiles mtf;
 
     // Prepare the input files for test by moving them to a temporary 'working' directory.
-    @Before
+    @BeforeEach
     public void setUp() throws IOException {
         TestInfo.WORKING_DIR.mkdir();
         mtf = new MoveTestFiles(TestInfo.METADATA_DIR, METADATA_DIR);
         mtf.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws IOException {
         mtf.tearDown();
     }
@@ -60,11 +59,11 @@ public class GetMetadataMapperTester extends HadoopMiniClusterTestCase {
         try {
             Tool job = new HadoopJobTool(conf, new GetMetadataMapper());
             int exitCode = ToolRunner.run(conf, job,
-                    new String[] {"file://" + jobInputFile.toString(), outputURI});
-            Assert.assertEquals(0, exitCode); // job success
+                    new String[]{"file://" + jobInputFile.toString(), outputURI});
+            assertEquals(0, exitCode); // job success
 
             List<String> metadataLines = HadoopJobUtils.collectOutputLines(fileSystem, new Path(outputURI));
-            Assert.assertEquals(624, metadataLines.size());
+            assertEquals(624, metadataLines.size());
             //metadataLines.forEach(System.out::println);
         } finally {
             fileSystem.delete(new Path(outputURI), true);
@@ -89,11 +88,11 @@ public class GetMetadataMapperTester extends HadoopMiniClusterTestCase {
         try {
             Tool job = new HadoopJobTool(conf, new GetMetadataMapper());
             int exitCode = ToolRunner.run(conf, job,
-                    new String[] {"file://" + jobInputFile.toString(), outputURI});
-            Assert.assertEquals(0, exitCode); // job success
+                    new String[]{"file://" + jobInputFile.toString(), outputURI});
+            assertEquals(0, exitCode); // job success
 
             List<String> metadataLines = HadoopJobUtils.collectOutputLines(fileSystem, new Path(outputURI));
-            Assert.assertEquals(612, metadataLines.size());
+            assertEquals(612, metadataLines.size());
             //metadataLines.forEach(System.out::println);
         } finally {
             fileSystem.delete(new Path(outputURI), true);
@@ -102,6 +101,7 @@ public class GetMetadataMapperTester extends HadoopMiniClusterTestCase {
 
     /**
      * Unzip the compressed test files and return their insides.
+     *
      * @return The non-compressed archive files
      */
     private File[] getTestFiles() {
@@ -111,6 +111,6 @@ public class GetMetadataMapperTester extends HadoopMiniClusterTestCase {
         ZipUtils.unzip(zipTwo, TestInfo.WORKING_DIR);
         File warcFile = new File(TestInfo.WORKING_DIR, "1-metadata-1.warc");
         File arcFile = new File(TestInfo.WORKING_DIR, "1-metadata-1.arc");
-        return new File[] {warcFile, arcFile};
+        return new File[]{warcFile, arcFile};
     }
 }

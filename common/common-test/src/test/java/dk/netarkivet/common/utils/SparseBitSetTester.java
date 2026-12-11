@@ -22,13 +22,13 @@
  */
 package dk.netarkivet.common.utils;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.BitSet;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.testutils.StringAsserts;
 
@@ -39,24 +39,24 @@ public class SparseBitSetTester {
         BitSet bs = new SparseBitSet();
         bs.set(5);
         bs.set(8);
-        assertTrue("Bit 5 should be set", bs.get(5));
-        assertFalse("Bit 6 should not be set", bs.get(6));
+        assertTrue(bs.get(5), "Bit 5 should be set");
+        assertFalse(bs.get(6), "Bit 6 should not be set");
         bs.flip(5);
         bs.flip(6);
-        assertFalse("Bit 5 should not be set", bs.get(5));
-        assertTrue("Bit 6 should be set", bs.get(6));
+        assertFalse(bs.get(5), "Bit 5 should not be set");
+        assertTrue(bs.get(6), "Bit 6 should be set");
         bs.flip(5);
-        assertTrue("Bit 5 should be set", bs.get(6));
+        assertTrue(bs.get(6), "Bit 5 should be set");
 
         bs.flip(4, 10);
-        assertFalse("Bit 3 should not be set", bs.get(3));
-        assertTrue("Bit 4 should be set", bs.get(4));
-        assertFalse("Bit 5 should not be set", bs.get(5));
-        assertFalse("Bit 6 should not be set", bs.get(6));
-        assertTrue("Bit 7 should be set", bs.get(7));
-        assertFalse("Bit 8 should not be set", bs.get(8));
-        assertTrue("Bit 9 should be set", bs.get(9));
-        assertFalse("Bit 10 should not be set", bs.get(10));
+        assertFalse(bs.get(3), "Bit 3 should not be set");
+        assertTrue(bs.get(4), "Bit 4 should be set");
+        assertFalse(bs.get(5), "Bit 5 should not be set");
+        assertFalse(bs.get(6), "Bit 6 should not be set");
+        assertTrue(bs.get(7), "Bit 7 should be set");
+        assertFalse(bs.get(8), "Bit 8 should not be set");
+        assertTrue(bs.get(9), "Bit 9 should be set");
+        assertFalse(bs.get(10), "Bit 10 should not be set");
     }
 
     @Test
@@ -64,18 +64,18 @@ public class SparseBitSetTester {
         BitSet bs = new SparseBitSet();
         bs.set(5);
         bs.set(8);
-        assertTrue("Bit 5 should be set", bs.get(5));
-        assertFalse("Bit 6 should not be set", bs.get(6));
+        assertTrue(bs.get(5), "Bit 5 should be set");
+        assertFalse(bs.get(6), "Bit 6 should not be set");
 
         bs.set(4, 10);
-        assertFalse("Bit 3 should not be set", bs.get(3));
-        assertTrue("Bit 4 should be set", bs.get(4));
-        assertTrue("Bit 5 should be set", bs.get(5));
-        assertTrue("Bit 6 should be set", bs.get(6));
-        assertTrue("Bit 7 should be set", bs.get(7));
-        assertTrue("Bit 8 should be set", bs.get(8));
-        assertTrue("Bit 9 should be set", bs.get(9));
-        assertFalse("Bit 10 should not be set", bs.get(10));
+        assertFalse(bs.get(3), "Bit 3 should not be set");
+        assertTrue(bs.get(4), "Bit 4 should be set");
+        assertTrue(bs.get(5), "Bit 5 should be set");
+        assertTrue(bs.get(6), "Bit 6 should be set");
+        assertTrue(bs.get(7), "Bit 7 should be set");
+        assertTrue(bs.get(8), "Bit 8 should be set");
+        assertTrue(bs.get(9), "Bit 9 should be set");
+        assertFalse(bs.get(10), "Bit 10 should not be set");
 
         bs.set(7, false);
         assertFalse(bs.get(7));
@@ -84,10 +84,10 @@ public class SparseBitSetTester {
         assertTrue(bs.get(2));
 
         bs.set(6, 8, false);
-        assertTrue("Bit 4 should be set", bs.get(5));
-        assertFalse("Bit 5 should not be set", bs.get(6));
-        assertFalse("Bit 6 should not be set", bs.get(7));
-        assertTrue("Bit 7 should be set", bs.get(8));
+        assertTrue(bs.get(5), "Bit 4 should be set");
+        assertFalse(bs.get(6), "Bit 5 should not be set");
+        assertFalse(bs.get(7), "Bit 6 should not be set");
+        assertTrue(bs.get(8), "Bit 7 should be set");
     }
 
     @Test

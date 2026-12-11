@@ -1,17 +1,17 @@
 package dk.netarkivet.common.utils;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.nio.file.Path;
 import java.util.List;
 import java.util.regex.Pattern;
 
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.common.CommonSettings;
 import dk.netarkivet.common.utils.service.FileResolver;
@@ -28,12 +28,12 @@ import dk.netarkivet.common.utils.service.FileResolverRESTClient;
  * /kbhpillar/collection-netarkivet/dkcollection-1-1-metadata-1.warc.gz
  * although not necessarily with these exact paths.
  */
-@Ignore
+@Disabled
 public class FileResolverRESTClientTest {
 
     FileResolver fileResolver;
 
-    @Before
+    @BeforeEach
     public void testFactoryMethod() {
         //Settings.set(CommonSettings.ACCESS_TRUSTSTORE_PATH, "/etc/ssl/certs/java/cacerts");
         Settings.set(CommonSettings.TRUSTSTORE_PASSWORD, "changeit");
@@ -67,36 +67,36 @@ public class FileResolverRESTClientTest {
     public void getPathsMultiple() {
         String byJobNumber = "1-.*.warc.*";
         List<Path> paths = fileResolver.getPaths(Pattern.compile(byJobNumber));
-        assertEquals("Expected two files for " + byJobNumber + " not " + paths, paths.size(), 2);
+        assertEquals( 2,paths.size(),"Expected two files for " + byJobNumber + " not " + paths);
     }
 
     @Test
     public void getPathsMultipleMetadata() {
         String byJobNumber = "(.*-)?" + 1 + "(-.*)?" + Settings.get(CommonSettings.METADATAFILE_REGEX_SUFFIX);
         List<Path> paths = fileResolver.getPaths(Pattern.compile(byJobNumber));
-        assertEquals("Expected two files for " + byJobNumber + " not " + paths, 2, paths.size());
+        assertEquals(2, paths.size(),"Expected two files for " + byJobNumber + " not " + paths);
     }
 
     @Test
     public void getPath() {
         String filename = "10-4-20161218234343407-00000-kb-test-har-003.kb.dk.warc.gz";
         Path path = fileResolver.getPath(filename);
-        assertTrue("Expected a valid path for the file, not " + path,
-                path.toString().contains("/") && path.endsWith(filename));
+        assertTrue(path.toString().contains("/") && path.endsWith(filename),
+                "Expected a valid path for the file, not " + path);
     }
 
     @Test
     public void getPathNoSuchFile() {
         String filename = "foobar10-4-20161218234343407-00000-kb-test-har-003.kb.dk.warc.gz";
         Path path = fileResolver.getPath(filename);
-        assertNull("Expected null, not " + path, path);
+        assertNull( path,"Expected null, not " + path);
     }
 
     @Test
     public void getPathsEmpty() {
         String byJobNumber = "foobar1-*.warc*";
         List<Path> paths = fileResolver.getPaths(Pattern.compile(byJobNumber));
-        assertTrue("Expected 0 results not " + paths, paths.isEmpty());
+        assertTrue(paths.isEmpty(), "Expected 0 results not " + paths);
     }
 
 
@@ -105,8 +105,8 @@ public class FileResolverRESTClientTest {
         for (int i = 0; i<40; i++ ) {
             String filename = "10-4-20161218234343407-00000-kb-test-har-003.kb.dk.warc.gz";
             Path path = fileResolver.getPath(filename);
-            assertTrue("Expected a valid path for the file, not " + path,
-                    path.toString().contains("/") && path.endsWith(filename));
+            assertTrue(path.toString().contains("/") && path.endsWith(filename),
+                    "Expected a valid path for the file, not " + path);
             System.out.println("Done: " + i);
         }
     }

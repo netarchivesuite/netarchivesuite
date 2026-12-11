@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,35 +22,32 @@
  */
 package dk.netarkivet.harvester.webinterface;
 
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-
 import dk.netarkivet.common.CommonSettings;
 import dk.netarkivet.common.distribute.JMSConnectionMockupMQ;
 import dk.netarkivet.common.exceptions.IOFailure;
 import dk.netarkivet.common.utils.Settings;
-import dk.netarkivet.common.utils.SlowTest;
 import dk.netarkivet.common.webinterface.GUIWebServer;
 import dk.netarkivet.harvester.datamodel.DataModelTestCase;
 import dk.netarkivet.harvester.datamodel.TestInfo;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * Unit-test for the GUIWebServer class when the DefinitionsSiteSection is loaded. FIXME Some of these tests can be
  * merged into the GUIWebServerTester.
  */
-@Category(SlowTest.class)
+@Tag("SlowTest")
 public class HarvestDefinitionGUITester extends DataModelTestCase {
+    ReloadSettings rs = new ReloadSettings();
     private GUIWebServer gui;
 
-    ReloadSettings rs = new ReloadSettings();
-
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         rs.setUp();
         super.setUp();
@@ -62,7 +59,7 @@ public class HarvestDefinitionGUITester extends DataModelTestCase {
         JMSConnectionMockupMQ.useJMSConnectionMockupMQ();
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         super.tearDown();
         if (gui != null) {
@@ -120,8 +117,8 @@ public class HarvestDefinitionGUITester extends DataModelTestCase {
                 break;
             }
         }
-        assertTrue("Test-requirement not met: " + "DefinitionsSiteSection not in default settings",
-                harvestdefinitionFound);
+        assertTrue(harvestdefinitionFound,
+                "Test-requirement not met: " + "DefinitionsSiteSection not in default settings");
     }
 
 }

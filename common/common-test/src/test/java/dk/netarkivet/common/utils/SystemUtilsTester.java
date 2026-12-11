@@ -22,14 +22,14 @@
  */
 package dk.netarkivet.common.utils;
 
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import dk.netarkivet.testutils.CollectionAsserts;
 
@@ -41,7 +41,7 @@ public class SystemUtilsTester {
     public void testGetLocalIP() {
         String ip = SystemUtils.getLocalIP();
         String[] parts = ip.split("\\.");
-        assertTrue("Expected at least four parts in the IP adress " + ip, parts.length >= 4);
+        assertTrue(parts.length >= 4, "Expected at least four parts in the IP adress " + ip);
     }
 
     /**
@@ -59,7 +59,7 @@ public class SystemUtilsTester {
         // Constants.IP_KEY_REGEXP.matcher(result).matches());
         // assertFalse("Should not be an IPv6 address: " + result,
         // Constants.IPv6_KEY_REGEXP.matcher(result).matches());
-        assertTrue("hostname not empty string", result.length() > 0);
+        assertTrue(result.length() > 0, "hostname not empty string");
     }
 
     @Test

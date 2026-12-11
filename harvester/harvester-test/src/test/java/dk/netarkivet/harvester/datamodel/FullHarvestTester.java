@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - harvester - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,32 +22,30 @@
  */
 package dk.netarkivet.harvester.datamodel;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-
-import dk.netarkivet.common.utils.SlowTest;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * Tests for class dk.netarkivet.datamodel.FullHarvest.
  */
 public class FullHarvestTester extends DataModelTestCase {
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         super.tearDown();
     }
@@ -56,33 +54,33 @@ public class FullHarvestTester extends DataModelTestCase {
      * Test that the maxbytes field is correctly stored and reloaded. This field is added to the DB after the DB went
      * into production, so unit tests are needed.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testMaxBytes() throws Exception {
         final HarvestDefinitionDAO hddao = HarvestDefinitionDAO.getInstance();
         FullHarvest fh = HarvestDefinition.createFullHarvest("testfullharvest", "comment", null, 200L,
                 Constants.DEFAULT_MAX_BYTES, Constants.DEFAULT_MAX_JOB_RUNNING_TIME);
-        assertEquals("Should have default number of max bytes from start", Constants.DEFAULT_MAX_BYTES,
-                fh.getMaxBytes());
+        assertEquals(Constants.DEFAULT_MAX_BYTES,
+                fh.getMaxBytes(), "Should have default number of max bytes from start");
         final int maxBytes = 201 * 1024 * 1024;
         fh.setMaxBytes(maxBytes);
-        assertEquals("Should have set number of max bytes after update", maxBytes, fh.getMaxBytes());
+        assertEquals(maxBytes, fh.getMaxBytes(), "Should have set number of max bytes after update");
         hddao.create(fh);
         FullHarvest fh2 = (FullHarvest) hddao.read(fh.getOid());
-        assertEquals("Should have set number of max bytes after read", maxBytes, fh2.getMaxBytes());
+        assertEquals(maxBytes, fh2.getMaxBytes(), "Should have set number of max bytes after read");
 
         final int maxBytes2 = 202 * 1024 * 1024;
         fh2.setMaxBytes(maxBytes2);
         hddao.update(fh2);
         FullHarvest fh3 = (FullHarvest) hddao.read(fh.getOid());
-        assertEquals("Should have set number of max bytes after read", maxBytes2, fh3.getMaxBytes());
+        assertEquals( maxBytes2, fh3.getMaxBytes(),"Should have set number of max bytes after read");
     }
 
     /**
      * Test that in getDomainConfigurations() only DomainConfigurations are returned for Domains which are not aliases,
      * or where the alias information is expired.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetDomainsConfigurations() {
         DomainDAO ddao = DomainDAO.getInstance();
@@ -122,7 +120,7 @@ public class FullHarvestTester extends DataModelTestCase {
      * This tests the fix to the bug known as FR1773. The requirement is that a domain for which the status was
      * "Harvesting aborted" on the previous harvest should not be included in this harvest
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetDomainsPreviousHarvestAborted() {
         DomainDAO ddao = DomainDAO.getInstance();
@@ -152,7 +150,7 @@ public class FullHarvestTester extends DataModelTestCase {
     /**
      * Test that the FullHarvester.getDomainConfigurations() part of bug 716 is fixed.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
     @Test
     public void testGetDomainsConfigurationsBug716() {
 
@@ -212,7 +210,7 @@ public class FullHarvestTester extends DataModelTestCase {
     }
 
     private void assertDomainConfigurationsForDomain(Iterator<DomainConfiguration> domainConfigurations,
-            String anotherDomainName) {
+                                                     String anotherDomainName) {
         while (domainConfigurations.hasNext()) {
             String domainName = domainConfigurations.next().getDomainName();
             if (domainName.equals(anotherDomainName)) {
@@ -223,7 +221,7 @@ public class FullHarvestTester extends DataModelTestCase {
     }
 
     private void assertNoDomainConfigurationsForDomain(Iterator<DomainConfiguration> domainConfigurations,
-            String anotherDomainName) {
+                                                       String anotherDomainName) {
         while (domainConfigurations.hasNext()) {
             String domainName = domainConfigurations.next().getDomainName();
             if (domainName.equals(anotherDomainName)) {

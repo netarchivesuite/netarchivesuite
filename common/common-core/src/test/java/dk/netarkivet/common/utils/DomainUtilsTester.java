@@ -1,8 +1,8 @@
 package dk.netarkivet.common.utils;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.net.URL;
@@ -11,8 +11,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 public class DomainUtilsTester {
 	@Test
@@ -68,14 +68,14 @@ public class DomainUtilsTester {
 
         for (Map.Entry<String, String> entry : hostnameToDomainname.entrySet()) {
             String domainName = DomainUtils.domainNameFromHostname(entry.getKey());
-            assertEquals("Domain name should be correctly calculated for " + entry.getKey(), entry.getValue(),
-                    domainName);
+            assertEquals(entry.getValue(),
+                    domainName,"Domain name should be correctly calculated for " + entry.getKey());
             if (entry.getValue() != null) {
-                assertTrue("Domain name calculated from " + entry.getKey() + " must be a legal domain name",
-                        DomainUtils.isValidDomainName(domainName));
+                assertTrue(DomainUtils.isValidDomainName(domainName),"Domain name calculated from " + entry.getKey() + " must be a legal domain name"
+                        );
             } else {
-                assertFalse("Should not get null domain name from legal domainname " + entry.getKey(),
-                        DomainUtils.isValidDomainName(entry.getKey()));
+                assertFalse(
+                        DomainUtils.isValidDomainName(entry.getKey()),"Should not get null domain name from legal domainname " + entry.getKey());
             }
         }
     }
@@ -118,29 +118,30 @@ public class DomainUtilsTester {
     /**
      * Test that we have a sensible regexp for checking validity of domain names.
      */
-    @Category(SlowTest.class)
+    @Tag("SlowTest")
+//    @Tag("SlowTest")
     @Test
     public void testIsValidDomainName() throws Exception {
-        assertFalse("Multidot should not be valid", DomainUtils.isValidDomainName("foo.bar.dk"));
-        assertFalse("Multidot should not be valid", DomainUtils.isValidDomainName(".bar.dk"));
-        assertFalse("Multidot should not be valid", DomainUtils.isValidDomainName("foo.bar."));
-        assertFalse("Strange TLDs should not be valid", DomainUtils.isValidDomainName("foo.foo.bar"));
-        assertFalse("Singledot should not be valid", DomainUtils.isValidDomainName(".dk"));
-        assertFalse("Ending in dot should not be valid", DomainUtils.isValidDomainName("foo."));
-        assertFalse("Nodot should not be valid", DomainUtils.isValidDomainName("dk"));
-        assertTrue("Danish characters should be valid", DomainUtils.isValidDomainName("æøåÆØÅëËüÜéÉ.dk"));
+        assertFalse(DomainUtils.isValidDomainName("foo.bar.dk"),"Multidot should not be valid");
+        assertFalse(DomainUtils.isValidDomainName(".bar.dk"),"Multidot should not be valid");
+        assertFalse( DomainUtils.isValidDomainName("foo.bar."),"Multidot should not be valid");
+        assertFalse(DomainUtils.isValidDomainName("foo.foo.bar"), "Strange TLDs should not be valid");
+        assertFalse(DomainUtils.isValidDomainName(".dk"),"Singledot should not be valid");
+        assertFalse(DomainUtils.isValidDomainName("foo."),"Ending in dot should not be valid");
+        assertFalse(DomainUtils.isValidDomainName("dk"),"Nodot should not be valid");
+        assertTrue(DomainUtils.isValidDomainName("æøåÆØÅëËüÜéÉ.dk"),"Danish characters should be valid");
         // The following command will extract all non-LDH chars from
         // a domain list:
         // sed 's/\(.\)/\1\n/g;' <dk-domains-10102005.utf-8.txt | grep -v
         // '[abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-]' | sort -u
-        assertTrue("Characters from the domain list should be legal", DomainUtils.isValidDomainName("åäæéöøü.dk"));
-        assertTrue("Raw IP numbers should be legal", DomainUtils.isValidDomainName("192.168.0.1"));
-        assertFalse("Mixed IP/DNS names should not be legal", DomainUtils.isValidDomainName("foo.1"));
-        assertTrue("DNS names starting with numbers should be legal", DomainUtils.isValidDomainName("1.dk"));
-        assertFalse("Temporarily enabled domain names should eventually not be valid",
-                DomainUtils.isValidDomainName("foo.aspx"));
-        assertFalse("Temporarily enabled domain names should eventually not be valid",
-                DomainUtils.isValidDomainName("bar.d"));
+        assertTrue(DomainUtils.isValidDomainName("åäæéöøü.dk"),"Characters from the domain list should be legal");
+        assertTrue(DomainUtils.isValidDomainName("192.168.0.1"),"Raw IP numbers should be legal");
+        assertFalse(DomainUtils.isValidDomainName("foo.1"),"Mixed IP/DNS names should not be legal");
+        assertTrue(DomainUtils.isValidDomainName("1.dk"), "DNS names starting with numbers should be legal");
+        assertFalse(DomainUtils.isValidDomainName("foo.aspx"),
+                "Temporarily enabled domain names should eventually not be valid");
+        assertFalse(DomainUtils.isValidDomainName("bar.d"),
+                "Temporarily enabled domain names should eventually not be valid");
     }
 
 } 

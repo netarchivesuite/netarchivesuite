@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - common - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,28 +22,6 @@
  */
 
 package dk.netarkivet.common.utils;
-
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
 
 import dk.netarkivet.common.CommonSettings;
 import dk.netarkivet.common.distribute.RemoteFile;
@@ -57,15 +35,19 @@ import dk.netarkivet.testutils.StringAsserts;
 import dk.netarkivet.testutils.TestFileUtils;
 import dk.netarkivet.testutils.preconfigured.ReloadSettings;
 import dk.netarkivet.testutils.preconfigured.UseTestRemoteFile;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.*;
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for the FileUtils class.
  */
 public class FileUtilsTester {
-    private UseTestRemoteFile rf = new UseTestRemoteFile();
-    ReloadSettings rs = new ReloadSettings();
-
     private static final File BASE_DIR = new File("tests/dk/netarkivet/common/utils");
     private static final File ORIGINALS = new File(BASE_DIR, "fileutils_data");
     private static final File WORKING = new File(BASE_DIR, "working");
@@ -75,8 +57,10 @@ public class FileUtilsTester {
     private static final File SMALL_FILE = new File(WORKING, "smallfile.txt");
     private static final File RATHER_BIG_FILE = new File(WORKING, "rather_bigfile.txt");
     private static final File SMALL_COMPRESSED_INDEX_DIR = new File(WORKING, "smallindex");
+    ReloadSettings rs = new ReloadSettings();
+    private UseTestRemoteFile rf = new UseTestRemoteFile();
 
-    @Before
+    @BeforeEach
     public void setUp() {
         // FIXME: Find proper way to be locale neutral in this test
         Locale.setDefault(Locale.US);
@@ -87,7 +71,7 @@ public class FileUtilsTester {
         rf.setUp();
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         FileUtils.removeRecursively(WORKING);
         rf.tearDown();
@@ -99,10 +83,10 @@ public class FileUtilsTester {
      */
     @Test
     public void testRemoveRecursively() {
-        assertFalse("Should return false when removing non-existent file: ", FileUtils.removeRecursively(NO_SUCH_FILE));
-        assertTrue("Should return true when removing actually existing " + "directory: ",
-                FileUtils.removeRecursively(SUBDIR));
-        assertFalse("Have not removed subdirectory", SUBDIR.isDirectory());
+        assertFalse(FileUtils.removeRecursively(NO_SUCH_FILE), "Should return false when removing non-existent file: ");
+        assertTrue(FileUtils.removeRecursively(SUBDIR),
+                "Should return true when removing actually existing " + "directory: ");
+        assertFalse(SUBDIR.isDirectory(), "Have not removed subdirectory");
     }
 
     /**
@@ -111,7 +95,7 @@ public class FileUtilsTester {
     @Test
     public void testGetFilesRecursively() {
         List<File> l = FileUtils.getFilesRecursively(WORKING.getAbsolutePath(), new ArrayList<File>(), ".arc");
-        assertEquals("Wrong number of files returned", 4, l.size());
+        assertEquals(4, l.size(), "Wrong number of files returned");
     }
 
     /**
@@ -148,13 +132,13 @@ public class FileUtilsTester {
     @Test
     public void testGetBytesFree() throws Exception {
         long free1 = FileUtils.getBytesFree(NO_SUCH_FILE);
-        assertEquals("Should report 0 on non-existing file", 0, free1);
+        assertEquals(0, free1, "Should report 0 on non-existing file");
         long free2 = FileUtils.getBytesFree(EMPTY);
-        assertTrue("Should get a value on a file", free2 > 0);
+        assertTrue(free2 > 0, "Should get a value on a file");
         long free3 = FileUtils.getBytesFree(WORKING);
-        assertTrue("Should get a value on a directory", free3 > 0);
+        assertTrue(free3 > 0, "Should get a value on a directory");
         long free4 = FileUtils.getBytesFree(new File("/does/not/exist"));
-        assertEquals("Should report 0 on non-existing dir", 0, free4);
+        assertEquals(0, free4, "Should report 0 on non-existing dir");
     }
 
     @Test
@@ -172,11 +156,11 @@ public class FileUtilsTester {
         }
         File newdir = new File(WORKING, "newdir");
         FileUtils.createDir(newdir);
-        assertTrue("Directory should be created and writable", newdir.isDirectory() && newdir.canWrite());
+        assertTrue(newdir.isDirectory() && newdir.canWrite(), "Directory should be created and writable");
 
         File newdir2 = new File(new File(WORKING, "newdir2"), "subdir");
         FileUtils.createDir(newdir2);
-        assertTrue("Directory with parent should be created and writable", newdir2.isDirectory() && newdir2.canWrite());
+        assertTrue(newdir2.isDirectory() && newdir2.canWrite(), "Directory with parent should be created and writable");
 
     }
 
@@ -185,7 +169,7 @@ public class FileUtilsTester {
     public void testCreateDirInParallel() throws InterruptedException {
         // Test that multiple threads making a directory at once don't fail
         List<Thread> threads = new ArrayList<Thread>();
-        final boolean[] failed = new boolean[] {false};
+        final boolean[] failed = new boolean[]{false};
         final File threaddir = new File(WORKING, "threaddir/dir1/dir2");
         for (int i = 0; i < 10; i++) {
             threads.clear();
@@ -235,20 +219,20 @@ public class FileUtilsTester {
         for (File f : foundFiles) {
             fileNames.add(f.getName());
         }
-        assertEquals("CDX_FILE_FILTER should accept exactly the occurring .cdx-files",
-                TestInfo.CDX_FILTER_TEST_CDX_FILES, fileNames);
+        assertEquals(
+                TestInfo.CDX_FILTER_TEST_CDX_FILES, fileNames, "CDX_FILE_FILTER should accept exactly the occurring .cdx-files");
     }
 
     @Test
     public void testConstantPatterns() {
-        assertTrue("Should match", "file.arc.gz".matches(".*" + FileUtils.ARC_PATTERN));
-        assertTrue("Should match", "file.ARC".matches(".*" + FileUtils.ARC_PATTERN));
-        assertTrue("Should match", "file.aRc.GZ".matches(".*" + FileUtils.ARC_PATTERN));
-        assertFalse("Should NOT match", "file.ARC.open".matches(".*" + FileUtils.ARC_PATTERN));
-        assertTrue("Should match", "file.arc.gz.open".matches(".*" + FileUtils.OPEN_ARC_PATTERN));
-        assertTrue("Should match", "file.ARC.OPEN".matches(".*" + FileUtils.OPEN_ARC_PATTERN));
-        assertTrue("Should match", "file.arc.GZ.OpEn".matches(".*" + FileUtils.OPEN_ARC_PATTERN));
-        assertFalse("Should NOT match", "file.ARC.open.txt".matches(".*" + FileUtils.OPEN_ARC_PATTERN));
+        assertTrue("file.arc.gz".matches(".*" + FileUtils.ARC_PATTERN), "Should match");
+        assertTrue("file.ARC".matches(".*" + FileUtils.ARC_PATTERN), "Should match");
+        assertTrue("file.aRc.GZ".matches(".*" + FileUtils.ARC_PATTERN), "Should match");
+        assertFalse("file.ARC.open".matches(".*" + FileUtils.ARC_PATTERN), "Should NOT match");
+        assertTrue("file.arc.gz.open".matches(".*" + FileUtils.OPEN_ARC_PATTERN), "Should match");
+        assertTrue("file.ARC.OPEN".matches(".*" + FileUtils.OPEN_ARC_PATTERN), "Should match");
+        assertTrue("file.arc.GZ.OpEn".matches(".*" + FileUtils.OPEN_ARC_PATTERN), "Should match");
+        assertFalse("file.ARC.open.txt".matches(".*" + FileUtils.OPEN_ARC_PATTERN), "Should NOT match");
     }
 
     @Test
@@ -256,35 +240,10 @@ public class FileUtilsTester {
         // Check that closing removes the file
         File f = File.createTempFile("foo", "bar", WORKING);
         InputStream in = FileUtils.getEphemeralInputStream(f);
-        assertTrue("Temp file should exist before close", f.exists());
+        assertTrue(f.exists(), "Temp file should exist before close");
         in.close();
-        assertFalse("Temp file should disappear at close", f.exists());
+        assertFalse(f.exists(), "Temp file should disappear at close");
     }
-
-    // /** Test that the FilenameParser gives the right things.
-    // * Checks bug #709 */
-    // public void testFilenameParser() {
-    // // See HeritrixLauncer.getCrawlID for what we define of the filename
-    // File arcFile1 =
-    // new File("26-8-20050619145044-00018-kb-prod-har-001.kb.dk.arc");
-    // FileUtils.FilenameParser parser1 = new
-    // FileUtils.FilenameParser(arcFile1);
-    // assertEquals("Should have right jobId", "26", parser1.getJobID());
-    // assertEquals("Should have right harvestId", "8", parser1.getHarvestID());
-    // assertEquals("Should have right timestamp",
-    // "20050619145044", parser1.getTimeStamp());
-    // assertEquals("Should have right serial#", "00018",
-    // parser1.getSerialNo());
-    //
-    // File arcFile2 =
-    // new File("26--20050619145044-00018-kb-prod-har-001.kb.dk.arc");
-    // try {
-    // new FileUtils.FilenameParser(arcFile2);
-    // fail("Should throw UnknownID");
-    // } catch (UnknownID e) {
-    // // expected
-    // }
-    // }
 
     /**
      * Tests that the new makeValidFile method behaves as designed. It must either return a valid file, or throw an
@@ -306,7 +265,7 @@ public class FileUtilsTester {
     public void testMakeValidFileFromExistingMakeAnInvalidFileFromNonExisting() {
         try {
             FileUtils.makeValidFileFromExisting(NO_SUCH_FILE.getAbsolutePath());
-            TestCase.fail("Expected an IOFailure exception from attaching to non-existing file.");
+            fail("Expected an IOFailure exception from attaching to non-existing file.");
         } catch (IOFailure e) {
             // This is intended behaviour
         }
@@ -321,11 +280,11 @@ public class FileUtilsTester {
         int prevCount = checkDir.list().length;
         String prefix = "myPrefix";
         File newDir = FileUtils.createUniqueTempDir(checkDir, prefix);
-        assertNotNull("Should return non-null", newDir);
-        assertTrue("Returned dir should exist", newDir.isDirectory());
-        assertEquals("Returned dir should be under checkDir", newDir.getParentFile().getCanonicalPath(),
-                checkDir.getCanonicalPath());
-        assertEquals("Exactly one more dir should have been made", prevCount + 1, checkDir.list().length);
+        assertNotNull(newDir, "Should return non-null");
+        assertTrue(newDir.isDirectory(), "Returned dir should exist");
+        assertEquals(newDir.getParentFile().getCanonicalPath(),
+                checkDir.getCanonicalPath(), "Returned dir should be under checkDir");
+        assertEquals(prevCount + 1, checkDir.list().length, "Exactly one more dir should have been made");
 
         // Error cases
         try {
@@ -356,20 +315,6 @@ public class FileUtilsTester {
             StringAsserts.assertStringContains("Should mention file", "foo", e.getMessage());
         }
 
-        /*
-         * "foo/bar" is not illegal in Java 8, which extracts the filename to use (here "bar").
-         */
-        // String[] prevFiles = checkDir.list();
-        // try {
-        // FileUtils.createUniqueTempDir(checkDir, "foo/bar");
-        // fail("Should not be able to make dir with illegal name");
-        // } catch (IOFailure e) {
-        // StringAsserts.assertStringContains("Should mention file",
-        // "foo/bar", e.getMessage());
-        // CollectionAsserts.assertIteratorEquals("Should not have changed dir contents",
-        // Arrays.asList(prevFiles).iterator(),
-        // Arrays.asList(checkDir.list()).iterator());
-        // }
     }
 
     @Test
@@ -388,23 +333,23 @@ public class FileUtilsTester {
             // expected
         }
 
-        assertEquals("Must get correct last line", TestInfo.LAST_LINE_TEXT,
-                FileUtils.readLastLine(TestInfo.FILE_WITH_NEWLINE_AT_END));
+        assertEquals(TestInfo.LAST_LINE_TEXT,
+                FileUtils.readLastLine(TestInfo.FILE_WITH_NEWLINE_AT_END), "Must get correct last line");
 
-        assertEquals("Must get correct last line", TestInfo.LAST_LINE_TEXT,
-                FileUtils.readLastLine(TestInfo.FILE_WITH_NEWLINE_AT_END));
+        assertEquals(TestInfo.LAST_LINE_TEXT,
+                FileUtils.readLastLine(TestInfo.FILE_WITH_NEWLINE_AT_END), "Must get correct last line");
 
-        assertEquals("Must get correct last line", TestInfo.LAST_LINE_TEXT,
-                FileUtils.readLastLine(TestInfo.FILE_WITH_ONE_LINE));
+        assertEquals(TestInfo.LAST_LINE_TEXT,
+                FileUtils.readLastLine(TestInfo.FILE_WITH_ONE_LINE), "Must get correct last line");
 
-        assertEquals("Must get correct last line", "", FileUtils.readLastLine(TestInfo.EMPTY_FILE));
+        assertEquals("", FileUtils.readLastLine(TestInfo.EMPTY_FILE), "Must get correct last line");
     }
 
     @Test
     public void testAppendToFile() {
         File testFile = new File(WORKING, "test");
         FileUtils.appendToFile(testFile);
-        assertEquals("Should have no lines in file, but existing file", 0, FileUtils.countLines(testFile));
+        assertEquals(0, FileUtils.countLines(testFile), "Should have no lines in file, but existing file");
         FileUtils.appendToFile(testFile, "A single line");
         CollectionAsserts.assertListEquals("Should have one line in file", FileUtils.readListFromFile(testFile),
                 "A single line");
@@ -416,34 +361,6 @@ public class FileUtilsTester {
                 "A single line", "Another line", "and then one", "A broken", "line");
     }
 
-    /**
-     * Unittest for testing that removing a file using FileUtils.remove(File) does not throw an exception, if it fails
-     * to do so.
-     */
-    @Test
-    @Ignore("Surefire: File should still exist.")
-    public void testRemoveFile() {
-        File testFile = new File(WORKING, "test");
-        FileUtils.appendToFile(testFile);
-        // change to read-only
-        boolean b = testFile.setReadOnly();
-        b = testFile.delete();
-        if (!b) {
-            fail("failed when trying to set file to readonly");
-        }
-        boolean removedReadonly = FileUtils.remove(testFile);
-        if (!testFile.exists()) {
-            fail("File should still exist.");
-        }
-        testFile.setWritable(true);
-        boolean removedWritable = FileUtils.remove(testFile);
-        if (removedReadonly) {
-            fail("File should have returned false when trying to remove readonly-file");
-        }
-        if (!removedWritable) {
-            fail("File should have returned true when trying to remove readonly-file");
-        }
-    }
 
     /**
      * Unittest that tests the method {@link FileUtils#formatFilename(String)}.
@@ -455,13 +372,13 @@ public class FileUtilsTester {
 
         final String previousFilenameOne = "royal library:+.txt";
         final String resultingFilenameOne = "royal_library__.txt";
-        assertEquals("Illegal characters should have replaced by underscores", resultingFilenameOne,
-                FileUtils.formatFilename(previousFilenameOne));
+        assertEquals( resultingFilenameOne,
+                FileUtils.formatFilename(previousFilenameOne),"Illegal characters should have replaced by underscores");
 
         final String previousFilenameTwo = "RoyalLibrary.txt";
         final String resultingFilenameTwo = "RoyalLibrary.txt";
-        assertEquals("Strings with no illegal characters should have been left untouched", resultingFilenameTwo,
-                FileUtils.formatFilename(previousFilenameTwo));
+        assertEquals(resultingFilenameTwo,
+                FileUtils.formatFilename(previousFilenameTwo), "Strings with no illegal characters should have been left untouched");
     }
 
     @Test
@@ -484,10 +401,10 @@ public class FileUtilsTester {
         File ExistingDir = new File("DirThatDoesExist");
         FileUtils.removeRecursively(ExistingDir);
         ExistingDir.mkdirs();
-        assertFalse("Should be false", FileUtils.hasFiles(ExistingDir));
+        assertFalse(FileUtils.hasFiles(ExistingDir), "Should be false");
         File fileInExistingDir = new File(ExistingDir, "newFile");
         FileUtils.writeBinaryFile(fileInExistingDir, "contents".getBytes());
-        assertTrue("Should now be true", FileUtils.hasFiles(ExistingDir));
+        assertTrue(FileUtils.hasFiles(ExistingDir), "Should now be true");
         FileUtils.removeRecursively(ExistingDir);
     }
 
@@ -498,21 +415,15 @@ public class FileUtilsTester {
     public void testGetHumanReadableFileSize() {
         // test on a directory with multiple files
         String outputOne = FileUtils.getHumanReadableFileSize(SMALL_COMPRESSED_INDEX_DIR);
-        // long indexdirtotalsize = 0;
-        // for (File f : SMALL_COMPRESSED_INDEX_DIR.listFiles()) {
-        // if (f.isFile()) {
-        // indexdirtotalsize = indexdirtotalsize + f.length();
-        // }
-        // }
-        // System.out.println("indextotalsize: " + indexdirtotalsize);
 
-        assertTrue("Wrong output, was " + outputOne, outputOne.equals("5.88 Kbytes"));
+
+        assertTrue(outputOne.equals("5.88 Kbytes"), "Wrong output, was " + outputOne);
 
         // test on a single files < 1 Kbyte and > 1 Kbyte
         String outputTwo = FileUtils.getHumanReadableFileSize(SMALL_FILE);
-        assertTrue("Wrong output, was " + outputTwo, outputTwo.equals(SMALL_FILE.length() + " bytes"));
+        assertTrue(outputTwo.equals(SMALL_FILE.length() + " bytes"), "Wrong output, was " + outputTwo);
 
         String outputThree = FileUtils.getHumanReadableFileSize(RATHER_BIG_FILE);
-        assertTrue("Wrong output, was " + outputThree, outputThree.equals("5.6 Kbytes"));
+        assertTrue(outputThree.equals("5.6 Kbytes"), "Wrong output, was " + outputThree);
     }
 }

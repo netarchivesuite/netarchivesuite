@@ -2,19 +2,19 @@
  * #%L
  * Netarchivesuite - common - test
  * %%
- * Copyright (C) 2005 - 2018 The Royal Danish Library, 
+ * Copyright (C) 2005 - 2018 The Royal Danish Library,
  *             the National Library of France and the Austrian National Library.
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 2.1 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-2.1.html>.
@@ -22,32 +22,17 @@
  */
 package dk.netarkivet.common.utils.cdx;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.io.BufferedReader;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.FileReader;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.io.OutputStream;
-import java.io.StringReader;
-import java.util.Arrays;
-
-import org.archive.io.arc.ARCRecord;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 import dk.netarkivet.common.utils.FileUtils;
 import dk.netarkivet.common.utils.batch.BatchLocalFiles;
-import junit.framework.TestCase;
+import org.archive.io.arc.ARCRecord;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.*;
+import java.util.Arrays;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 @SuppressWarnings({"unused", "serial"})
 public class ExtractCDXJobTester {
@@ -62,17 +47,51 @@ public class ExtractCDXJobTester {
     private int processed;
 
     /**
-     * @see TestCase#setUp()
+     * Helper method (no longer used).
+     *
+     * @param psWord
+     * @param psReplace
+     * @param psNewSeg
+     * @return
      */
-    @Before
+    public static String replace(String psWord, String psReplace, String psNewSeg) {
+        StringBuffer lsNewStr = new StringBuffer();
+        int liFound = 0;
+        int liLastPointer = 0;
+
+        do {
+
+            liFound = psWord.indexOf(psReplace, liLastPointer);
+
+            if (liFound < 0) {
+                lsNewStr.append(psWord.substring(liLastPointer, psWord.length()));
+            } else {
+
+                if (liFound > liLastPointer) {
+                    lsNewStr.append(psWord.substring(liLastPointer, liFound));
+                }
+
+                lsNewStr.append(psNewSeg);
+                liLastPointer = liFound + psReplace.length();
+            }
+
+        } while (liFound > -1);
+
+        return lsNewStr.toString();
+    }
+
+    /**
+     * @see setUp()
+     */
+    @BeforeEach
     public void setUp() throws Exception {
         processed = 0;
-        arcBlaf = new BatchLocalFiles(new File[] {TestInfo.ARC_FILE1, new File(TestInfo.ARC_DIR, "input-2.arc"),
+        arcBlaf = new BatchLocalFiles(new File[]{TestInfo.ARC_FILE1, new File(TestInfo.ARC_DIR, "input-2.arc"),
                 new File(TestInfo.ARC_DIR, "input-3.arc")});
         FileUtils.createDir(TestInfo.CDX_DIR);
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         FileUtils.removeRecursively(TestInfo.CDX_DIR);
     }
@@ -103,8 +122,8 @@ public class ExtractCDXJobTester {
         os.close();
         Exception[] es = job.getExceptionArray();
         printExceptions(es);
-        assertEquals("No exceptions should be thrown", 0, es.length);
-        assertEquals("The correct number of records should be processed", TestInfo.NUM_RECORDS, processed);
+        assertEquals(0, es.length, "No exceptions should be thrown");
+        assertEquals(TestInfo.NUM_RECORDS, processed, "The correct number of records should be processed");
     }
 
     /**
@@ -115,19 +134,19 @@ public class ExtractCDXJobTester {
     public void testDumpCDX() throws IOException {
         job = new ExtractCDXJob();
         OutputStream os = new ByteArrayOutputStream();
-        assertFalse("The to-be-generated file should not exist aforehand", TestInfo.CDX_FILE.exists());
+        assertFalse(TestInfo.CDX_FILE.exists(), "The to-be-generated file should not exist aforehand");
         os = new FileOutputStream(TestInfo.CDX_FILE);
         arcBlaf.run(job, os);
         Exception[] es = job.getExceptionArray();
         os.close();
         // TODO: Should test for length or content instead:
-        assertTrue("The generated file must exist", TestInfo.CDX_FILE.exists());
+        assertTrue(TestInfo.CDX_FILE.exists(), "The generated file must exist");
         String tpath = FileUtils.readFile(TestInfo.CORRECT_CDX_FILE);
         BufferedReader expectedReader = new BufferedReader(new StringReader(tpath));
         BufferedReader resultsReader = new BufferedReader(new FileReader(TestInfo.CDX_FILE));
         String s;
         while ((s = expectedReader.readLine()) != null) {
-            assertEquals("The contents of the file should be correct", s, resultsReader.readLine());
+            assertEquals( s, resultsReader.readLine(),"The contents of the file should be correct");
         }
         expectedReader.close();
         resultsReader.close();
@@ -139,13 +158,13 @@ public class ExtractCDXJobTester {
      */
     @Test
     public void testMain() throws IOException {
-        File[] arcFiles = new File[] {TestInfo.ARC_FILE1};
+        File[] arcFiles = new File[]{TestInfo.ARC_FILE1};
 
         ExtractCDXJob job = new ExtractCDXJob();
         BatchLocalFiles blaf = new BatchLocalFiles(arcFiles);
         blaf.run(job, new ByteArrayOutputStream());
 
-        assertEquals("No exceptions expected", 0, job.getExceptionArray().length);
+        assertEquals(0, job.getExceptionArray().length, "No exceptions expected");
     }
 
     /**
@@ -184,22 +203,7 @@ public class ExtractCDXJobTester {
                 // System.out.println(b1[i]);
             }
         }
-        assertTrue("Output from cdx jobs should be the same", Arrays.equals(baos1.toByteArray(), baos2.toByteArray()));
-    }
-
-    /**
-     * A class used in testing Serializability. For this test, we need a job that doesn't finish until asked twice
-     */
-    private static class StubbornJob extends ExtractCDXJob {
-        boolean askedBefore = false;
-
-        public void finish(OutputStream os) {
-            if (askedBefore) {
-                super.finish(os);
-            } else {
-                askedBefore = true;
-            }
-        }
+        assertTrue(Arrays.equals(baos1.toByteArray(), baos2.toByteArray()), "Output from cdx jobs should be the same");
     }
 
     /**
@@ -218,37 +222,18 @@ public class ExtractCDXJobTester {
     }
 
     /**
-     * Helper method (no longer used).
-     *
-     * @param psWord
-     * @param psReplace
-     * @param psNewSeg
-     * @return
+     * A class used in testing Serializability. For this test, we need a job that doesn't finish until asked twice
      */
-    public static String replace(String psWord, String psReplace, String psNewSeg) {
-        StringBuffer lsNewStr = new StringBuffer();
-        int liFound = 0;
-        int liLastPointer = 0;
+    private static class StubbornJob extends ExtractCDXJob {
+        boolean askedBefore = false;
 
-        do {
-
-            liFound = psWord.indexOf(psReplace, liLastPointer);
-
-            if (liFound < 0) {
-                lsNewStr.append(psWord.substring(liLastPointer, psWord.length()));
+        public void finish(OutputStream os) {
+            if (askedBefore) {
+                super.finish(os);
             } else {
-
-                if (liFound > liLastPointer) {
-                    lsNewStr.append(psWord.substring(liLastPointer, liFound));
-                }
-
-                lsNewStr.append(psNewSeg);
-                liLastPointer = liFound + psReplace.length();
+                askedBefore = true;
             }
-
-        } while (liFound > -1);
-
-        return lsNewStr.toString();
+        }
     }
 
 }
