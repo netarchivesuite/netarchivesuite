@@ -319,9 +319,15 @@ td {
     text-align: left;
 }
 
+/* Right-aligned cells for numbers (replaces the obsolete align="right") */
+td.numeric, th.numeric, .selection_table th.numeric {
+    text-align: right;
+}
+
 #main_table > tbody > tr > td {
     border: 0;
     padding: 20px;
+    vertical-align: top;
 }
 
 #main_table > tbody > tr > td:last-child {

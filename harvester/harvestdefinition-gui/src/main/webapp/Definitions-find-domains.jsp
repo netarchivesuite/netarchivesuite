@@ -79,7 +79,7 @@ The search-system are now able to search in different fields of the 'domain' tab
                 HTMLUtils.generateHeader(pageContext, "navigateWithTwoParams.js");
                 %><h3 class="page_heading">
                 <fmt:message key="searching.for.0.gave.1.hits">
-                    <fmt:param value="<%=searchQuery%>"/>
+                    <fmt:param value="<%=HTMLUtils.htmlEscape(searchQuery)%>"/>
                     <fmt:param value="<%=matchingDomains.size()%>"/>
                 </fmt:message>
                 </h3>

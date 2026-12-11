@@ -116,7 +116,7 @@ displayed, if no domains are found a message is shown.
 <%
   if (helper.getNumberOfResults() == 0) { // No history
 %><p><fmt:message key="domain.0.was.never.harvested">
-  <fmt:param value="<%=domainName%>"/>
+  <fmt:param value="<%=HTMLUtils.htmlEscape(domainName)%>"/>
 </fmt:message></p><%
 } else {
 %>

@@ -153,12 +153,12 @@ This page displays details about a running job.
 
     <tr>
         <!-- Charts -->
-        <td valign="top">
+        <td style="vertical-align: top;">
         <img src="<%= HarvestMonitor.getChartFilePath(jobID) %>" alt="history_<%=jobID %>">
         </td>
 
         <!-- History table -->
-        <td width="55%" valign="top">
+        <td style="width: 55%; vertical-align: top;">
            <table>
                <tr>
                    <th><fmt:message key="running.job.details.table.date"/></th>
@@ -174,9 +174,9 @@ This page displays details about a running job.
                <tr class="<%= HTMLUtils.getRowClass(i) %>">
                    <td><%= StringUtils.formatDate(sji.getTimestamp().getTime(), "MM/dd HH:mm") %></td>
                    <td><%= StringUtils.formatDuration(sji.getElapsedSeconds()) %></td>
-                   <td align="right"><%= StringUtils.formatPercentage(sji.getProgress()) %></td>
-                   <td align="right"><%= sji.getQueuedFilesCount() %></td>
-                   <td align="right"><%=HTMLUtils.bytesToGB(sji.getTotalBytesWritten(),2)%></td>
+                   <td class="numeric"><%= StringUtils.formatPercentage(sji.getProgress()) %></td>
+                   <td class="numeric"><%= sji.getQueuedFilesCount() %></td>
+                   <td class="numeric"><%=HTMLUtils.bytesToGB(sji.getTotalBytesWritten(),2)%></td>
                </tr>
                <%
                    }
@@ -198,7 +198,7 @@ This page displays details about a running job.
 %>
 
     <tr>
-	    <th width="15%" colspan="2">
+	    <th colspan="2" style="width: 15%;">
 	        <a id="frontierReport" name="frontierReport">&nbsp;</a> <!-- Anchor  -->
 	        <fmt:message key="running.job.details.frontier.title.TopTotalEnqueuesFilter">
 	            <fmt:param>
@@ -209,7 +209,7 @@ This page displays details about a running job.
 	    </th>
     </tr>
     <tr>
-    	<td width="15%"  colspan="2">
+    	<td  colspan="2" style="width: 15%;">
     		<fmt:message key="running.job.details.frontier.view"/>&nbsp;
     		 <% if (frontierReportMode == 0 ) { %>
                	<fmt:message key="running.job.details.frontier.link.all"/>,&nbsp;
@@ -254,14 +254,14 @@ This page displays details about a running job.
 	                	if (frontierReportMode == 0 ) { %>
 	                		<tr>
 	                			<td><%= l.getDomainName()%></td>
-				                <td align="right">
+				                <td class="numeric">
 				                    <fmt:formatNumber type="number" value="<%= l.getTotalEnqueues() %>"/></td>
-				                <td align="right">
+				                <td class="numeric">
 				                    <fmt:formatNumber type="number" value="<%= l.getCurrentSize() %>"/></td>
-				                <td align="right">
+				                <td class="numeric">
 				                    <fmt:formatNumber type="number" value="<%= l.getTotalSpend()%>"/>
 				                </td>
-				                <td align="right">
+				                <td class="numeric">
 				                    <fmt:formatNumber type="number" value="<%= l.getTotalBudget()%>"/>
 				                </td>
 				                <td><a href="<%= l.getLastQueuedUri() %>" target="_blank">
@@ -271,14 +271,14 @@ This page displays details about a running job.
 	                		if ( frontierReportMode == 1  && cleanDomain.length > 0 && seedListAsString.contains(cleanDomain[0])) {%>
 	                		<tr>
 	                			<td><%= l.getDomainName()%></td>
-				                <td align="right">
+				                <td class="numeric">
 				                    <fmt:formatNumber type="number" value="<%= l.getTotalEnqueues() %>"/></td>
-				                <td align="right">
+				                <td class="numeric">
 				                    <fmt:formatNumber type="number" value="<%= l.getCurrentSize() %>"/></td>
-				                <td align="right">
+				                <td class="numeric">
 				                    <fmt:formatNumber type="number" value="<%= l.getTotalSpend()%>"/>
 				                </td>
-				                <td align="right">
+				                <td class="numeric">
 				                    <fmt:formatNumber type="number" value="<%= l.getTotalBudget()%>"/>
 				                </td>
 				                <td><a href="<%= l.getLastQueuedUri() %>" target="_blank">
@@ -287,14 +287,14 @@ This page displays details about a running job.
 	                	<%	} else if ( frontierReportMode == 2 && cleanDomain.length > 0 && !seedListAsString.contains(cleanDomain[0])) {%>
 	                		<tr>
 	                			<td><%= l.getDomainName()%></td>
-				                <td align="right">
+				                <td class="numeric">
 				                    <fmt:formatNumber type="number" value="<%= l.getTotalEnqueues() %>"/></td>
-				                <td align="right">
+				                <td class="numeric">
 				                    <fmt:formatNumber type="number" value="<%= l.getCurrentSize() %>"/></td>
-				                <td align="right">
+				                <td class="numeric">
 				                    <fmt:formatNumber type="number" value="<%= l.getTotalSpend()%>"/>
 				                </td>
-				                <td align="right">
+				                <td class="numeric">
 				                    <fmt:formatNumber type="number" value="<%= l.getTotalBudget()%>"/>
 				                </td>
 				                <td><a href="<%= l.getLastQueuedUri() %>" target="_blank">

@@ -81,7 +81,7 @@ function submitForm(formId) {
 <table id ="main_table">
 <tr>
 <placeholder id="menu" />
-<td valign = "top" >
+<td>
 <placeholder id="languages" />
 
 <h3 class="page_heading"><placeholder id="heading" /></h3>

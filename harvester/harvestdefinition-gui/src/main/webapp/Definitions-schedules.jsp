@@ -52,7 +52,7 @@ if (!isch.iterator().hasNext()) { %>
    <p>
 <% } else { %>
 
-<table class="selection_table" cols="2">
+<table class="selection_table">
 <th colspan="3"><fmt:message key="prompt;harvestdefinition.schedules.existing"/></th>
 
 <%
@@ -61,7 +61,7 @@ if (!isch.iterator().hasNext()) { %>
 %>
         <tr class="<%= HTMLUtils.getRowClass(rowcount++) %>">
             <td><%= HTMLUtils.escapeHtmlValues(sch.getName()) %></td>
-            <td width="15%">
+            <td style="width: 15%;">
                 <a href="Definitions-edit-schedule.jsp?<%=
                 dk.netarkivet.harvester.webinterface.Constants.DOMAIN_PARAM%>=<%=
                  HTMLUtils.escapeHtmlValues(HTMLUtils.encode(sch.getName())) %>">

@@ -147,7 +147,7 @@ Display all the form information for this domain
 
 <%-- table for selecting/editing configurations --%>
 <div class="edit_box">
-<table cellspacing="2" class="selection_table">
+<table class="selection_table">
 <th colspan="2">
     <fmt:message key="harvestdefinition.config.edit.editConfig"/>
 </th>

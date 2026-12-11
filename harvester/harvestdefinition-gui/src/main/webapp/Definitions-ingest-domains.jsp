@@ -121,7 +121,7 @@ the progress of the ingestion.
     if (ingestThread.getException() != null) {
         %>
         <fmt:message key="errormsg;error.while.ingesting.0">
-            <fmt:param value="<%=ingestThread.getException().getMessage()%>"/>
+            <fmt:param value="<%=HTMLUtils.htmlEscape(ingestThread.getException().getMessage())%>"/>
         </fmt:message>
         <%
     }

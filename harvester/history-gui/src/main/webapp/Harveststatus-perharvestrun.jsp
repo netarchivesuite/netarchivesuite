@@ -150,9 +150,9 @@ function resetPagination() {
 <%--Make line with comboboxes with job status and order to be shown. --%>
 <form method="get" name="filtersForm" action="Harveststatus-perharvestrun.jsp">
 <input type="hidden" name="<%=Constants.HARVEST_ID_PARAM%>"
-       value="<%=request.getParameter(Constants.HARVEST_ID_PARAM)%>">
+       value="<%=harvestID%>">
 <input type="hidden" name="<%=Constants.HARVEST_NUM_PARAM%>"
-       value="<%=request.getParameter(Constants.HARVEST_NUM_PARAM)%>">
+       value="<%=harvestNum%>">
 <input type="hidden" 
        name="<%=HarvestStatusQuery.UI_FIELD.START_PAGE_INDEX%>"
        value="<%=query.getStartPageIndex()%>">

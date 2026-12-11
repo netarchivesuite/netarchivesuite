@@ -238,7 +238,7 @@ public class HTMLUtils {
         generateNavigationTree(sb, (HttpServletRequest) context.getRequest(), url, "", locale);
         out.print(sb.toString());
         // The right column contains the active form content for this page
-        out.print("<td valign = \"top\" >\n");
+        out.print("<td>\n");
         // Language links
         generateLanguageLinks(out);
         log.debug("Loaded URL '" + url + "' with title '" + title + "'");
@@ -274,7 +274,7 @@ public class HTMLUtils {
         generateNavigationTree(sb, (HttpServletRequest) context.getRequest(), url, "", locale);
         out.print(sb.toString());
         // The right column contains the active form content for this page
-        out.print("<td valign = \"top\" >\n");
+        out.print("<td>\n");
         // Language links
         generateLanguageLinks(out);
         log.debug("Loaded URL '" + url + "' with title '" + title + "'");
@@ -325,7 +325,7 @@ public class HTMLUtils {
      */
     public static void generateNavigationTree(StringBuilder sb, HttpServletRequest req, String url, String subMenu, Locale locale) throws IOException {
         String s = I18N.getString(locale, "sidebar.title.menu");
-        sb.append("<td valign=\"top\" id=\"menu\">\n");
+        sb.append("<td id=\"menu\">\n");
         // The list of menu items is presented as a 1-column table
         sb.append("<table id=\"menu_table\">\n");
         sb.append("<tr><td><a class=\"sidebarHeader\" href=\"index.jsp\"><img src=\"");

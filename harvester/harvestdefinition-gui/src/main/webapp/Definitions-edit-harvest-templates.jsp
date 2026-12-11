@@ -129,10 +129,10 @@ no parameters.
             rowNumber++;
     %>
     <tr class="<%=rowClass%>">
-        <td><%=templateWithActivity.name%></td>
+        <td><%=HTMLUtils.htmlEscape(templateWithActivity.name)%></td>
         <td>
             <form method="post" action="Definitions-download-harvest-template.jsp">
-                <input name="order_xml_to_download" value="<%=templateWithActivity.name%>" type="hidden">
+                <input name="order_xml_to_download" value="<%=HTMLUtils.htmlEscape(templateWithActivity.name)%>" type="hidden">
                 <select name="requestedContentType">
                     <%
                         String[] contentTypes = { "text/plain", "text/xml",
@@ -152,13 +152,13 @@ no parameters.
                         }
                     %>
                 </select>
-                <input type="submit" name="download" value=<fmt:message key="harvestdefinition.templates.retrieve"/>>
+                <input type="submit" name="download" value="<fmt:message key="harvestdefinition.templates.retrieve"/>">
             </form>
         </td>
         <td>
             <form method="post" action="Definitions-upload-harvest-template.jsp"
                   enctype="multipart/form-data">
-                <input name="order_xml_to_replace" value="<%=templateWithActivity.name%>" type="hidden">
+                <input name="order_xml_to_replace" value="<%=HTMLUtils.htmlEscape(templateWithActivity.name)%>" type="hidden">
                 <input type="file" name="upload_file" size="<%=Constants.UPLOAD_FILE_FIELD_WIDTH%>">
                 <input type="submit" name="upload"
                        value="<fmt:message key="harvestdefinition.templates.upload.replace"/>">
@@ -182,17 +182,17 @@ no parameters.
                 }
             %>
             <form
-                    id="<%=formId%>"
+                    id="<%=HTMLUtils.htmlEscape(formId)%>"
                     action="Definitions-edit-harvest-templates.jsp"
                     method="post"
                     ><input
                     type="hidden"
                     name="flipactive"
-                    value="<%=templateWithActivity.name%>">
+                    value="<%=HTMLUtils.htmlEscape(templateWithActivity.name)%>">
                 <%
                     if (!isDefaultOrder) {
                 %>
-                <a href="" onclick="document.getElementById('<%=formId%>').submit(); return false;"><%=linkText%></a>
+                <a href="" onclick="this.closest('form').submit(); return false;"><%=linkText%></a>
                 <%
                     } else {
                 %>

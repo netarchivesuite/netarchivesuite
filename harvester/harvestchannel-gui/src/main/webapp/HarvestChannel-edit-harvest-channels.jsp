@@ -69,7 +69,7 @@ Additionally it allows the user to map harvests to channels.
 
 <h3 class="page_heading"><fmt:message key="edit.harvest.channels.channel.list"/></h3>
 
-<table class="selection_table" cols="3">
+<table class="selection_table">
     <tr>
         <th><fmt:message key="harvest.channel.name"/></th>
         <th><fmt:message key="harvest.type"/></th>
@@ -121,7 +121,7 @@ Additionally it allows the user to map harvests to channels.
                  id="<%=HarvestChannelAction.ACTION%>" 
                  name="<%=HarvestChannelAction.ACTION%>" 
                  value="<%=HarvestChannelAction.ActionType.createHarvestChannel.name()%>">
-          <table border="0">
+          <table>
             <tr>
                 <td><fmt:message key="harvest.channel.name"/></td>
                 <td><input id="<%=HarvestChannelAction.CHANNEL_NAME%>" name="<%=HarvestChannelAction.CHANNEL_NAME%>" value=""></td>

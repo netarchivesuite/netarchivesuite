@@ -345,11 +345,11 @@ if (hdd != null) {
 </fmt:message>
 <br>
 <br>
-<table class="selection_table" width="100%">
+<table class="selection_table" style="width: 100%;">
     <tr>
-        <th width="45%"><fmt:message key="domain"/></th>
-        <th width="35%"><fmt:message key="choose.configuration"/></th>
-        <th width="10%">
+        <th style="width: 45%;"><fmt:message key="domain"/></th>
+        <th style="width: 35%;"><fmt:message key="choose.configuration"/></th>
+        <th style="width: 10%;">
         	<fmt:message key="remove.from.list"/>
         	<%
 			    if (sparseDomainConfigurations.size() > 0) {
@@ -385,12 +385,12 @@ if (hdd != null) {
                         + HTMLUtils.encode(domainName);
     %>
     <tr class="<%= HTMLUtils.getRowClass(rowcount++) %>">
-        <td width="45%">
+        <td style="width: 45%;">
             <a href="<%= HTMLUtils.escapeHtmlValues(link) %>">
                 <%= HTMLUtils.escapeHtmlValues(domainName) %>
             </a>
         </td>
-        <td width="35%">
+        <td style="width: 35%;">
             <select name="<%= Constants.DOMAIN_IDENTIFIER
             + HTMLUtils.escapeHtmlValues(domainName) %>" style="width: 100%">
                 <%
@@ -407,7 +407,7 @@ if (hdd != null) {
                 %>
             </select>
         </td>
-        <td width="10%">
+        <td style="width: 10%;">
             <% // Need to pass both domain name and configuration name.
                // Since domains cannot contain ":", we use that for seperator.
                 String deleteValue =

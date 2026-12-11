@@ -134,7 +134,7 @@ This page displays a list of running jobs.
             <input type="text"
                    name="<%=FindRunningJobQuery.UI_FIELD.DOMAIN_NAME.name()%>"
                    size="30"
-                   value="<%=searchedDomainValue%>">
+                   value="<%=HTMLUtils.htmlEscape(searchedDomainValue)%>">
         </fmt:param>
     </fmt:message>
 
@@ -412,26 +412,26 @@ This page displays a list of running jobs.
             &nbsp;
             <a href="<%=info.getHostUrl()%>" target="_blank"><%=info.getHostName()%></a>
         </td>
-        <td align="right"><%=StringUtils.formatPercentage(info.getProgress())%></td>
-        <td align="right"><%=info.getElapsedTime()%></td>
-        <td align="right"><%=HTMLUtils.bytesToGB(info.getTotalBytesWritten(),2)%></td>
-        <td align="right"><fmt:formatNumber type="number" value="<%=info.getQueuedFilesCount()%>"/></td>
-        <td align="right"><fmt:formatNumber type="number" value="<%=info.getTotalQueuesCount()%>"/></td>
-        <td align="right"><fmt:formatNumber type="number" value="<%=info.getActiveQueuesCount()%>"/></td>
-        <td align="right"><fmt:formatNumber type="number" value="<%=info.getInactiveQueuesCount()%>"/></td>
-        <td align="right"><fmt:formatNumber type="number" value="<%=info.getExhaustedQueuesCount()%>"/></td>
-        <td align="right">
+        <td class="numeric"><%=StringUtils.formatPercentage(info.getProgress())%></td>
+        <td class="numeric"><%=info.getElapsedTime()%></td>
+        <td class="numeric"><%=HTMLUtils.bytesToGB(info.getTotalBytesWritten(),2)%></td>
+        <td class="numeric"><fmt:formatNumber type="number" value="<%=info.getQueuedFilesCount()%>"/></td>
+        <td class="numeric"><fmt:formatNumber type="number" value="<%=info.getTotalQueuesCount()%>"/></td>
+        <td class="numeric"><fmt:formatNumber type="number" value="<%=info.getActiveQueuesCount()%>"/></td>
+        <td class="numeric"><fmt:formatNumber type="number" value="<%=info.getInactiveQueuesCount()%>"/></td>
+        <td class="numeric"><fmt:formatNumber type="number" value="<%=info.getExhaustedQueuesCount()%>"/></td>
+        <td class="numeric">
             <%= StringUtils.formatNumber(info.getCurrentProcessedDocsPerSec(), locale)
                     + " (" + StringUtils.formatNumber(info.getProcessedDocsPerSec(), locale)
                     + ")" %>
         </td>
-        <td align="right">
+        <td class="numeric">
             <%= StringUtils.formatNumber(info.getCurrentProcessedKBPerSec(), locale)
                     + " (" + StringUtils.formatNumber(info.getProcessedKBPerSec(), locale)
                     + ")" %>
         </td>
-        <td align="right"><fmt:formatNumber type="number" value="<%=info.getActiveToeCount()%>"/></td>
-        <td align="right"><fmt:formatNumber type="number" value="<%=info.getAlertsCount()%>"/></td>
+        <td class="numeric"><fmt:formatNumber type="number" value="<%=info.getActiveToeCount()%>"/></td>
+        <td class="numeric"><fmt:formatNumber type="number" value="<%=info.getAlertsCount()%>"/></td>
     </tr>
     <%
             }
