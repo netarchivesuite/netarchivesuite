@@ -54,7 +54,7 @@ resubmit - jobID of a job to resubmit.
 
 <fmt:setLocale value="<%=HTMLUtils.getLocale(request)%>" scope="page"/>
 <fmt:setBundle scope="page" basename="<%=dk.netarkivet.harvester.Constants.TRANSLATIONS_BUNDLE%>"/>
-<script language="javascript" type="text/javascript">
+<script>
     /**
      * an XMLHttpRequest (or equivalent object for IE) which can be used to send
      * asynchronous requests.
@@ -159,7 +159,7 @@ resubmit - jobID of a job to resubmit.
 <jsp:include page="calendar.jsp" flush="true"/>
 
 
-<script type="text/javascript">
+<script>
 
 // Resets the search form to default values.
 function resetForm() {
@@ -226,7 +226,7 @@ function resetPagination() {
 <input name="<%=HarvestStatusQuery.UI_FIELD.HARVEST_NAME%>"
        id="<%=HarvestStatusQuery.UI_FIELD.HARVEST_NAME%>" 
        style="width:200px;"
-       value="<%=query.getHarvestName()%>"/>
+       value="<%=query.getHarvestName()%>">
 </fmt:param>
 <fmt:message key="status.job.or" var="orString"/>
 <fmt:param>
@@ -234,14 +234,14 @@ function resetPagination() {
        id="<%=HarvestStatusQuery.UI_FIELD.JOB_ID_RANGE%>" 
        style="width:200px;"
        placeholder="1 ${orString} 1-10 ${orString} 1,2,3"
-       value="<%=query.getJobIdRange()%>"/>
+       value="<%=query.getJobIdRange()%>">
 </fmt:param>
 <fmt:param>
 <input name="<%=HarvestStatusQuery.UI_FIELD.START_DATE%>"
        id="<%=HarvestStatusQuery.UI_FIELD.START_DATE%>" 
        size="10"
-       value="<%=query.getStartDateAsString()%>"/>
-<script type="text/javascript">
+       value="<%=query.getStartDateAsString()%>">
+<script>
 setupCalendar("<%=HarvestStatusQuery.UI_FIELD.START_DATE%>", "<%=HarvestStatusQuery.CALENDAR_UI_DATE_FORMAT%>");
 </script>
 </fmt:param>
@@ -249,14 +249,14 @@ setupCalendar("<%=HarvestStatusQuery.UI_FIELD.START_DATE%>", "<%=HarvestStatusQu
 <input name="<%=HarvestStatusQuery.UI_FIELD.END_DATE%>"
        id="<%=HarvestStatusQuery.UI_FIELD.END_DATE%>"
        size="10"
-       value="<%=query.getEndDateAsString()%>"/>
-<script type="text/javascript">
+       value="<%=query.getEndDateAsString()%>">
+<script>
 setupCalendar("<%=HarvestStatusQuery.UI_FIELD.END_DATE%>", "<%=HarvestStatusQuery.CALENDAR_UI_DATE_FORMAT%>");
 </script>
 </fmt:param>
 
 </fmt:message>
-<br/>
+<br>
 <fmt:message key="status.job.filters.group2">
 <fmt:param>
 <select name="<%=HarvestStatusQuery.UI_FIELD.JOB_ID_ORDER%>" size="1">
@@ -284,17 +284,17 @@ setupCalendar("<%=HarvestStatusQuery.UI_FIELD.END_DATE%>", "<%=HarvestStatusQuer
     <input type="text" 
            name="<%=HarvestStatusQuery.UI_FIELD.PAGE_SIZE%>" 
            size="5"
-           value="<%=pageSizeStr%>"/>
+           value="<%=pageSizeStr%>">
 </fmt:param>
 </fmt:message>
 
 <input type="hidden" 
        name="<%=HarvestStatusQuery.UI_FIELD.START_PAGE_INDEX%>"
-       value="<%=query.getStartPageIndex()%>"/>
+       value="<%=query.getStartPageIndex()%>">
    
 <input type="submit" name="upload" 
        onclick="resetPagination();"
-       value="<fmt:message key="status.sort.order.job.show"/>"/>
+       value="<fmt:message key="status.sort.order.job.show"/>">
 
 <a href="javascript:resetForm();">
     <fmt:message key="status.sort.order.job.reset"/>
@@ -395,7 +395,7 @@ if (jobStatusList.isEmpty()) {
   if (generateResubmitForm) {
 %>
 
-<script type="text/javascript">
+<script>
 
 function resubmitToggleSelection() {
     var allChecked = document.getElementById("resubmitJobsForm").resubmit_all.checked;
@@ -445,7 +445,7 @@ function resubmitSelectedJobs() {
     <input type="hidden"
         name="<%=HarvestStatusQuery.UI_FIELD.RESUBMIT_JOB_IDS.name()%>"
         id="<%=HarvestStatusQuery.UI_FIELD.RESUBMIT_JOB_IDS.name()%>"
-        value=""/>
+        value="">
 
 <% } %>
 
@@ -461,7 +461,7 @@ function resubmitSelectedJobs() {
         <th><fmt:message key="table.job.uploaderror"/></th>
         <th><fmt:message key="table.job.number.of.domainconfigurations"/></th>
         <% if (generateResubmitForm) { %>
-            <th><input type="checkbox" name="resubmit_all" onclick="resubmitToggleSelection()"/></th></tr>
+            <th><input type="checkbox" name="resubmit_all" onclick="resubmitToggleSelection()"></th></tr>
         <% } %>
     <%
         int rowcount = 0;
@@ -486,7 +486,7 @@ function resubmitSelectedJobs() {
     		// NetarchiveSuite this information is not available. 
     		if (js.getStatus().equals(JobStatus.RESUBMITTED)
     			&& js.getResubmittedAsJob() != null) { 
-    	 		jobStatusTdContents += "<br/>(<a href=\"" + detailsPage + "?" 
+    	 		jobStatusTdContents += "<br>(<a href=\"" + detailsPage + "?" 
     	 			+ Constants.JOB_PARAM + "=" + js.getResubmittedAsJob() + "\">"
     	 			+ "Job " + js.getResubmittedAsJob() + "</a>" + ")";
     		}
@@ -543,7 +543,7 @@ function resubmitSelectedJobs() {
 
                 <% if (generateResubmitForm) { %>
                 <td>
-                    <input type="checkbox" name="resubmit_<%=js.getJobID()%>" id="resubmit_<%=js.getJobID()%>" <%= JobStatus.FAILED.equals(js.getStatus()) ? "" : "disabled" %> />                
+                    <input type="checkbox" name="resubmit_<%=js.getJobID()%>" id="resubmit_<%=js.getJobID()%>" <%= JobStatus.FAILED.equals(js.getStatus()) ? "" : "disabled" %>>                
                 </td>
                 <% } %>
                 
@@ -557,12 +557,12 @@ function resubmitSelectedJobs() {
 
   if (generateResubmitForm) {
 %>
-	  <br/>
-	  <br/>	  
+	  <br>
+	  <br>	  
 
 	  <input type="button" name="go"
 	         value="<fmt:message key="resubmit.jobs.submit"/>"
-	         onclick="resubmitSelectedJobs()"/>
+	         onclick="resubmitSelectedJobs()">
 
 	  </form>
 <%

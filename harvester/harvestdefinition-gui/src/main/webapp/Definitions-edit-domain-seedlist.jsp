@@ -95,14 +95,14 @@ Parameters:
 Display all the form information for this domain
 --%>
 <form method="post" action="./Definitions-edit-domain-seedlist.jsp">
-    <input type="hidden" name="<%= Constants.UPDATE_PARAM %>" value="1"/>
+    <input type="hidden" name="<%= Constants.UPDATE_PARAM %>" value="1">
 
     <h3 class="page_heading"><%= HTMLUtils.escapeHtmlValues(domainName) %>
     </h3>
     <input type="hidden" name="<%= Constants.EDITION_PARAM%>"
-           value="<%=domain.getEdition()%>"/>
+           value="<%=domain.getEdition()%>">
     <input type="hidden" name="<%= Constants.DOMAIN_PARAM %>"
-          value="<%=HTMLUtils.escapeHtmlValues(domainName)%>"/>
+          value="<%=HTMLUtils.escapeHtmlValues(domainName)%>">
 
     <div id="SeedLists">
         <div class="edit_box">
@@ -117,7 +117,7 @@ Display all the form information for this domain
                         }
                     %>
                 <td><span id="focusElement">
-                    <input size="25" name="<%= Constants.SEEDLIST_NAME_PARAM %>" <%=listname%>/>
+                    <input size="25" name="<%= Constants.SEEDLIST_NAME_PARAM %>" <%=listname%>>
                 </span></td></tr>
                 <tr>
                     <td><fmt:message key="prompt;harvestdefinition.seedlist.edit.seeds"/></td>
@@ -135,8 +135,8 @@ Display all the form information for this domain
             </table>
         </div>
     </div>
-    <br/>
-    <input type="submit" value="<fmt:message key="save"/>"/>
+    <br>
+    <input type="submit" value="<fmt:message key="save"/>">
 </form>
 <%
     HTMLUtils.generateFooter(out);

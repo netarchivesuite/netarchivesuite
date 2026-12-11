@@ -117,7 +117,7 @@ public class H3ReportResource implements ResourceAbstract {
                     sb.append("</a>");
                 }
                 if (reportStr != null && reportStr.length() > 0) {
-                    sb.append("<br />\n");
+                    sb.append("<br>\n");
                     sb.append("<h5>");
                     sb.append(reportStr);
                     sb.append("</h5>");
@@ -141,7 +141,7 @@ public class H3ReportResource implements ResourceAbstract {
         StringBuilder menuSb = masterTplBuilder.buildMenu(new StringBuilder(), req, locale, h3Job);
 
         masterTplBuilder.insertContent("Job "+ jobId + " Reports", menuSb.toString(), httpLocale.generateLanguageLinks(), "Job " + jobId + " Reports", sb.toString(),
-        		"<meta http-equiv=\"refresh\" content=\""+Settings.get(HarvesterSettings.HARVEST_MONITOR_REFRESH_INTERVAL)+"\"/>\n").write(out);
+        		"<meta http-equiv=\"refresh\" content=\""+Settings.get(HarvesterSettings.HARVEST_MONITOR_REFRESH_INTERVAL)+"\">\n").write(out);
 
         out.flush();
         out.close();

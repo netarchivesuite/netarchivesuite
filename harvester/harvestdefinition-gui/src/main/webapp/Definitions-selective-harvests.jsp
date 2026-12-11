@@ -175,8 +175,7 @@ inactive or vice-versa.
                     ><input
                     type="hidden"
                     name="<%=Constants.FLIPACTIVE_PARAM%>"
-                    value="<%=HTMLUtils.escapeHtmlValues(sph.getName())%>"
-                    /><%=flipactiveLink%>
+                    value="<%=HTMLUtils.escapeHtmlValues(sph.getName())%>"><%=flipactiveLink%>
             </form>
         </td>
         <td width="<%=COMMANDWIDTH%>">

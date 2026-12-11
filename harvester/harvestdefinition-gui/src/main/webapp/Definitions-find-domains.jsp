@@ -174,7 +174,7 @@ The search-system are now able to search in different fields of the 'domain' tab
                 </p>
 
                 <form method="post" name="filtersForm" action="Definitions-find-domains.jsp">
-                    <input type="hidden" name="START_PAGE_INDEX" value="<%=startPagePost%>"/>
+                    <input type="hidden" name="START_PAGE_INDEX" value="<%=startPagePost%>">
                 </form>
 
 
@@ -241,7 +241,7 @@ The search-system are now able to search in different fields of the 'domain' tab
             <td><fmt:message key="prompt;enter.domain.query"/></td>
             <td><span id="focusElement">
                 <input name="<%=Constants.DOMAIN_QUERY_STRING_PARAM%>"
-                  size="<%=Constants.DOMAIN_NAME_FIELD_SIZE %>" value=""/>
+                  size="<%=Constants.DOMAIN_NAME_FIELD_SIZE %>" value="">
                 </span>
             </td>
             <td><fmt:message key="may.use.wildcards"/></td>
@@ -268,7 +268,7 @@ The search-system are now able to search in different fields of the 'domain' tab
                 <td>&nbsp;</td>
         </tr>
         <tr>
-            <td colspan="3"><input type="submit" value="<fmt:message key="search"/>"/></td>
+            <td colspan="3"><input type="submit" value="<fmt:message key="search"/>"></td>
         </tr>
     </table>
 </form>

@@ -166,13 +166,13 @@ public class BitpreserveFileState {
                     preserve.uploadMissingFiles(ba, filename);
                     res.append(HTMLUtils.escapeHtmlValues(I18N.getString(l, "file.0.has.been.restored.in.replica.on.1",
                             filename, ba.getName())));
-                    res.append("<br/>");
+                    res.append("<br>");
                 } catch (Exception e) {
                     res.append(I18N.getString(l, "errormsg;attempt.at.restoring.0.in.replica" + ".at.1.failed",
                             filename, ba));
-                    res.append("<br/>");
+                    res.append("<br>");
                     res.append(e.getMessage());
-                    res.append("<br/>");
+                    res.append("<br>");
                     log.warn("Could not restore file '" + filename + "' in bitarchive '" + ba + "'", e);
                 }
             }
@@ -264,28 +264,28 @@ public class BitpreserveFileState {
             // Action to fix admin.data checksum.
             preserve.changeStateForAdminData(filename);
             res.append(I18N.getString(l, "file.0.now.has.correct.checksum.in.admin.data", filename));
-            res.append("<br/>");
+            res.append("<br>");
         } else if (checksum != null || credentials != null) {
             // Action to replace a broken file with a correct file.
             // Both parameters must be given.
             if (checksum == null) { // param CHECKSUM_PARAM not set
                 res.append(I18N.getString(l, "errormsg;lack.checksum.for.corrupted.file.0", filename));
-                res.append("<br/>");
+                res.append("<br>");
             } else if (credentials == null) { // param CREDENTIALS_PARAM not set
                 res.append(I18N.getString(l, "errormsg;lacking.privileges.to.correct.in.replica"));
-                res.append("<br/>");
+                res.append("<br>");
             } else {
                 // Parameters are correct. Fix the file and report result.
                 try {
                     preserve.replaceChangedFile(bitarchive, filename, credentials, checksum);
                     res.append(I18N.getString(l, "file.0.has.been.replaced.in.1", filename, bitarchive));
-                    res.append("<br/>");
+                    res.append("<br>");
                 } catch (Exception e) {
                     res.append(I18N.getString(l, "errormsg;attempt.at.restoring.0.in.replica" + ".at.1.failed",
                             filename, bitarchive));
-                    res.append("<br/>");
+                    res.append("<br>");
                     res.append(e.getMessage());
-                    res.append("<br/>");
+                    res.append("<br>");
                     log.warn("Attempt at restoring '" + filename + "' in bitarchive on replica '" + bitarchive
                             + "' failed", e);
                 }
@@ -317,7 +317,7 @@ public class BitpreserveFileState {
         if (res.length() != 0) {
             res.append("\"");
         }
-        return ("<input type=\"checkbox\" name=\"" + command + "\"" + res.toString() + " />");
+        return ("<input type=\"checkbox\" name=\"" + command + "\"" + res.toString() + ">");
     }
 
     /**
@@ -343,12 +343,12 @@ public class BitpreserveFileState {
         //Header
         out.println(I18N.getString(locale, "filestatus.for") + "&nbsp;<b>"
                 + HTMLUtils.escapeHtmlValues(replicaName) + "</b>");
-        out.println("<br/>");
+        out.println("<br>");
 
         // Number of files, and number of files missing
         out.println(I18N.getString(locale, "number.of.files") + "&nbsp;<span id=\"" + numberId + "\">"
                 + HTMLUtils.localiseLong(activeBitPreservation.getNumberOfFiles(replica), locale)+ "</span>");
-        out.println("<br/>");
+        out.println("<br>");
         long numberOfMissingFiles = activeBitPreservation.getNumberOfMissingFiles(replica);
         out.println(I18N.getString(locale, "missing.files") + "&nbsp;<span id=\"" + missingId + "\">"
                 + HTMLUtils.localiseLong(numberOfMissingFiles, locale) + "</span>");
@@ -360,16 +360,16 @@ public class BitpreserveFileState {
             out.print(I18N.getString(locale, "show.missing.files"));
             out.print("</a>");
         }
-        out.println("<br/>");
+        out.println("<br>");
 
         out.println("<span id=\"" + updatedId + "\">" + I18N.getString(locale, "last.update.at.0", HTMLUtils.parseDate(activeBitPreservation.getDateForMissingFiles(replica))) + "</span>");
-        out.println("<br/>");
+        out.println("<br>");
 
         out.println("<a href=\"" + Constants.FILESTATUS_UPDATE_PAGE + "?" + Constants.UPDATE_TYPE_PARAM + "="
                 + Constants.FIND_MISSING_FILES_OPTION + "&amp;"
                 + (Constants.BITARCHIVE_NAME_PARAM + "=" + HTMLUtils.encodeAndEscapeHTML(replicaName)) + "\">"
                 + I18N.getString(locale, "update.filestatus.for.0", replica.getId()) + "</a>");
-        out.println("<br/><br/>");
+        out.println("<br><br>");
     }
 
     /**
@@ -390,7 +390,7 @@ public class BitpreserveFileState {
         // Header
         out.println(I18N.getString(locale, "checksum.status.for") + "&nbsp;<b>"
                 + HTMLUtils.escapeHtmlValues(replica.getName()) + "</b>");
-        out.println("<br/>");
+        out.println("<br>");
 
         // Number of changed files
         long numberOfChangedFiles = bitPreservation.getNumberOfChangedFiles(replica);
@@ -405,10 +405,10 @@ public class BitpreserveFileState {
             out.print(I18N.getString(locale, "show.files.with.error"));
             out.print("</a>");
         }
-        out.println("<br/>");
+        out.println("<br>");
 
         out.println(I18N.getString(locale, "last.update.at.0", HTMLUtils.parseDate(bitPreservation.getDateForChangedFiles(replica))));
-        out.println("<br/>");
+        out.println("<br>");
 
         // Link for running a new job
         out.println("<a href=\"" + Constants.FILESTATUS_UPDATE_PAGE + "?" + Constants.UPDATE_TYPE_PARAM + "="
@@ -417,7 +417,7 @@ public class BitpreserveFileState {
                 + I18N.getString(locale, "update.checksum.and.file.status.for.0", replica.getId()) + "</a>");
 
         // Separator
-        out.println("<br/><br/>");
+        out.println("<br><br>");
     }
 
     /**
@@ -518,7 +518,7 @@ public class BitpreserveFileState {
         // Print the javascript needed.
         ArgumentNotValid.checkNotNull(out, "JspWriter out");
         ArgumentNotValid.checkNotNull(locale, "Locale locale");
-        out.println("<script type=\"text/javascript\" language=\"javascript\""
+        out.println("<script"
                 + " src=\"toggleCheckboxes.js\"></script>");
         // Add checkbox to toggle multiple "fileinfo" checkboxes
         printMultipleToggler(out, Constants.GET_INFO_COMMAND, numberOfMissingCheckboxes, "change.infobox.for.0.files",
@@ -544,13 +544,13 @@ public class BitpreserveFileState {
     private static void printMultipleToggler(JspWriter out, String command, int numberOfCheckboxes, String label,
             Locale locale) throws IOException {
         out.print("<input type=\"checkbox\" id=\"toggle" + command + "\" onclick=\"toggleCheckboxes('" + command
-                + "')\"/>");
+                + "')\">");
         out.print(I18N.getString(
                 locale,
                 label,
                 "<input id=\"toggleAmount" + command + "\" value=\""
-                        + Math.min(numberOfCheckboxes, Constants.MAX_TOGGLE_AMOUNT) + "\" />"));
-        out.println("<br/> ");
+                        + Math.min(numberOfCheckboxes, Constants.MAX_TOGGLE_AMOUNT) + "\">"));
+        out.println("<br> ");
     }
 
     /**

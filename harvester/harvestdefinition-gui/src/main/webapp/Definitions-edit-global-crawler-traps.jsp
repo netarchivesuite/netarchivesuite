@@ -31,7 +31,7 @@ dk.netarkivet.harvester.webinterface.TrapAction, dk.netarkivet.harvester.webinte
         /><fmt:setBundle scope="page" basename="<%=dk.netarkivet.harvester.Constants.TRANSLATIONS_BUNDLE%>"/><%!
     private static final I18n I18N
             = new I18n(dk.netarkivet.harvester.Constants.TRANSLATIONS_BUNDLE);
-%><script type="text/javascript">
+%><script>
     function show_block(id) {
         document.getElementById(id).style.display="block";
     }

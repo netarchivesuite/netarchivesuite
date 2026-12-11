@@ -193,7 +193,7 @@ String searchParam = request.getParameter(Constants.HARVEST_PARAM);
 <form method="post" name="filtersForm" action="<%=scriptName%>">
 <input type="hidden"
        name="<%=Constants.START_PAGE_PARAMETER%>"
-       value="<%=startPage%>"/>
+       value="<%=startPage%>">
 </form>
 
 <table class="selection_table" cols="6">

@@ -136,18 +136,18 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
     <h3><fmt:message key="pagetitle;edit.extendedfield"/></h3>
     
     <form method="post" action="Definitions-edit-extendedfield.jsp">
-    <input name="<%= ExtendedFieldConstants.EXTF_ACTION %>" value="<%= ExtendedFieldConstants.EXTF_ACTION_SUBMIT %>" type="hidden"/>
+    <input name="<%= ExtendedFieldConstants.EXTF_ACTION %>" value="<%= ExtendedFieldConstants.EXTF_ACTION_SUBMIT %>" type="hidden">
     <%
     if (extf_id != null) {
         %>    
-        <input name="<%= ExtendedFieldConstants.EXTF_ID %>" value="<%= extf_id %>" type="hidden"/>
+        <input name="<%= ExtendedFieldConstants.EXTF_ID %>" value="<%= extf_id %>" type="hidden">
         <%
     }
     %>    
     <%
     if (extf_type_id != null) {
         %>    
-        <input name="<%= ExtendedFieldConstants.EXTF_TYPE_ID %>" value="<%= extf_type_id %>" type="hidden"/>
+        <input name="<%= ExtendedFieldConstants.EXTF_TYPE_ID %>" value="<%= extf_type_id %>" type="hidden">
         <%
     }
     %>    
@@ -156,7 +156,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 	    <tr>
 	        <td>*<fmt:message key="extendedfields.name"/>:</td>
 	        <td><span id="focusElement">
-	        <input name="<%= ExtendedFieldConstants.EXTF_NAME %>" size="50" type="text" value="<%=HTMLUtils.escapeHtmlValues(extField.getName())%>"/>
+	        <input name="<%= ExtendedFieldConstants.EXTF_NAME %>" size="50" type="text" value="<%=HTMLUtils.escapeHtmlValues(extField.getName())%>">
 	        </span></td>
 	    </tr>
     </table>
@@ -195,7 +195,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
                 <td><fmt:message key="extendedfields.maxlen"/>:</td>
                 <td><span id="focusElement">
                 
-                <input name="<%=ExtendedFieldConstants.EXTF_MAXLEN %>" size="10" type="text" maxlength="5" value="<%= HTMLUtils.escapeHtmlValues(String.valueOf(extField.getMaxlen()))%>" />
+                <input name="<%=ExtendedFieldConstants.EXTF_MAXLEN %>" size="10" type="text" maxlength="5" value="<%= HTMLUtils.escapeHtmlValues(String.valueOf(extField.getMaxlen()))%>">
                 </span></td>
             </tr>
         </table>
@@ -227,7 +227,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 	     <tr>
 	         <td><fmt:message key="extendedfields.defaultvalue"/>:</td>
 	         <td><span id="focusElement">
-	         <input name="<%=ExtendedFieldConstants.EXTF_DEFAULTVALUE_TEXTFIELD%>" size="50" type="text" maxlength="<%=ExtendedFieldConstants.MAXLEN_EXTF_DEFAULTVALUE %>" value="<%= HTMLUtils.escapeHtmlValues(extField.getDefaultValue()) %>"/>
+	         <input name="<%=ExtendedFieldConstants.EXTF_DEFAULTVALUE_TEXTFIELD%>" size="50" type="text" maxlength="<%=ExtendedFieldConstants.MAXLEN_EXTF_DEFAULTVALUE %>" value="<%= HTMLUtils.escapeHtmlValues(extField.getDefaultValue()) %>">
 	         </span></td>
 	     </tr>
 	    </table>
@@ -237,7 +237,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
          <tr>
              <td><fmt:message key="extendedfields.defaultvalue"/>:</td>
              <td><span id="focusElement">
-             <input name="<%=ExtendedFieldConstants.EXTF_DEFAULTVALUE_CHECKBOX%>" type="checkbox" value="<%= HTMLUtils.escapeHtmlValues(extField.getDefaultValue()) %>" <%= ExtendedFieldConstants.TRUE.equals(extField.getDefaultValue()) ? checked : "" %>/>
+             <input name="<%=ExtendedFieldConstants.EXTF_DEFAULTVALUE_CHECKBOX%>" type="checkbox" value="<%= HTMLUtils.escapeHtmlValues(extField.getDefaultValue()) %>" <%= ExtendedFieldConstants.TRUE.equals(extField.getDefaultValue()) ? checked : "" %>>
              </span></td>
          </tr>
         </table>
@@ -249,7 +249,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
             <tr>
                 <td><fmt:message key="extendedfields.formattingpattern"/>:</td>
                 <td><span id="focusElement">
-                <input name="<%=ExtendedFieldConstants.EXTF_FORMAT %>" size="50" type="text" maxlength="<%=ExtendedFieldConstants.MAXLEN_EXTF_FORMAT %>" value="<%=HTMLUtils.escapeHtmlValues(extField.getFormattingPattern())%>"/>
+                <input name="<%=ExtendedFieldConstants.EXTF_FORMAT %>" size="50" type="text" maxlength="<%=ExtendedFieldConstants.MAXLEN_EXTF_FORMAT %>" value="<%=HTMLUtils.escapeHtmlValues(extField.getFormattingPattern())%>">
                 </span></td>
             </tr>
         </table>
@@ -281,7 +281,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 	        <tr>
 	            <td><fmt:message key="extendedfields.mandatory"/>:</td>
 	            <td><span id="focusElement">
-	            <input name="<%=ExtendedFieldConstants.EXTF_MANDATORY%>" type="checkbox" <%= (extField.isMandatory()) ? checked : "" %>/>
+	            <input name="<%=ExtendedFieldConstants.EXTF_MANDATORY%>" type="checkbox" <%= (extField.isMandatory()) ? checked : "" %>>
 	            </span></td>
 	        </tr>
 	    </table>
@@ -291,12 +291,12 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
         <tr>
             <td><fmt:message key="extendedfields.sequencenr"/>:</td>
             <td><span id="focusElement">
-            <input name="<%=ExtendedFieldConstants.EXTF_SEQUENCENR%>" size="10" type="text" maxlength="5" value="<%= extField.getSequencenr() %>"/>
+            <input name="<%=ExtendedFieldConstants.EXTF_SEQUENCENR%>" size="10" type="text" maxlength="5" value="<%= extField.getSequencenr() %>">
             </span></td>
         </tr>
 	</table>
-<br/>
-<input type="submit" value="<fmt:message key="save"/>"/>
+<br>
+<input type="submit" value="<fmt:message key="save"/>">
 </form>
 
 <%

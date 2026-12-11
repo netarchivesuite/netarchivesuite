@@ -48,7 +48,7 @@ Additionally it allows the user to map harvests to channels.
             = new I18n(dk.netarkivet.harvester.Constants.TRANSLATIONS_BUNDLE);
 %>
 
-<script type="text/javascript">
+<script>
     function show_block(id) {
         document.getElementById(id).style.display="block";
     }
@@ -120,18 +120,18 @@ Additionally it allows the user to map harvests to channels.
           <input type="hidden" 
                  id="<%=HarvestChannelAction.ACTION%>" 
                  name="<%=HarvestChannelAction.ACTION%>" 
-                 value="<%=HarvestChannelAction.ActionType.createHarvestChannel.name()%>"/>
+                 value="<%=HarvestChannelAction.ActionType.createHarvestChannel.name()%>">
           <table border="0">
             <tr>
                 <td><fmt:message key="harvest.channel.name"/></td>
-                <td><input id="<%=HarvestChannelAction.CHANNEL_NAME%>" name="<%=HarvestChannelAction.CHANNEL_NAME%>" value=""/></td>
+                <td><input id="<%=HarvestChannelAction.CHANNEL_NAME%>" name="<%=HarvestChannelAction.CHANNEL_NAME%>" value=""></td>
             </tr>            
             <tr>
                 <td><fmt:message key="harvest.channel.comments"/></td>
                 <td><textarea cols="30" rows="4" id="<%=HarvestChannelAction.COMMENTS%>" name="<%=HarvestChannelAction.COMMENTS%>"></textarea></td>
             </tr>
             <tr>
-                <td><input type="submit" id="create" name="create" value="<fmt:message key="edit.harvest.channels.create.dialog.submit"/>" /></td>
+                <td><input type="submit" id="create" name="create" value="<fmt:message key="edit.harvest.channels.create.dialog.submit"/>"></td>
                 <td>&nbsp;</td>
             </tr>
           </table>

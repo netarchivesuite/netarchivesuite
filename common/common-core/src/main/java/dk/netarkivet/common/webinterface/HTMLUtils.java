@@ -65,9 +65,6 @@ public class HTMLUtils {
             <html lang="en">
             <head>
             <meta charset="UTF-8">
-            <meta http-equiv="Expires" content="0">
-            <meta http-equiv="Cache-Control" content="no-cache">
-            <meta http-equiv="Pragma" content="no-cache">
             <link rel="icon" type="image/png" href="/transparent_menu_logo.png">
             """;
     /**
@@ -113,7 +110,7 @@ public class HTMLUtils {
             <body onload="giveFocus()">
             """;
     private static String WEBPAGE_HEADER_AUTOREFRESH = "<meta http-equiv=\"refresh\" content=\"" + TITLE_PLACEHOLDER
-            + "\"/> \n";
+            + "\"> \n";
 
     /**
      * Private constructor. There is no reason to instantiate this class.
@@ -229,7 +226,7 @@ public class HTMLUtils {
         String includeJs = "";
         if (jsToInclude != null && jsToInclude.length > 0) {
             for (String js : jsToInclude) {
-                includeJs += "<script type=\"text/javascript\" src=\"" + js + "\"></script>\n";
+                includeJs += "<script src=\"" + js + "\"></script>\n";
             }
         }
 
@@ -335,7 +332,7 @@ public class HTMLUtils {
         sb.append(req.getContextPath());
         sb.append("/transparent_menu_logo.png\" alt=\"");
         sb.append(s);
-        sb.append("\"/> ");
+        sb.append("\"> ");
         sb.append(s);
         sb.append("</a></td></tr>\n");
 

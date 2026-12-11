@@ -36,17 +36,17 @@ This page contains javascript suppoting calendar handling.
             = new I18n(Constants.TRANSLATIONS_BUNDLE);
 %>
 <!-- main calendar program -->
-<script type="text/javascript" src="./jscalendar/calendar.js"></script>
+<script src="./jscalendar/calendar.js"></script>
 <!-- language for the calendar, taken from the language set by the user -->
-<script type="text/javascript" src="./jscalendar/lang/calendar<%
+<script src="./jscalendar/lang/calendar<%
 String lang = HTMLUtils.getLocale(request);
 if (lang.length() >= 2) {
     out.print("-" + lang.substring(0, 2));
 }%>.js"></script>
 <!-- the following script defines the Calendar.setup helper function,
 which makes adding a calendar a matter of 1 or 2 lines of code. -->
-<script type="text/javascript" src="./jscalendar/calendar-setup.js"></script>
-<script type="text/javascript">
+<script src="./jscalendar/calendar-setup.js"></script>
+<script>
 /**
  * Attach the calendar to the given field on the Harveststatus-alljobs
  * page

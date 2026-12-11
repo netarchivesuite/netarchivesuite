@@ -124,8 +124,7 @@ if (!ihd.iterator().hasNext()) { %>
                         ><input 
                              type="hidden" 
                              name="<%=Constants.FLIPACTIVE_PARAM%>" 
-                             value="<%=HTMLUtils.escapeHtmlValues(hd.getName())%>"
-                          /><%=flipactiveLink%>
+                             value="<%=HTMLUtils.escapeHtmlValues(hd.getName())%>"><%=flipactiveLink%>
                         </form>
         </td>
         <td width="15%">

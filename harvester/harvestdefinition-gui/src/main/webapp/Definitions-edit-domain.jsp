@@ -127,33 +127,33 @@ Display all the form information for this domain
 --%>
 
 <form method="post" action="Definitions-edit-domain.jsp">
-<input type="hidden" name="<%=Constants.UPDATE_PARAM%>" value="1"/>
+<input type="hidden" name="<%=Constants.UPDATE_PARAM%>" value="1">
 
 <h3 class="page_heading">
     <fmt:message key="pagetitle;edit.domain"/>
 </h3>
 
 <div id="configuration">
-    <br/>
+    <br>
     <input type="hidden" name="<%= Constants.EDITION_PARAM%>"
-           value="<%= domain.getEdition() %>"/>
+           value="<%= domain.getEdition() %>">
     <fmt:message key="domain.name"/>:&nbsp; <input type="text"
                              name="<%= Constants.DOMAIN_PARAM%>"
                              size="<%=Constants.DOMAIN_NAME_FIELD_SIZE%>"
                              value="<%=HTMLUtils.escapeHtmlValues(domainName) %>"
-                             readonly="readonly"/>
-    <br/>
-    <fmt:message key="prompt;comments"/><br/>
+                             readonly="readonly">
+    <br>
+    <fmt:message key="prompt;comments"/><br>
     <textarea name="<%=Constants.COMMENTS_PARAM%>" rows="5" cols="42"><%=
       HTMLUtils.escapeHtmlValues(domain.getComments())
     %></textarea>
-    <br/>
+    <br>
     <% if (aliasesOfThisDomain.size() > 0) {%>
-        <fmt:message key="prompt;domains.aliases.of.domain"/><%= aliasesString %><br/>
+        <fmt:message key="prompt;domains.aliases.of.domain"/><%= aliasesString %><br>
     <% } else { %>
         <fmt:message key="prompt;alias.of"/>
     <input type="text" name="<%=Constants.ALIAS_PARAM%>" 
-    	size="<%=Constants.DOMAIN_NAME_FIELD_SIZE %>" value="<%= alias %>"/>
+    	size="<%=Constants.DOMAIN_NAME_FIELD_SIZE %>" value="<%= alias %>">
     <%    if (info != null) {
             Date aliasTimeoutDate =
                     new Date(info.getLastChange().getTime() +
@@ -165,14 +165,14 @@ Display all the form information for this domain
     <%        } else { %>
                 <%=HTMLUtils.parseDate(aliasTimeoutDate)%>
     <%        } %>
-            <br/><input type='radio' name='<%=Constants.RENEW_ALIAS_PARAM%>'
-                        value='no' checked="checked"/> <fmt:message key="dont.renew.alias"/>
+            <br><input type='radio' name='<%=Constants.RENEW_ALIAS_PARAM%>'
+                        value='no' checked="checked"> <fmt:message key="dont.renew.alias"/>
             <input type='radio' name='<%=Constants.RENEW_ALIAS_PARAM%>'
-                   value='yes'/> <fmt:message key="renew.alias"/>
+                   value='yes'> <fmt:message key="renew.alias"/>
     <%    }
     }
     %>
-    <br/>
+    <br>
 
     <%
     ExtendableEntity extendableEntity = domain;
@@ -243,7 +243,7 @@ Display all the form information for this domain
                 <%=HTMLUtils.escapeHtmlValues(seedlistNames)%>)</em></td>
         <td><a href="<%= HTMLUtils.escapeHtmlValues(editUrl) %>"><fmt:message key="edit"/></a></td>
         <td><input type="radio" name="<%=Constants.DEFAULT_PARAM%>"
-                   value="<%= HTMLUtils.escapeHtmlValues(confName) %>" <%=checked%>/> </td>
+                   value="<%= HTMLUtils.escapeHtmlValues(confName) %>" <%=checked%>> </td>
         </tr>
 <%            }
             String newConfUrl = "Definitions-edit-domain-config.jsp?"
@@ -255,7 +255,7 @@ Display all the form information for this domain
                 <fmt:message key="new.configuration"/></a></td></tr>
     </table>
 </div>
-<br/><br/>
+<br><br>
 
 <div id="SeedLists">
   <%
@@ -310,7 +310,7 @@ Display all the form information for this domain
             <fmt:message key="new.seed.list"/></a></td></tr>
     </table>
 </div>
-<br/><br/>
+<br><br>
 
 <div id="crawlertraps">
     <%
@@ -335,7 +335,7 @@ Display all the form information for this domain
 </div>
 
 
-<script type="text/javascript">
+<script>
 document.getElementById("crawlertrapRow").style.display = "none";
 document.getElementById("hideCrawlerTrap").style.display = "none";
 function showHideCrawlertraps() {
@@ -353,13 +353,13 @@ function showHideCrawlertraps() {
 }
 </script>
 
-<br/>
-<br/>
-<br/>
-<input type="submit" value="<fmt:message key="save"/>"/>
+<br>
+<br>
+<br>
+<input type="submit" value="<fmt:message key="save"/>">
 </form>
-<br/>
-<br/>
+<br>
+<br>
 <%
     if (SiteSection.isDeployed("History")) {
         String link = "/History/Harveststatus-perdomain.jsp?domainName="

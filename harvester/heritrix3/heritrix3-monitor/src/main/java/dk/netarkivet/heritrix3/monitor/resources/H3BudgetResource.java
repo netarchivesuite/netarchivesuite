@@ -232,7 +232,7 @@ public class H3BudgetResource implements ResourceAbstract {
             sb.append("<input type=\"text\" id=\"initials1\" name=\"initials1\" value=\"" + initials  + "\" placeholder=\"initials\">\n");
   
             sb.append("<button type=\"submit\" name=\"submitButton1\" value=\"submitButton1\" class=\"btn btn-success\"><i class=\"icon-white icon-thumbs-up\"></i> Save</button>\n");
-            sb.append("<br/>\n");
+            sb.append("<br>\n");
             
             if (scriptResult != null && scriptResult.script != null && scriptResult.script.htmlOutput != null) {
             	sb.append("<div style=\"font-size: 14px; font-weight: normal; line-height: 20px;\">\n");

@@ -206,7 +206,7 @@ public class HistoryServlet extends HttpServlet implements ResourceManagerAbstra
             LOG.error(t.toString(), t);
             StringBuilder sb = new StringBuilder();
             sb.append( "<!DOCTYPE html><html lang=\"en\"><head>" );
-            sb.append( "<meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\">" );
+            sb.append( "<meta charset=\"UTF-8\">" );
             sb.append( "<title>" );
             sb.append( Integer.toString( HttpServletResponse.SC_INTERNAL_SERVER_ERROR ) );
             sb.append( " Internal server error...</title>" );

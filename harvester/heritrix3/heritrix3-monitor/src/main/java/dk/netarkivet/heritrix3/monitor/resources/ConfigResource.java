@@ -121,7 +121,7 @@ public class ConfigResource implements ResourceAbstract {
             sb.append(":</h5>\n");
         	for (int i=0; i<invalidPatternsList.size(); ++i) {
                 sb.append(invalidPatternsList.get(i));
-                sb.append("<br />\n");
+                sb.append("<br>\n");
         	}
         }
 
@@ -132,7 +132,7 @@ public class ConfigResource implements ResourceAbstract {
             if (environment.h3JobMonitorThread.h3HostnamePortEnabledList.size() > 0) {
                 for (int i=0; i<environment.h3JobMonitorThread.h3HostnamePortEnabledList.size(); ++i) {
                     sb.append(environment.h3JobMonitorThread.h3HostnamePortEnabledList.get(i));
-                    sb.append("<br />\n");
+                    sb.append("<br>\n");
                 }
             } else {
                 sb.append("<p>");
@@ -140,7 +140,7 @@ public class ConfigResource implements ResourceAbstract {
                 sb.append("</p>\n");
             }
         }
-        sb.append("<br />\n");
+        sb.append("<br>\n");
         synchronized (environment.h3JobMonitorThread.h3HostnamePortDisabledList) {
             sb.append("<h5>");
             sb.append(environment.I18N.getString(locale, "running.jobs.monitor.crawllog.cache.disabled.for"));
@@ -148,7 +148,7 @@ public class ConfigResource implements ResourceAbstract {
             if (environment.h3JobMonitorThread.h3HostnamePortDisabledList.size() > 0) {
                 for (int i=0; i<environment.h3JobMonitorThread.h3HostnamePortDisabledList.size(); ++i) {
                     sb.append(environment.h3JobMonitorThread.h3HostnamePortDisabledList.get(i));
-                    sb.append("<br />\n");
+                    sb.append("<br>\n");
                 }
             } else {
                 sb.append("<p>");

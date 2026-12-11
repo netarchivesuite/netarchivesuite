@@ -135,8 +135,8 @@ public class IndexResource implements ResourceAbstract {
         sb.append("\" class=\"btn btn-default\">");
         sb.append(environment.I18N.getString(locale, "configure"));
         sb.append("</a>");
-        sb.append("<br />\n");
-        sb.append("<br />\n");
+        sb.append("<br>\n");
+        sb.append("<br>\n");
 
         // Check if H3 job monitor thread is still running.
         if (environment.h3JobMonitorThread.thread != null) {
@@ -148,13 +148,13 @@ public class IndexResource implements ResourceAbstract {
                     sb.append(" class=\"btn btn-default\">");
                     sb.append("Restart");
                     sb.append("</a>");
-                    sb.append("<br />\n");
+                    sb.append("<br>\n");
                     sb.append("<pre>");
                     sb.append("Stacktrace[]:");
                     HistoryServlet.throwable_stacktrace_dump(environment.h3JobMonitorThread.throwable, sb);
                     sb.append("</pre>");
-                    sb.append("<br />\n");
-                    sb.append("<br />\n");
+                    sb.append("<br>\n");
+                    sb.append("<br>\n");
                 }
             }
         }
@@ -238,7 +238,7 @@ public class IndexResource implements ResourceAbstract {
 
         masterTplBuilder.insertContent("H3 Remote Access", menuSb.toString(), httpLocale.generateLanguageLinks(),
         		environment.I18N.getString(locale, "pagetitle;h3.remote.access"), sb.toString(),
-        		"<meta http-equiv=\"refresh\" content=\""+Settings.get(HarvesterSettings.HARVEST_MONITOR_REFRESH_INTERVAL)+"\"/>\n").write(out);
+        		"<meta http-equiv=\"refresh\" content=\""+Settings.get(HarvesterSettings.HARVEST_MONITOR_REFRESH_INTERVAL)+"\">\n").write(out);
 
         out.flush();
         out.close();

@@ -61,7 +61,7 @@ displayed, if no domains are found a message is shown.
 <form method="post" name="filtersForm" action="Harveststatus-perdomain.jsp">
   <input type="hidden"
          name="<%= Constants.START_PAGE_PARAMETER%>"
-         value="<%=helper.getPageIndex()%>"/>
+         value="<%=helper.getPageIndex()%>">
 </form>
 
 <fmt:message key="status.results.displayed">

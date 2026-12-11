@@ -110,7 +110,7 @@ public class HarvestStatusJobDetails {
         // this information is not available.
         if (job.getStatus().equals(JobStatus.RESUBMITTED)
                 && job.getResubmittedAsJob() != null) {
-            jobstatusTdContents += "<br/>(<a href=\"" + jobdetailsUrl + "?"
+            jobstatusTdContents += "<br>(<a href=\"" + jobdetailsUrl + "?"
                     + Constants.JOB_PARAM + "=" + job.getResubmittedAsJob() + "\">"
                     + "Job " + job.getResubmittedAsJob() + "</a>" + ")";
         }
@@ -223,7 +223,7 @@ public class HarvestStatusJobDetails {
                     Constants.MAX_SHOWN_SIZE_OF_URL);
 
             out.println("<a href=\"" + HTMLUtils.escapeHtmlValues(url) + "\">" +
-                    HTMLUtils.escapeHtmlValues(shownSeed) + "</a><br/>");
+                    HTMLUtils.escapeHtmlValues(shownSeed) + "</a><br>");
         }
         out.println("</p>");
 
@@ -239,17 +239,17 @@ public class HarvestStatusJobDetails {
             //search in crawl-logs
             out.println("<p>");
             out.println("<form method=\"post\" action=\"/History/Harveststatus-searchcrawllog.jsp\">");
-            out.println("<input type=\"hidden\" name=\"" + Constants.JOB_PARAM + "\" value=\"" + jobID + "\" />");
-            out.println("<input type=\"submit\" value=\"" + I18N.getString(locale, "display.crawl.log.lines.matching.regexp") + "\" />");
-            out.println("<input type=\"text\" name=\"" + Constants.REGEXP_PARAM + "\" size=\"60\"/>");
+            out.println("<input type=\"hidden\" name=\"" + Constants.JOB_PARAM + "\" value=\"" + jobID + "\">");
+            out.println("<input type=\"submit\" value=\"" + I18N.getString(locale, "display.crawl.log.lines.matching.regexp") + "\">");
+            out.println("<input type=\"text\" name=\"" + Constants.REGEXP_PARAM + "\" size=\"60\">");
             out.println("</form></p>");
 
             //make submit button for recalling crawl.log relevant for the specific domains.
             out.println("<p>");
 
             out.println("<form method=\"post\" action=\"/History/Harveststatus-searchcrawllog.jsp\">");
-            out.println("<input type=\"hidden\" name=\"" + Constants.JOB_PARAM + "\" value=\"" + jobID + "\" />");
-            out.println("<input type=\"submit\" value=\"" + I18N.getString(locale, "crawl.log.lines.for.domain") + "\" />");
+            out.println("<input type=\"hidden\" name=\"" + Constants.JOB_PARAM + "\" value=\"" + jobID + "\">");
+            out.println("<input type=\"submit\" value=\"" + I18N.getString(locale, "crawl.log.lines.for.domain") + "\">");
             out.println("<select name=\"" + Constants.DOMAIN_SEARCH_PARAM + "\">");
             for (String domain : job.getDomainConfigurationMap().keySet()) {
                 out.println("<option value=" + HTMLUtils.escapeHtmlValues(domain) + ">" + HTMLUtils.escapeHtmlValues(domain) + "</option>");

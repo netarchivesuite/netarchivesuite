@@ -62,7 +62,7 @@ Additionally it allows the user to map harvests to channels.
     HarvestChannelDAO channelDao = HarvestChannelDAO.getInstance();
 %>
 
-<script type="text/javascript">
+<script>
 
 var lastHarvestId = -1;
 var lastLinkTdContents;

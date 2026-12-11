@@ -157,7 +157,7 @@ public final class BatchGUI {
             Class c = getBatchClass(className);
 
             out.print(I18N.getString(locale, "batchpage;Name.of.batchjob", new Object[] {}) + ": <b>" + c.getName()
-                    + "</b><br/>\n");
+                    + "</b><br>\n");
             out.print(getClassDescription(c, locale));
             out.print(getPreviousRuns(c.getName(), locale));
 
@@ -246,10 +246,10 @@ public final class BatchGUI {
             new BatchExecuter(batchjob, regex, rep).start();
 
             JspWriter out = context.getOut();
-            out.write("Executing batchjob with the following parameters. " + "<br/>\n");
-            out.write("BatchJob name: " + jobName + "<br/>\n");
-            out.write("Replica: " + rep.getName() + "<br/>\n");
-            out.write("Regular expression: " + regex + "<br/>\n");
+            out.write("Executing batchjob with the following parameters. " + "<br>\n");
+            out.write("BatchJob name: " + jobName + "<br>\n");
+            out.write("Replica: " + rep.getName() + "<br>\n");
+            out.write("Regular expression: " + regex + "<br>\n");
         } catch (Exception e) {
             throw new IOFailure("Could not instantiate the batchjob.", e);
         }
@@ -350,19 +350,19 @@ public final class BatchGUI {
         // retrieve the resources.
         Resources r = (Resources) c.getAnnotation(Resources.class);
         if (r == null) {
-            return "<br/>\n";
+            return "<br>\n";
         }
 
         // Find and return the description of this class (if any).
         for (Resource resource : r.value()) {
             if (resource.type().getName().equals(c.getName())) {
                 return I18N.getString(locale, "batchpage;Description", new Object[] {}) + ": " + resource.description()
-                        + "<br/><br/>\n";
+                        + "<br><br>\n";
             }
         }
 
         // no description found, then return empty string.
-        return "<br/>\n";
+        return "<br>\n";
     }
 
     /**
@@ -409,28 +409,28 @@ public final class BatchGUI {
 
         // If no parameters, then return no content (new line).
         if (params.length < 1) {
-            return "<br/>\n";
+            return "<br>\n";
         }
 
         // Retrieve the resources (metadata for the arguments).
         Resources r = (Resources) c.getAnnotation(Resources.class);
         if (r == null) {
-            return "<br/>\n";
+            return "<br>\n";
         }
         Resource[] resource = r.value();
 
         StringBuilder res = new StringBuilder();
 
-        res.append(I18N.getString(locale, "batchpage;Arguments", new Object[] {}) + ":<br/>\n");
+        res.append(I18N.getString(locale, "batchpage;Arguments", new Object[] {}) + ":<br>\n");
 
         if (resource.length < params.length) {
             // warn about no metadata.
             res.append(I18N.getString(locale, "batchpage;Bad.argument.metadata.for.the.constructor", con.toString())
-                    + ".<br/>\n");
+                    + ".<br>\n");
             // make default 'arguments'.
             for (int i = 1; i <= params.length; i++) {
-                res.append(I18N.getString(locale, "batchpage;Argument.i", i) + "<br/>\n");
-                res.append("<input name=\"arg" + i + "\" size=\"" + Constants.HTML_INPUT_SIZE + "\" value=\"\"><br/>\n");
+                res.append(I18N.getString(locale, "batchpage;Argument.i", i) + "<br>\n");
+                res.append("<input name=\"arg" + i + "\" size=\"" + Constants.HTML_INPUT_SIZE + "\" value=\"\"><br>\n");
             }
         } else {
             // handle the case, when there is arguments.
@@ -444,23 +444,23 @@ public final class BatchGUI {
                     if (resource[i].description() != null && !resource[i].description().isEmpty()) {
                         res.append(" (" + resource[i].description() + ")");
                     }
-                    res.append("<br/>\n");
+                    res.append("<br>\n");
                     res.append("<input name=\"arg" + parmIndex + "\" size=\"" + Constants.HTML_INPUT_SIZE
-                            + "\" value=\"\"><br/>\n");
+                            + "\" value=\"\"><br>\n");
                 }
             }
             // If some arguments did not have a resource description, then
             // use a default 'unknown argument' input box.
             if (parmIndex < params.length) {
                 for (int i = parmIndex + 1; i <= params.length; i++) {
-                    res.append(I18N.getString(locale, "batchpage;Argument.i.missing.argument.metadata", i) + "<br/>\n");
+                    res.append(I18N.getString(locale, "batchpage;Argument.i.missing.argument.metadata", i) + "<br>\n");
                     res.append("<input name=\"arg" + i + "\" size=\"" + Constants.HTML_INPUT_SIZE
-                            + "\" value=\"\"><br/>\n");
+                            + "\" value=\"\"><br>\n");
                 }
             }
         }
 
-        res.append("<br/>\n");
+        res.append("<br>\n");
 
         return res.toString();
     }
@@ -511,12 +511,12 @@ public final class BatchGUI {
         // No files => No previous runs.
         if (prefixes.isEmpty()) {
             res.append(I18N.getString(locale, "batchpage;Batchjob.has.never.been.run", new Object[] {})
-                    + "<br/><br/>\n");
+                    + "<br><br>\n");
             return res.toString();
         }
 
         // make header of output
-        res.append(I18N.getString(locale, "batchpage;Number.of.runs.0", prefixes.size()) + "<br/>\n");
+        res.append(I18N.getString(locale, "batchpage;Number.of.runs.0", prefixes.size()) + "<br>\n");
         res.append("<table class=\"selection_table\" cols=\"3\">\n");
         res.append("  <tr>\n");
         res.append("    <th colspan=\"1\">" + I18N.getString(locale, "batchpage;Started.date", new Object[] {})
@@ -642,7 +642,7 @@ public final class BatchGUI {
     private static String getReplicaRadioButtons(Locale locale) {
         StringBuilder res = new StringBuilder();
 
-        res.append(I18N.getString(locale, "batchpage;Choose.replica", new Object[] {}) + ": <br/>\n");
+        res.append(I18N.getString(locale, "batchpage;Choose.replica", new Object[] {}) + ": <br>\n");
 
         // Make radio buttons and categorize them as replica.
         for (Replica rep : Replica.getKnown()) {
@@ -655,9 +655,9 @@ public final class BatchGUI {
             }
 
             res.append(">" + rep.getName() + " " + rep.getType() + "</input>");
-            res.append("<br/>\n");
+            res.append("<br>\n");
         }
-        res.append("<br/>\n");
+        res.append("<br>\n");
         return res.toString();
     }
 
@@ -690,21 +690,21 @@ public final class BatchGUI {
 
         // Make header ('Which files')
         res.append(I18N.getString(locale, "batchpage;Which.files", new Object[] {}));
-        res.append(":<br/>\n");
+        res.append(":<br>\n");
 
         // Make job id input:
         res.append(I18N.getString(locale, "batchpage;Job.ID", new Object[] {}) + " &nbsp; &nbsp; &nbsp; <input name=\""
-                + Constants.JOB_ID_PARAMETER + "\" size=\"25\" value=\"1\" " + "/><br/>\n");
+                + Constants.JOB_ID_PARAMETER + "\" size=\"25\" value=\"1\" " + "><br>\n");
 
         // Add metadata option (checked radiobutton)
-        res.append("<input type=\"radio\" name=\"filetype\" value=\"" + BatchFileType.Metadata + "\" checked />"
-                + I18N.getString(locale, "batchpage;Metadata", new Object[] {}) + "<br/>\n");
+        res.append("<input type=\"radio\" name=\"filetype\" value=\"" + BatchFileType.Metadata + "\" checked>"
+                + I18N.getString(locale, "batchpage;Metadata", new Object[] {}) + "<br>\n");
         // Add content option
-        res.append("<input type=\"radio\" name=\"filetype\" value=\"" + BatchFileType.Content + "\" />"
-                + I18N.getString(locale, "batchpage;Content", new Object[] {}) + "<br/>\n");
+        res.append("<input type=\"radio\" name=\"filetype\" value=\"" + BatchFileType.Content + "\">"
+                + I18N.getString(locale, "batchpage;Content", new Object[] {}) + "<br>\n");
         // Add both option
-        res.append("<input type=\"radio\" name=\"filetype\" value=\"" + BatchFileType.Both + "\" />"
-                + I18N.getString(locale, "batchpage;Both", new Object[] {}) + "<br/>\n");
+        res.append("<input type=\"radio\" name=\"filetype\" value=\"" + BatchFileType.Both + "\">"
+                + I18N.getString(locale, "batchpage;Both", new Object[] {}) + "<br>\n");
 
         return res.toString();
     }
@@ -732,10 +732,10 @@ public final class BatchGUI {
      */
     private static String getSubmitButton(Locale locale) {
         StringBuilder res = new StringBuilder();
-        res.append("<br/>\n");
+        res.append("<br>\n");
         res.append("<input type=\"submit\" name=\"execute\" value=\""
-                + I18N.getString(locale, "batchpage;Execute.batchjob", new Object[] {}) + "\"/>");
-        res.append("<br/><br/>\n");
+                + I18N.getString(locale, "batchpage;Execute.batchjob", new Object[] {}) + "\">");
+        res.append("<br><br>\n");
         return res.toString();
     }
 

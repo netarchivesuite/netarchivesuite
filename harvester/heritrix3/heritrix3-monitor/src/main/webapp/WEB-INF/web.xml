@@ -34,6 +34,16 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
         Heritrix 3 Monitor
     </display-name>
     <absolute-ordering/>
+    <!-- Send no-cache headers for pages; HTML5 does not allow them as meta http-equiv. -->
+    <filter>
+        <filter-name>NoCacheFilter</filter-name>
+        <filter-class>dk.netarkivet.common.webinterface.NoCacheFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>NoCacheFilter</filter-name>
+        <url-pattern>*.jsp</url-pattern>
+        <servlet-name>HistoryServlet</servlet-name>
+    </filter-mapping>
     <servlet>
         <servlet-name>HistoryServlet</servlet-name>
         <servlet-class>dk.netarkivet.heritrix3.monitor.HistoryServlet</servlet-class>

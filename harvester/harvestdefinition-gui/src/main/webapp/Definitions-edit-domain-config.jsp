@@ -137,12 +137,12 @@ Display all the form information for this domain
 <form method="post" action="./Definitions-edit-domain-config.jsp">
 
 <input type="hidden" name="<%=Constants.DOMAIN_PARAM%>"
-       value="<%=HTMLUtils.escapeHtmlValues(domainName)%>"/>
-<input type="hidden" name="<%=Constants.UPDATE_PARAM%>" value="1"/>
+       value="<%=HTMLUtils.escapeHtmlValues(domainName)%>">
+<input type="hidden" name="<%=Constants.UPDATE_PARAM%>" value="1">
 <input type="hidden" name="<%=Constants.EDITION_PARAM%>"
-       value="<%= domain.getEdition() %>"/>
+       value="<%= domain.getEdition() %>">
 <input type="hidden" name="<%=Constants.CONFIG_OLDNAME_PARAM%>"
-       value="<%=HTMLUtils.escapeHtmlValues(configName) %>"/>
+       value="<%=HTMLUtils.escapeHtmlValues(configName) %>">
 <div id="configuration">
 
 <%-- table for selecting/editing configurations --%>
@@ -179,7 +179,7 @@ Display all the form information for this domain
                 <td style="text-align:right;"><fmt:message key="prompt;name"/> </td>
                 <td><span id="focusElement">
                         <input name="<%=Constants.CONFIG_NAME_PARAM%>" size="50"
-                            <%=nameString%>/>
+                            <%=nameString%>>
                     </span>
                 </td>
             </tr>
@@ -205,15 +205,15 @@ Display all the form information for this domain
                 </select>
                 </td>
             </tr>
-            <input name="<%=Constants.MAX_RATE_PARAM%>" type="hidden" <%=load%> />
+            <input name="<%=Constants.MAX_RATE_PARAM%>" type="hidden" <%=load%>>
             <tr>
                 <td style="text-align:right;"><fmt:message key="maximum.number.of.objects"/> </td>
-                <td><input name="<%=Constants.MAX_OBJECTS_PARAM%>" size="20" <%=maxObjects%> /></td>
+                <td><input name="<%=Constants.MAX_OBJECTS_PARAM%>" size="20" <%=maxObjects%>></td>
             </tr>
             <tr>
                 <td style="text-align:right;"><fmt:message key="maximum.number.of.bytes"/> </td>
                 <td>
-                    <input name="<%=Constants.MAX_BYTES_PARAM%>" size="20" <%=maxBytes%> />
+                    <input name="<%=Constants.MAX_BYTES_PARAM%>" size="20" <%=maxBytes%>>
                 </td>
             </tr>
 <%
@@ -311,7 +311,7 @@ Display all the form information for this domain
     <td>
         <table>
             <tr>
-                <td><fmt:message key="seed.list"/> <br/>
+                <td><fmt:message key="seed.list"/> <br>
                     <select name="<%=Constants.SEEDLIST_LIST_PARAM%>" multiple="multiple" size="8">
                     <%-- list of url list options --%>
                     <%
@@ -373,8 +373,8 @@ Display all the form information for this domain
 </table>
 </div>
 </div>
-<br/>
-<input type="submit" value="<fmt:message key="save"/>"/>
+<br>
+<input type="submit" value="<fmt:message key="save"/>">
 </form>
 
 <%

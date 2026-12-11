@@ -210,15 +210,15 @@ DomainConfigurations are posted as pairs
         // the createnew parameter indicates that the harvest is not expected
         // to exist, but should be created upon submit
 %>
-<input type="hidden" name="<%= Constants.CREATENEW_PARAM %>" value="1"/>
+<input type="hidden" name="<%= Constants.CREATENEW_PARAM %>" value="1">
 <%
     } else {
 %>
 <input type="hidden" name="<%= Constants.EDITION_PARAM %>" value="<%=
-       hdd.getEdition() %>"/>
+       hdd.getEdition() %>">
 <%  } %>
-<input type="hidden" name="<%= Constants.UPDATE_PARAM %>" value="1"/>
-<input type="hidden" name="<%= Constants.HARVEST_OLD_PARAM %>" value="<%=HTMLUtils.escapeHtmlValues(harvestName)%>"/>
+<input type="hidden" name="<%= Constants.UPDATE_PARAM %>" value="1">
+<input type="hidden" name="<%= Constants.HARVEST_OLD_PARAM %>" value="<%=HTMLUtils.escapeHtmlValues(harvestName)%>">
 
 <h4><fmt:message key="prompt;harvest.name"/>
     <%
@@ -228,22 +228,22 @@ DomainConfigurations are posted as pairs
             out.print("<input type=\"text\" name=\"" + Constants.HARVEST_PARAM
                       + "\" value=\""
                       + HTMLUtils.escapeHtmlValues(harvestName)
-                      + "\" size=\"60\" /> \n");
+                      + "\" size=\"60\"> \n");
         } else {
             out.print("<span id=\"focusElement\"><input type=\"text\" name=\""
-                      + Constants.HARVEST_PARAM + "\" size=\"60\"/></span>\n");
+                      + Constants.HARVEST_PARAM + "\" size=\"60\"></span>\n");
         }
     %>
 </h4>
 <fmt:message key="prompt;audience"/>
 
 <input type="text" size="42" name="<%= Constants.AUDIENCE_PARAM %>" value="<%=
-    HTMLUtils.escapeHtmlValues(hdd!=null?hdd.getAudience():"")%>"><br/>
-<fmt:message key="prompt;comments"/><br/>
+    HTMLUtils.escapeHtmlValues(hdd!=null?hdd.getAudience():"")%>"><br>
+<fmt:message key="prompt;comments"/><br>
 <textarea rows="5" cols="42" name="<%= Constants.COMMENTS_PARAM %>"><%=
     HTMLUtils.escapeHtmlValues(hdd!=null?hdd.getComments():"")
 %></textarea>
-<br/><br/>
+<br><br>
 <fmt:message key="schedule"/>:
 <select name="<%= Constants.SCHEDULE_PARAM %>" size="1">
     <%
@@ -268,7 +268,7 @@ DomainConfigurations are posted as pairs
 <%
 if (hdd != null) {
 %>
-<br/>
+<br>
 <%
     if (hdd.getNextDate() == null) {
 %>
@@ -292,12 +292,12 @@ if (hdd != null) {
 <%
     }
 %>
-<br/>
+<br>
 <fmt:message key="override.with.new.date"/>
 <input name="<%=Constants.NEXTDATE_PARAM%>" size="25"
-       id="<%=Constants.NEXTDATE_PARAM%>"/>
+       id="<%=Constants.NEXTDATE_PARAM%>">
 (<fmt:message key="harvestdefinition.schedule.edit.timeformatDescription"/>)
-<script type="text/javascript">
+<script>
 setupNextdateCalendar();
 
 function submitNextDate() {
@@ -316,7 +316,7 @@ function submitNextDate() {
 <fmt:message key="harvestdefinition.schedule.edit.setNextDate"/>
 </button>
 
-<br/>
+<br>
 
 <%
 ExtendableEntity extendableEntity = hdd;
@@ -338,13 +338,13 @@ if (hdd != null) {
 }
 
 %>
-<br/>
-<br/>
+<br>
+<br>
 <fmt:message key="harvest.configuration.count">
 <fmt:param><%= sparseDomainConfigurations.size() %></fmt:param>
 </fmt:message>
-<br/>
-<br/>
+<br>
+<br>
 <table class="selection_table" width="100%">
     <tr>
         <th width="45%"><fmt:message key="domain"/></th>
@@ -415,7 +415,7 @@ if (hdd != null) {
             %>
             <input type="submit"
                    onclick="var e = document.createElement('input'); e.type = 'hidden'; e.name = '<%=Constants.DELETECONFIG_PARAM%>'; e.value='<%=HTMLUtils.escapeJavascriptQuotes(HTMLUtils.escapeHtmlValues(deleteValue))%>'; this.form.appendChild(e); return true;"
-                   value="<fmt:message key="remove"/>"/>
+                   value="<fmt:message key="remove"/>">
         </td>
     </tr>
     <%
@@ -427,7 +427,7 @@ if (hdd != null) {
 <%
     if (unknownDomains.size() > 0) {
 %>
-<br/>
+<br>
 <table class="selection_table">
     <tr>
         <th colspan="2">
@@ -444,7 +444,7 @@ if (hdd != null) {
         </td>
         <td>
             <input type="submit" name="<%=Constants.ADDDOMAINS_PARAM%>"
-                   value="<fmt:message key="create.and.add.to.harvest"/>"/>
+                   value="<fmt:message key="create.and.add.to.harvest"/>">
         </td>
     </tr>
 </table>
@@ -454,7 +454,7 @@ if (hdd != null) {
 <%
     if (illegalDomains.size() > 0) {
 %>
-<br/>
+<br>
 <table class="selection_table">
     <tr>
         <th>
@@ -476,7 +476,7 @@ if (hdd != null) {
 
   if (illegalSeeds.size() > 0) {
 %>
-<br/>
+<br>
 <table class="selection_table">
     <tr>
         <th>
@@ -495,16 +495,16 @@ if (hdd != null) {
     }
 %>
 
-<br/>
-<br/>
-<h4><fmt:message key="prompt;enter.domains.to.add.here"/></h4><br/>
+<br>
+<br>
+<h4><fmt:message key="prompt;enter.domains.to.add.here"/></h4><br>
 <textarea name="<%= Constants.DOMAINLIST_PARAM %>" rows="5" cols="42">
 </textarea>
 
-<br/>
-<input type="submit" value="<fmt:message key="add.domains"/>"/>
-<br/>
-<br/>
+<br>
+<input type="submit" value="<fmt:message key="add.domains"/>">
+<br>
+<br>
 
 <div id="crawlertraps">
     <%
@@ -528,7 +528,7 @@ if (hdd != null) {
     </table>
 </div>
 
-<script type="text/javascript">
+<script>
     document.getElementById("crawlertrapRow").style.display = "none";
     document.getElementById("hideCrawlerTrap").style.display = "none";
     function showHideCrawlertraps() {
@@ -545,11 +545,11 @@ if (hdd != null) {
         }
     }
 </script>
-<br/>
-<br/>
+<br>
+<br>
 
 <input type="submit" value="<fmt:message key="save"/>"
-       name="<%=Constants.SAVE_PARAM%>"/>
+       name="<%=Constants.SAVE_PARAM%>">
 </form>
 
 <h4><fmt:message key="prompt;event.harvest"/> </h4>

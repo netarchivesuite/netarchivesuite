@@ -1,17 +1,14 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<!DOCTYPE html>
+<html lang="en">
   <head>
-    <meta content="text/html; charset=UTF-8" http-equiv= "content-type" /><meta http-equiv="Expires" content="0"/>
-    <meta http-equiv="Cache-Control" content="no-cache"/>
-    <meta http-equiv="Pragma" content="no-cache"/>
-    <!-- <meta http-equiv="refresh" content="60"/> -->
+    <meta charset="UTF-8">
+    <!-- <meta http-equiv="refresh" content="60"> -->
     <placeholder id ="refresh" />
     <title><placeholder id ="title" /></title>
-    <link type="text/css" rel="stylesheet" href="/History/css/bootstrap.css" />
-    <link type="text/css" rel="stylesheet" href="/History/css/bootstrap-responsive.css" />
+    <link rel="stylesheet" href="/History/css/bootstrap.css">
+    <link rel="stylesheet" href="/History/css/bootstrap-responsive.css">
 
-    <style type="text/css">
-<!--
+    <style>
 .symbol {
 	font-size: 0.9em;
 	font-family: Times New Roman;
@@ -48,18 +45,16 @@
 .notify-yellow { background: #fff8c4; border-color: #f7deae; }
 .notify-red { background: #ffecec; border-color: #fad9d7; }
 .notify-green { background: #e9ffd9; border-color: #D1FAB6; }
--->
     </style>
 
-    <script type="text/javascript">
-<!--
+    <script>
 function giveFocus() {
     var e = document.getElementById('focusElement');
     if (e != null) {
         var elms = e.getElementsByTagName('*');
-        if (elms != null && elms.length != null && elms.item != null && elms.length > 0) {
+        if (elms.length > 0) {
             var e2 = elms.item(0);
-            if (e2 != null && e2.focus != null) {
+            if (e2 != null && typeof e2.focus === 'function') {
                 e2.focus();
             }
         }
@@ -77,11 +72,10 @@ function submitForm(formId) {
         alert("DEBUG - could not find element " + formId);
     }
 }
--->
     </script>
 
-    <link rel="stylesheet" href="/History/netarkivet.css" type="text/css" />
-    <link rel="stylesheet" href="/History/jscalendar/calendar-win2k-cold-1.css" title="/History/jscalendar/win2k-cold-1" type="text/css" media="all" />
+    <link rel="stylesheet" href="/History/netarkivet.css">
+    <link rel="stylesheet" href="/History/jscalendar/calendar-win2k-cold-1.css" title="/History/jscalendar/win2k-cold-1" media="all">
   </head>
   <body onload="giveFocus()">
 <table id ="main_table">

@@ -166,7 +166,7 @@ public class H3CrawlLogCachedResource implements ResourceAbstract {
             sb.append("<div style=\"float:left;min-width:180px;\">\n");
             sb.append("Total cached lines: ");
             sb.append(totalCachedLines);
-            sb.append(" URIs<br />\n");
+            sb.append(" URIs<br>\n");
             sb.append("Total cached size: ");
             sb.append(totalCachedSize);
             sb.append(" bytes\n");

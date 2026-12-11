@@ -131,7 +131,7 @@ public class H3JobResource implements ResourceAbstract {
                 sb.append(jobId);
                 sb.append(" is not currently monitored. Maybe Heritrix 3 is not running at this point in time.");
                 if (nasJob != null && nasJob.getStatus() == JobStatus.STARTED && (h3Job == null || !h3Job.isReady())) {
-                    sb.append("<br />\n");
+                    sb.append("<br>\n");
                     sb.append("<a href=\"?action=");
                     sb.append("failed");
                     sb.append("\"");
@@ -176,43 +176,43 @@ public class H3JobResource implements ResourceAbstract {
 
                 sb.append("JobId: <a href=\"/History/Harveststatus-jobdetails.jsp?jobID="+h3Job.jobId+"\">");
                 sb.append(h3Job.jobId);
-                sb.append("</a><br />\n");
+                sb.append("</a><br>\n");
                 if (h3Job.jobResult != null && h3Job.jobResult.job != null) {
                 	sb.append("JobState: ");
                 	sb.append(h3Job.jobResult.job.crawlControllerState);
-                	sb.append("<br />\n");
+                	sb.append("<br>\n");
                 }
                 String harvestName = dao.getHarvestName(h3Job.job.getOrigHarvestDefinitionID());
                 sb.append("OrigHarvestDefinitionName: <a href=\"/HarvestDefinition/Definitions-edit-selective-harvest.jsp?harvestname="+harvestName.replace(' ', '+')+"\">");
                 sb.append(harvestName);
-                sb.append("</a><br />\n");
+                sb.append("</a><br>\n");
                 sb.append("HarvestNum: ");
                 sb.append(h3Job.job.getHarvestNum());
-                sb.append("<br />\n");
+                sb.append("<br>\n");
                 sb.append("Snapshot: ");
                 sb.append(h3Job.job.isSnapshot());
-                sb.append("<br />\n");
+                sb.append("<br>\n");
                 sb.append("Channel: ");
                 sb.append(h3Job.job.getChannel());
-                sb.append("<br />\n");
+                sb.append("<br>\n");
                 sb.append("TemplateName: <a href=\"");
                 sb.append("/History/Harveststatus-download-job-harvest-template.jsp?JobID=");
                 sb.append(h3Job.jobId);
                 sb.append("\">");
                 sb.append(h3Job.job.getOrderXMLName());
-                sb.append("</a><br />\n");
+                sb.append("</a><br>\n");
                 sb.append("CountDomains: ");
                 sb.append(h3Job.job.getCountDomains());
-                sb.append("<br />\n");
+                sb.append("<br>\n");
                 sb.append("MaxBytesPerDomain: ");
                 sb.append(numberFormat.format(h3Job.job.getMaxBytesPerDomain()));
-                sb.append("<br />\n");
+                sb.append("<br>\n");
                 sb.append("MaxObjectsPerDomain: ");
                 sb.append(numberFormat.format(h3Job.job.getMaxObjectsPerDomain()));
-                sb.append("<br />\n");
+                sb.append("<br>\n");
                 sb.append("MaxJobRunningTime: ");
                 sb.append(h3Job.job.getMaxJobRunningTime());
-                sb.append(" ms.<br />\n");          	
+                sb.append(" ms.<br>\n");          	
                 
                 sb.append("</div>\n");
                 
@@ -396,16 +396,16 @@ public class H3JobResource implements ResourceAbstract {
 
                     sb.append("shortName: ");
                     sb.append(job.shortName);
-                    sb.append("<br />\n");
+                    sb.append("<br>\n");
                     sb.append("crawlControllerState: ");
                     sb.append(job.crawlControllerState);
-                    sb.append("<br />\n");
+                    sb.append("<br>\n");
                     sb.append("crawlExitStatus: ");
                     sb.append(job.crawlExitStatus);
-                    sb.append("<br />\n");
+                    sb.append("<br>\n");
                     sb.append("statusDescription: ");
                     sb.append(job.statusDescription);
-                    sb.append("<br />\n");
+                    sb.append("<br>\n");
                     sb.append("url: ");
                     sb.append("<a href=\"");
                     sb.append(h3Job.hostUrl+"/job/"+h3Job.jobname);
@@ -413,89 +413,89 @@ public class H3JobResource implements ResourceAbstract {
                     sb.append("\">");
                     sb.append(h3Job.hostUrl+"/job/"+h3Job.jobname);
                     sb.append("</a>");
-                    sb.append("<br />\n");
+                    sb.append("<br>\n");
                     if (job.jobLogTail != null) {
                         for (int i =0; i<job.jobLogTail.size(); ++i) {
                             sb.append("jobLogTail[");
                             sb.append(i);
                             sb.append("]: ");
                             sb.append(job.jobLogTail.get(i));
-                            sb.append("<br />\n");
+                            sb.append("<br>\n");
                         }
                     }
                     if (job.uriTotalsReport != null) {
                         sb.append("uriTotalsReport.downloadedUriCount: ");
                         sb.append(job.uriTotalsReport.downloadedUriCount);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("uriTotalsReport.queuedUriCount: ");
                         sb.append(job.uriTotalsReport.queuedUriCount);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("uriTotalsReport.totalUriCount: ");
                         sb.append(job.uriTotalsReport.totalUriCount);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("uriTotalsReport.futureUriCount: ");
                         sb.append(job.uriTotalsReport.futureUriCount);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                     }
                     if (job.sizeTotalsReport != null) {
                         sb.append("sizeTotalsReport.dupByHash: ");
                         sb.append(job.sizeTotalsReport.dupByHash);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("sizeTotalsReport.dupByHashCount: ");
                         sb.append(job.sizeTotalsReport.dupByHashCount);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("sizeTotalsReport.novel: ");
                         sb.append(job.sizeTotalsReport.novel);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("sizeTotalsReport.novelCount: ");
                         sb.append(job.sizeTotalsReport.novelCount);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("sizeTotalsReport.notModified: ");
                         sb.append(job.sizeTotalsReport.notModified);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("sizeTotalsReport.notModifiedCount: ");
                         sb.append(job.sizeTotalsReport.notModifiedCount);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("sizeTotalsReport.total: ");
                         sb.append(job.sizeTotalsReport.total);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("sizeTotalsReport.totalCount: ");
                         sb.append(job.sizeTotalsReport.totalCount);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("sizeTotalsReport.sizeOnDisk: ");
                         sb.append(job.sizeTotalsReport.sizeOnDisk);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                     }
                     if (job.rateReport != null) {
                         sb.append("rateReport.currentDocsPerSecond: ");
                         sb.append(job.rateReport.currentDocsPerSecond);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("rateReport.averageDocsPerSecond: ");
                         sb.append(job.rateReport.averageDocsPerSecond);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("rateReport.currentKiBPerSec: ");
                         sb.append(job.rateReport.currentKiBPerSec);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("rateReport.averageKiBPerSec: ");
                         sb.append(job.rateReport.averageKiBPerSec);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                     }
                     if (job.loadReport != null) {
                         sb.append("loadReport.busyThreads: ");
                         sb.append(job.loadReport.busyThreads);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("loadReport.totalThreads: ");
                         sb.append(job.loadReport.totalThreads);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("loadReport.congestionRatio: ");
                         sb.append(job.loadReport.congestionRatio);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("loadReport.averageQueueDepth: ");
                         sb.append(job.loadReport.averageQueueDepth);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("loadReport.deepestQueueDepth: ");
                         sb.append(job.loadReport.deepestQueueDepth);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                     }
                     if (job.elapsedReport != null) {
                         sb.append("elapsedReport.elapsed: ");
@@ -503,19 +503,19 @@ public class H3JobResource implements ResourceAbstract {
                         sb.append(" (");
                         sb.append(job.elapsedReport.elapsedMilliseconds);
                         sb.append("ms)");
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                     }
                     if (job.threadReport != null) {
                         sb.append("threadReport.toeCount: ");
                         sb.append(job.threadReport.toeCount);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         if (job.threadReport.steps != null) {
                             for (int i =0; i<job.threadReport.steps.size(); ++i) {
                                 sb.append("threadReport.steps[");
                                 sb.append(i);
                                 sb.append("]: ");
                                 sb.append(job.threadReport.steps.get(i));
-                                sb.append("<br />\n");
+                                sb.append("<br>\n");
                             }
                         }
                         if (job.threadReport.processors != null) {
@@ -524,41 +524,41 @@ public class H3JobResource implements ResourceAbstract {
                                 sb.append(i);
                                 sb.append("]: ");
                                 sb.append(job.threadReport.processors.get(i));
-                                sb.append("<br />\n");
+                                sb.append("<br>\n");
                             }
                         }
                     }
                     if (job.frontierReport != null) {
                         sb.append("frontierReport.totalQueues: ");
                         sb.append(job.frontierReport.totalQueues);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("frontierReport.inProcessQueues: ");
                         sb.append(job.frontierReport.inProcessQueues);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("frontierReport.readyQueues: ");
                         sb.append(job.frontierReport.readyQueues);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("frontierReport.snoozedQueues: ");
                         sb.append(job.frontierReport.snoozedQueues);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("frontierReport.activeQueues: ");
                         sb.append(job.frontierReport.activeQueues);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("frontierReport.inactiveQueues: ");
                         sb.append(job.frontierReport.inactiveQueues);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("frontierReport.ineligibleQueues: ");
                         sb.append(job.frontierReport.ineligibleQueues);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("frontierReport.retiredQueues: ");
                         sb.append(job.frontierReport.retiredQueues);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("frontierReport.exhaustedQueues: ");
                         sb.append(job.frontierReport.exhaustedQueues);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("frontierReport.lastReachedState: ");
                         sb.append(job.frontierReport.lastReachedState);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                     }
                     if (job.crawlLogTail != null) {
                         for (int i =0; i<job.crawlLogTail.size(); ++i) {
@@ -566,34 +566,34 @@ public class H3JobResource implements ResourceAbstract {
                             sb.append(i);
                             sb.append("]: ");
                             sb.append(job.crawlLogTail.get(i));
-                            sb.append("<br />\n");
+                            sb.append("<br>\n");
                         }
                     }
                     sb.append("isRunning: ");
                     sb.append(job.isRunning);
-                    sb.append("<br />\n");
+                    sb.append("<br>\n");
                     sb.append("isLaunchable: ");
                     sb.append(job.isLaunchable);
-                    sb.append("<br />\n");
+                    sb.append("<br>\n");
                     sb.append("alertCount: ");
                     sb.append(job.alertCount);
-                    sb.append("<br />\n");
+                    sb.append("<br>\n");
                     sb.append("alertLogFilePath: ");
                     sb.append(job.alertLogFilePath);
-                    sb.append("<br />\n");
+                    sb.append("<br>\n");
                     sb.append("crawlLogFilePath: ");
                     sb.append(job.crawlLogFilePath);
-                    sb.append("<br />\n");
+                    sb.append("<br>\n");
                     if (job.heapReport != null) {
                         sb.append("heapReport.usedBytes: ");
                         sb.append(job.heapReport.usedBytes);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("heapReport.totalBytes: ");
                         sb.append(job.heapReport.totalBytes);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                         sb.append("heapReport.maxBytes: ");
                         sb.append(job.heapReport.maxBytes);
-                        sb.append("<br />\n");
+                        sb.append("<br>\n");
                     }
                 }
             }
@@ -603,9 +603,9 @@ public class H3JobResource implements ResourceAbstract {
 
         masterTplBuilder.insertContent("Details and Actions on Running Job " + jobId, menuSb.toString(), httpLocale.generateLanguageLinks(),
         		"Details and Actions on Running Job " + jobId, sb.toString(),
-                "<link rel=\"shortcut icon\" type=\"image/png\" href=\"/transparent_menu_logo.png\"/>"
+                "<link rel=\"shortcut icon\" type=\"image/png\" href=\"/transparent_menu_logo.png\">"
                         +
-        		"<meta http-equiv=\"refresh\" content=\""+Settings.get(HarvesterSettings.HARVEST_MONITOR_REFRESH_INTERVAL)+"\"/>\n").write(out);
+        		"<meta http-equiv=\"refresh\" content=\""+Settings.get(HarvesterSettings.HARVEST_MONITOR_REFRESH_INTERVAL)+"\">\n").write(out);
 
         out.flush();
         out.close();

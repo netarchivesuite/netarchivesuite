@@ -91,7 +91,7 @@ the progress of the ingestion.
 %>
     <fmt:message key="ingesting.0.domains">
         <fmt:param value="<%=numberOfDomains%>"/></fmt:message>
-    <br/>
+    <br>
     <%
 
     DomainIngester ingestThread = new DomainIngester(out, ingestFile,
@@ -107,7 +107,7 @@ the progress of the ingestion.
 <fmt:message key="ingesting.domains.0.seconds">
     <fmt:param value="<%= totalTime %>"/>
 </fmt:message>
-<br/>
+<br>
 <%
         }
         out.flush();
@@ -116,7 +116,7 @@ the progress of the ingestion.
     }
     
     %>
-<fmt:message key="ingesting.done"/><br/>
+<fmt:message key="ingesting.done"/><br>
 <%
     if (ingestThread.getException() != null) {
         %>

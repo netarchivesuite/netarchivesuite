@@ -143,7 +143,7 @@ public final class ScheduleDefinition {
                         context,
                         i18n,
                         "errormsg;schedule.has.changed.0.retry.1",
-                        "<br/><a href=\"Definitions-edit-schedule.jsp?name="
+                        "<br><a href=\"Definitions-edit-schedule.jsp?name="
                                 + HTMLUtils.escapeHtmlValues(HTMLUtils.encode(name)) + "\">", "</a>");
                 throw new ForwardedToErrorPage("Schedule '" + name + "' has changed");
             }

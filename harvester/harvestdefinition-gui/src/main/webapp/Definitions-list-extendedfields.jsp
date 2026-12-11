@@ -61,7 +61,7 @@ ExtendedFieldTypeDAO typedao = ExtendedFieldTypeDAO.getInstance();
 List<ExtendedFieldType> typelist = typedao.getAll();
 if (typelist.size() == 0) { %>
    <fmt:message key="extendedfields.no.extendedfieldtypes"/>
-   <p/>
+   <p></p>
 <% } else {
     for (ExtendedFieldType type : typelist) {
     	ExtendedFieldDAO extdao = ExtendedFieldDAO.getInstance();
@@ -115,7 +115,7 @@ if (typelist.size() == 0) { %>
         	ExtendedFieldConstants.EXTF_TYPE_ID
         %>=<%=type.getExtendedFieldTypeID()%>">
         <fmt:message key="extendedfields.create.extendedfield"/></a>
-        <p/>
+        <p></p>
         <%
     }
 }

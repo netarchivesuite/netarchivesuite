@@ -154,7 +154,7 @@ This page displays details about a running job.
     <tr>
         <!-- Charts -->
         <td valign="top">
-        <img src="<%= HarvestMonitor.getChartFilePath(jobID) %>" alt="history_<%=jobID %>"/>
+        <img src="<%= HarvestMonitor.getChartFilePath(jobID) %>" alt="history_<%=jobID %>">
         </td>
 
         <!-- History table -->

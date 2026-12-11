@@ -112,22 +112,22 @@ Parameters:
         value = "value=\"" + HTMLUtils.escapeHtmlValues(name)
                 + "\" readonly=\"readonly\"";
 %>
-<input type="hidden" name="edition" value="<%=edition%>"/>
+<input type="hidden" name="edition" value="<%=edition%>">
 <%
     }
 %>
 <h3><fmt:message key="pagetitle;edit.schedule"/></h3>
-<input name="update" value="1" type="hidden"/>
+<input name="update" value="1" type="hidden">
 <table>
     <tr>
         <td><fmt:message key="prompt;schedule.name"/></td>
         <td><span id="focusElement">
-        <input name="name" size="20" <%=value%> type="text"/>
+        <input name="name" size="20" <%=value%> type="text">
         </span></td>
     </tr>
-    <br/><br/>
+    <br><br>
 </table>
-<fmt:message key="prompt;comments"/><br/>
+<fmt:message key="prompt;comments"/><br>
 <%
     String comments = "";
     if (oldSchedule != null) {
@@ -135,7 +135,7 @@ Parameters:
     }
 %>
 <textarea name="comments" rows="5" cols="42"><%=HTMLUtils.escapeHtmlValues(comments)%></textarea>
-<br/><br/>
+<br><br>
 <table>
 <tr>
     <th colspan="2"><fmt:message key="harvestdefinition.schedule.edit.activateAt"/></th>
@@ -150,7 +150,7 @@ Parameters:
     %>
     <td><fmt:message key="harvestdefinition.schedule.edit.every"/></td>
     <td><input name="frequency" <%=freqString%>
-               size="2"/>
+               size="2">
         <select name="timespan" id="time_select"
                 onchange="updateTime(this);">
             <%
@@ -192,12 +192,12 @@ Parameters:
         }
     %>
     <td><input type="radio" name="harvestTime"
-               value="whenever" <%=ch1%>/><fmt:message key="harvestdefinition.schedule.edit.anytime"/>
+               value="whenever" <%=ch1%>><fmt:message key="harvestdefinition.schedule.edit.anytime"/>
     </td>
     </tr>
     <tr id="atimerow"><td></td>
     <td><input type="radio" name="harvestTime" value="aTime"
-               id="atime" <%=ch2%> /><span id="puttimehere"/>
+               id="atime" <%=ch2%>><span id="puttimehere"></span>
     </td>
     <%
         //Determine values with which to prepopulate the fields
@@ -226,7 +226,7 @@ Parameters:
             }
         }
     %>
-    <script type="text/javascript">
+    <script>
         //Set the appropriate fields for minutes/hours/days/date
         updateTime(document.getElementById('time_select'));
         //Prepopulate those fields
@@ -255,7 +255,7 @@ Parameters:
     </script>
 </tr>
 </table>
-<br/><br/>
+<br><br>
 <table>
     <tr>
         <th colspan="2"><fmt:message key="harvestdefinition.schedule.edit.startsAt"/></th>
@@ -268,14 +268,14 @@ Parameters:
         <td><input type="radio" name="beginAt" value="asSoonAsPossible"
                 <%if (asap) {
                 out.print(check);
-            }%> /></td>
+            }%>></td>
         <td><fmt:message key="harvestdefinition.schedule.edit.asap"/></td>
     </tr>
     <tr>
         <td><input type="radio" name="beginAt" value="beginning" id="beginning"
                 <%if (!asap) {
                 out.print(check);
-            }%> /></td>
+            }%>></td>
         <td><fmt:message key="harvestdefinition.schedule.edit.atHour"/><input name="firstHarvestTime" size="25" id="howOftenField"
                       onChange="check('beginning');"
                 <%SimpleDateFormat sdf = new SimpleDateFormat(I18N.getString(
@@ -285,11 +285,10 @@ Parameters:
                 out.print("value=\""
                         + HTMLUtils.escapeHtmlValues(sdf.format(oldSchedule
                                 .getStartDate())) + "\"");
-            }%>
-                /><span id="howOften">(<fmt:message key="harvestdefinition.schedule.edit.timeformatDescription"/>)</span></td>
+            }%>><span id="howOften">(<fmt:message key="harvestdefinition.schedule.edit.timeformatDescription"/>)</span></td>
     </tr>
 </table>
-<br/><br/>
+<br><br>
 
 <table>
     <tr>
@@ -318,36 +317,36 @@ Parameters:
         }
     %>
     <tr>
-        <td><input type="radio" name="continue" value="forever" <%=ch1%> /></td>
+        <td><input type="radio" name="continue" value="forever" <%=ch1%>></td>
         <td colspan="2"><fmt:message key="harvestdefinition.schedule.edit.forever"/></td>
     </tr>
     <tr>
         <td><input type="radio" name="continue" value="toTime"
-                   id='ending' <%=ch2%>/></td>
+                   id='ending' <%=ch2%>></td>
         <td><fmt:message key="harvestdefinition.schedule.edit.untilTime"/></td>
         <td><input name="endHarvestTime" size="25" id="endTimeField"
                    onChange="check('ending');"
-                <%=endTime%>/><span id="endTime">(<fmt:message key="harvestdefinition.schedule.edit.timeformatDescription"/>)
+                <%=endTime%>><span id="endTime">(<fmt:message key="harvestdefinition.schedule.edit.timeformatDescription"/>)
             </span>
         </td>
     </tr>
     <tr>
         <td><input type="radio" name="continue" value="numberOfHarvests"
-                   id="number" <%=ch3%>/></td>
+                   id="number" <%=ch3%>></td>
         <td>
             <fmt:message key="until.0.harvests.performed">
             <fmt:param>
-        </td><td><input name="numberOfHarvests" size="10" onchange="check('number');" <%=numHarv%> />
+        </td><td><input name="numberOfHarvests" size="10" onchange="check('number');" <%=numHarv%>>
             </fmt:param>
             </fmt:message>
         </td>
     </tr>
 </table>
-<script type="text/javascript">
+<script>
     addCalendars('<fmt:message key="jscalendar.timeformat"/>');
 </script>
-<br/>
-<input type="submit" value="<fmt:message key="save"/>"/>
+<br>
+<input type="submit" value="<fmt:message key="save"/>">
 </form>
 <%
     HTMLUtils.generateFooter(out);
