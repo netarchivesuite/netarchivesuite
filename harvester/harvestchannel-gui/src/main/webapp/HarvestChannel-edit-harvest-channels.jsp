@@ -48,6 +48,14 @@ Additionally it allows the user to map harvests to channels.
             = new I18n(dk.netarkivet.harvester.Constants.TRANSLATIONS_BUNDLE);
 %>
 
+
+<%
+    HTMLUtils.setUTF8(request);
+    // First do any request updates
+    HarvestChannelAction.processRequest(pageContext, I18N);
+    HTMLUtils.generateHeader(pageContext);
+%>
+
 <script>
     function show_block(id) {
         document.getElementById(id).style.display="block";
@@ -59,13 +67,6 @@ Additionally it allows the user to map harvests to channels.
         document.getElementById(id).style.display="none";
     }
 </script>
-
-<%
-    HTMLUtils.setUTF8(request);
-    // First do any request updates
-    HarvestChannelAction.processRequest(pageContext, I18N);
-    HTMLUtils.generateHeader(pageContext);
-%>
 
 <h3 class="page_heading"><fmt:message key="edit.harvest.channels.channel.list"/></h3>
 
