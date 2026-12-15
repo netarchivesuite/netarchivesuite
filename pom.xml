@@ -398,14 +398,9 @@
                 <version>1.9</version>
             </dependency>
 
-            <!-- JAXB implementation for the javax.xml.bind API used by bitrepository 1.9.
-                 Java 11+ no longer includes one, so it must be on the classpath explicitly.
-                 Stay on 2.3.x: 3.x and 4.x implement jakarta.xml.bind instead. -->
-            <dependency>
-                <groupId>org.glassfish.jaxb</groupId>
-                <artifactId>jaxb-runtime</artifactId>
-                <version>2.3.9</version>
-            </dependency>
+            <!-- JAXB: bitrepository 1.9 (javax.xml.bind) gets com.sun.xml.bind:jaxb-impl 2.3.9 in common-core.
+                 heritrix3-wrapper brings org.glassfish.jaxb:jaxb-runtime 4.x (jakarta.xml.bind).
+                 Do not manage org.glassfish.jaxb:jaxb-runtime here: a pinned version also replaces the wrapper's. -->
 
             <!-- bitrepository settings complete -->
 

@@ -44,6 +44,13 @@
       <groupId>javax.xml.bind</groupId>
       <artifactId>jaxb-api</artifactId>
       <version>2.3.1</version>
+      <exclusions>
+        <!-- javax.activation comes from com.sun.activation:jakarta.activation (via jaxb-impl) -->
+        <exclusion>
+          <groupId>javax.activation</groupId>
+          <artifactId>javax.activation-api</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
     <dependency>
       <groupId>com.sun.xml.bind</groupId>
@@ -225,6 +232,13 @@
     <dependency>
       <groupId>javax.mail</groupId>
       <artifactId>mail</artifactId>
+      <exclusions>
+        <!-- javax.activation comes from com.sun.activation:jakarta.activation (via jaxb-impl) -->
+        <exclusion>
+          <groupId>javax.activation</groupId>
+          <artifactId>activation</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
 
     <dependency>
@@ -298,6 +312,21 @@
       <groupId>org.apache.hadoop</groupId>
       <artifactId>hadoop-client</artifactId>
       <exclusions>
+        <!-- JAXB: javax.xml.bind is supplied by jaxb-api + jaxb-impl above. Hadoop's copies use the same
+             coordinates as the Jakarta JAXB 4 jars heritrix3-wrapper needs, and would replace them
+             (jaxb-runtime 2.3.9, jakarta.xml.bind-api 2.3.3, jakarta.activation-api 1.2.1). -->
+        <exclusion>
+          <groupId>org.glassfish.jaxb</groupId>
+          <artifactId>jaxb-runtime</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>jakarta.xml.bind</groupId>
+          <artifactId>jakarta.xml.bind-api</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>jakarta.activation</groupId>
+          <artifactId>jakarta.activation-api</artifactId>
+        </exclusion>
         <exclusion>
           <groupId>org.slf4j</groupId>
           <artifactId>slf4j-log4j12</artifactId>
@@ -309,6 +338,21 @@
       <groupId>org.apache.hadoop</groupId>
       <artifactId>hadoop-common</artifactId>
       <exclusions>
+        <!-- JAXB: javax.xml.bind is supplied by jaxb-api + jaxb-impl above. Hadoop's copies use the same
+             coordinates as the Jakarta JAXB 4 jars heritrix3-wrapper needs, and would replace them
+             (jaxb-runtime 2.3.9, jakarta.xml.bind-api 2.3.3, jakarta.activation-api 1.2.1). -->
+        <exclusion>
+          <groupId>org.glassfish.jaxb</groupId>
+          <artifactId>jaxb-runtime</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>jakarta.xml.bind</groupId>
+          <artifactId>jakarta.xml.bind-api</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>jakarta.activation</groupId>
+          <artifactId>jakarta.activation-api</artifactId>
+        </exclusion>
         <exclusion>
           <groupId>org.slf4j</groupId>
           <artifactId>slf4j-log4j12</artifactId>
