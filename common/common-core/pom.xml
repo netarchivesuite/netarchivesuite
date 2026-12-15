@@ -38,6 +38,11 @@
       <groupId>org.bitrepository.reference</groupId>
       <artifactId>bitrepository-client</artifactId>
     </dependency>
+    <!-- bitrepository's JaxbHelper needs a javax.xml.bind implementation at runtime -->
+    <dependency>
+      <groupId>org.glassfish.jaxb</groupId>
+      <artifactId>jaxb-runtime</artifactId>
+    </dependency>
 
     <!-- bitrepository settings complete -->
 

@@ -398,6 +398,15 @@
                 <version>1.9</version>
             </dependency>
 
+            <!-- JAXB implementation for the javax.xml.bind API used by bitrepository 1.9.
+                 Java 11+ no longer includes one, so it must be on the classpath explicitly.
+                 Stay on 2.3.x: 3.x and 4.x implement jakarta.xml.bind instead. -->
+            <dependency>
+                <groupId>org.glassfish.jaxb</groupId>
+                <artifactId>jaxb-runtime</artifactId>
+                <version>2.3.9</version>
+            </dependency>
+
             <!-- bitrepository settings complete -->
 
             <dependency>
