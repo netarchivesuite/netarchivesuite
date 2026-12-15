@@ -235,7 +235,7 @@ public class HTMLUtilsTester {
         assertEquals(Long.valueOf(-1L),
                 HTMLUtils.parseOptionalLong(pageContext, "anotherLong", -1L), "Should get default if not set");
         parameterMap.put("aLong", new String[]{Long.toString(((long) Integer.MAX_VALUE) * 5)});
-        assertEquals(new Long(((long) Integer.MAX_VALUE) * 5),
+        assertEquals(Long.valueOf(((long) Integer.MAX_VALUE) * 5),
                 HTMLUtils.parseOptionalLong(pageContext, "aLong", -1L), "Should be able to parse large long");
 
         parameterMap.put("aLong", new String[]{""});

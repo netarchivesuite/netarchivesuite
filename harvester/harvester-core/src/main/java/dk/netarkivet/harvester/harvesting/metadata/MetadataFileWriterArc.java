@@ -88,7 +88,7 @@ public class MetadataFileWriterArc extends MetadataFileWriter {
             record.header.ipAddressStr = "0.0.0.0";
             record.header.archiveDate = new Date();
             record.header.contentTypeStr = "text/plain";
-            record.header.archiveLength = new Long(versionHeaderBytes.length);
+            record.header.archiveLength = Long.valueOf(versionHeaderBytes.length);
             writer.writer.writeHeader(record);
             writer.writer.writePayload(versionHeaderBytes);
             writer.writer.closeRecord();
@@ -167,7 +167,7 @@ public class MetadataFileWriterArc extends MetadataFileWriter {
             header.urlStr = uri;
             header.archiveDate = new Date(fetchBeginTimeStamp);
             header.ipAddressStr = hostIP;
-            header.archiveLength = new Long(payload.length);
+            header.archiveLength = Long.valueOf(payload.length);
             header.contentTypeStr = contentType;
             in = new ByteArrayInputStream(payload);
             writer.writer.writeHeader(record);

@@ -79,8 +79,8 @@ public class DomainTester extends DataModelTestCase {
         assertEquals(extField.getExtendedFieldID().longValue(), 2);
 
         Domain d = Domain.getDefaultDomain(TestInfo.DOMAIN_NAME);
-        assertEquals("defaultvalue", d.getExtendedFieldValue(new Long(1)).getContent());
-        assertEquals(true, d.getExtendedFieldValue(new Long(2)).getBooleanValue());
+        assertEquals("defaultvalue", d.getExtendedFieldValue(Long.valueOf(1)).getContent());
+        assertEquals(true, d.getExtendedFieldValue(Long.valueOf(2)).getBooleanValue());
     }
 
     @Tag("SlowTest")
@@ -96,7 +96,7 @@ public class DomainTester extends DataModelTestCase {
         assertEquals(extField.getExtendedFieldID().longValue(), 1);
 
         Domain d = Domain.getDefaultDomain(TestInfo.DOMAIN_NAME);
-        assertEquals("", d.getExtendedFieldValue(new Long(1)).getContent());
+        assertEquals("", d.getExtendedFieldValue(Long.valueOf(1)).getContent());
     }
 
     /**
@@ -569,7 +569,7 @@ public class DomainTester extends DataModelTestCase {
         Domain domain = Domain.getDefaultDomain("itu.dk");
         DomainHistory domainHistory = domain.getHistory();
 
-        Long harvestID = new Long(1234);
+        Long harvestID = Long.valueOf(1234);
 
         HarvestInfo harvestinfo = new HarvestInfo(harvestID, "bar", "foo", date, 42, 1, StopReason.DOWNLOAD_COMPLETE);
         domainHistory.addHarvestInfo(harvestinfo);
@@ -595,7 +595,7 @@ public class DomainTester extends DataModelTestCase {
 
         Date date = new Date();
 
-        Long harvestID = new Long(1234);
+        Long harvestID = Long.valueOf(1234);
 
         HarvestInfo harvestinfo = new HarvestInfo(harvestID, "bar", "foo", date, 1L, 1L, StopReason.DOWNLOAD_COMPLETE);
         domainHistory.addHarvestInfo(harvestinfo);
@@ -610,7 +610,7 @@ public class DomainTester extends DataModelTestCase {
     @Tag("SlowTest")
     @Test
     public void testSetStopReason() {
-        Long harvestID = new Long(1234);
+        Long harvestID = Long.valueOf(1234);
         StopReason stopReason = StopReason.DOWNLOAD_COMPLETE;
 
         Date date = new Date();
@@ -624,7 +624,7 @@ public class DomainTester extends DataModelTestCase {
     @Tag("SlowTest")
     @Test
     public void testSetCountObjectRetrieved() {
-        Long harvestID = new Long(1234);
+        Long harvestID = Long.valueOf(1234);
 
         Date date = new Date();
 
@@ -637,7 +637,7 @@ public class DomainTester extends DataModelTestCase {
     @Tag("SlowTest")
     @Test
     public void testSetSizeDataRetrieved() {
-        Long harvestID = new Long(1234);
+        Long harvestID = Long.valueOf(1234);
 
         Date date = new Date();
 

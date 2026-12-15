@@ -138,7 +138,7 @@ public class MetadataFileWriterWarc extends MetadataFileWriter {
             header.addHeader(WarcConstants.FN_WARC_DATE, new Date(), null);
             header.addHeader(WarcConstants.FN_WARC_FILENAME, filename);
             header.addHeader(WarcConstants.FN_CONTENT_TYPE, ContentType.parseContentType(WarcConstants.CT_APP_WARC_FIELDS), null);
-            header.addHeader(WarcConstants.FN_CONTENT_LENGTH, new Long(payloadAsBytes.length), null);
+            header.addHeader(WarcConstants.FN_CONTENT_LENGTH, Long.valueOf(payloadAsBytes.length), null);
             header.addHeader(WarcConstants.FN_WARC_BLOCK_DIGEST, blockDigest, null);
             writer.writer.writeHeader(record);
             ByteArrayInputStream bin = new ByteArrayInputStream(payloadAsBytes);
@@ -183,7 +183,7 @@ public class MetadataFileWriterWarc extends MetadataFileWriter {
             header.addHeader(WarcConstants.FN_WARC_TARGET_URI, URL);
             header.addHeader(WarcConstants.FN_WARC_BLOCK_DIGEST, blockDigest, null);
             header.addHeader(WarcConstants.FN_CONTENT_TYPE, ContentType.parseContentType(mimetype), null);
-            header.addHeader(WarcConstants.FN_CONTENT_LENGTH, new Long(fileToArchive.length()), null);
+            header.addHeader(WarcConstants.FN_CONTENT_LENGTH, Long.valueOf(fileToArchive.length()), null);
             writer.writer.writeHeader(record);
             in = new FileInputStream(fileToArchive);
             writer.writer.streamPayload(in);
@@ -220,7 +220,7 @@ public class MetadataFileWriterWarc extends MetadataFileWriter {
         header.addHeader(WarcConstants.FN_WARC_TARGET_URI, uri);
         header.addHeader(WarcConstants.FN_WARC_BLOCK_DIGEST, blockDigest, null);
         header.addHeader(WarcConstants.FN_CONTENT_TYPE, ContentType.parseContentType(contentType), null);
-        header.addHeader(WarcConstants.FN_CONTENT_LENGTH, new Long(payload.length), null);
+        header.addHeader(WarcConstants.FN_CONTENT_LENGTH, Long.valueOf(payload.length), null);
         writer.writer.writeHeader(record);
         in = new ByteArrayInputStream(payload); // A re-read is necessary here!
         writer.writer.streamPayload(in);

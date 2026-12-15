@@ -101,8 +101,8 @@ public class TestInfo {
     public static final int HARVESTDEFINITION_PORT = 4243;
 
     // Job test information
-    public static final Long JOBID = new Long(1234);
-    public static final Long HARVESTID = new Long(5678);
+    public static final Long JOBID = Long.valueOf(1234);
+    public static final Long HARVESTID = Long.valueOf(5678);
     public static final File ORDERXMLFILE = new File(BASE_DIR_ORDER_XML_TEMPLATES, "OneLevel-order.xml");
     public static File[] SETTINGSXMLFILES = {new File(BASE_DIR_ORDER_XML_TEMPLATES, "FullSite-order.xml"),
             new File(BASE_DIR_ORDER_XML_TEMPLATES, "Max_20_2-order.xml")};
@@ -196,7 +196,7 @@ public class TestInfo {
         DomainConfiguration cfg = d.getConfiguration(configName);
         cfg.setMaxObjects(4000);
         cfg.setMaxBytes(-1);
-        HarvestInfo hi = new HarvestInfo(new Long(1234), d.getName(), cfg.getName(), new Date(), 1L, objectCount,
+        HarvestInfo hi = new HarvestInfo(Long.valueOf(1234), d.getName(), cfg.getName(), new Date(), 1L, objectCount,
                 StopReason.DOWNLOAD_COMPLETE);
 
         d.getHistory().addHarvestInfo(hi);

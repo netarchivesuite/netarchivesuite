@@ -386,7 +386,7 @@ public class DomainDefinition {
         List<DomainConfiguration> usedConfigurations = new LinkedList<DomainConfiguration>();
 
         for (DomainConfiguration configuration : domain.getAllConfigurationsAsSortedList(locale)) {
-            if (usedConfigurationIDs.contains(new Long(configuration.getID()))
+            if (usedConfigurationIDs.contains(Long.valueOf(configuration.getID()))
                     || configuration.getID() == domain.getDefaultConfiguration().getID()) {
                 usedConfigurations.add(configuration);
             }

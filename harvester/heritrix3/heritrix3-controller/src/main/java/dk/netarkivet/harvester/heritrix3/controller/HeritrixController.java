@@ -509,13 +509,13 @@ public class HeritrixController extends AbstractRestHeritrixController {
 
         Double currentProcessedDocsPerSec = jobResult.job.rateReport.currentDocsPerSecond;
         if (currentProcessedDocsPerSec == null) {
-            currentProcessedDocsPerSec = new Double(-1L);
+            currentProcessedDocsPerSec = Double.valueOf(-1);
         }
         jStatus.setCurrentProcessedDocsPerSec(currentProcessedDocsPerSec);
 
         Double processedDocsPerSec = jobResult.job.rateReport.averageDocsPerSecond;
         if (processedDocsPerSec == null) {
-            processedDocsPerSec = new Double(-1L);
+            processedDocsPerSec = Double.valueOf(-1);
         }
         jStatus.setProcessedDocsPerSec(processedDocsPerSec);
 

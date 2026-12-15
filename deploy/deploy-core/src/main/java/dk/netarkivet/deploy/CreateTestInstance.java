@@ -95,7 +95,7 @@ public class CreateTestInstance {
         ArgumentNotValid.checkNotNullOrEmpty(mailReceiver, "String mailReceiver");
 
         // calculate offset
-        int offsetInt = (new Integer(httpPort)).intValue() - (new Integer(offset)).intValue();
+        int offsetInt = Integer.parseInt(httpPort) - Integer.parseInt(offset);
 
         if (offsetInt > Constants.TEST_OFFSET_INTEGER_MAXIMUM_VALUE || offsetInt < 0) {
             System.err.print(Constants.MSG_ERROR_TEST_OFFSET);

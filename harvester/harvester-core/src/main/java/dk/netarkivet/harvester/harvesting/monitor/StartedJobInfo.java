@@ -335,7 +335,7 @@ public class StartedJobInfo implements Comparable<StartedJobInfo> {
             return hostUrl.compareTo(o.hostUrl);
         }
         if (compareCriteria == StartedJobInfo.Criteria.PROGRESS) {
-            return new Double(progress).compareTo(new Double(o.progress));
+            return Double.compare(progress, o.progress);
         }
         if (compareCriteria == StartedJobInfo.Criteria.ELAPSED) {
             return Long.valueOf(elapsedSeconds).compareTo(Long.valueOf(o.elapsedSeconds));
