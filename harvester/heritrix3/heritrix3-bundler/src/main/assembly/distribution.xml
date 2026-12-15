@@ -29,12 +29,10 @@
                     <exclude>*/lib/webarchive-commons-1.1.4.jar</exclude>
                     <exclude>*/lib/webarchive-commons-1.1.5.jar</exclude>
                     <exclude>*/lib/webarchive-commons-2.0.2.jar</exclude>
-                    <!--exclude>*/lib/commons-configuration-1.6.jar</exclude-->
                     <exclude>*/lib/httpclient-4.2.5.jar</exclude>
                     <exclude>lib/httpclient-4.2.5.jar</exclude>
                     <exclude>*/lib/slf4j-api-1.5.2.jar</exclude>
                     <exclude>org.apache.httpcomponents:httpcomponents-client:jar:4.2.5</exclude>
-                    <!--exclude>*/lib/httpcore-4.2.4.jar</exclude-->
                 </excludes>
             </unpackOptions>
             <outputDirectory>/</outputDirectory>
@@ -61,16 +59,13 @@
                     <!-- Removing duplicates. -->
                     <exclude>*/lib/webarchive-commons-1.1.4.jar</exclude>
                     <exclude>*/lib/webarchive-commons-1.1.5.jar</exclude>
-                    <!--exclude>*/lib/commons-configuration-1.6.jar</exclude-->
                     <exclude>*/lib/httpclient-4.2.5.jar</exclude>
                     <exclude>lib/httpclient-4.2.5.jar</exclude>
                     <exclude>org.apache.httpcomponents:httpcomponents-client:jar:4.2.5</exclude>
-                    <exclude>is.landsbokasafn.crawl-rss:crawl-rss:jar:0.0.1-SNAPSHOT</exclude>
                     <exclude>lib/heritrix*</exclude>
                     <exclude>lib/spring*</exclude>
                     <exclude>*/lib/webarchive-commons-1.1.5.jar</exclude>
                     <exclude>**/jobs/**</exclude>
-                    <!--exclude>*/lib/httpcore-4.2.4.jar</exclude-->
                 </excludes>
             </unpackOptions>
             <outputDirectory>/heritrix-${heritrix3.version}/</outputDirectory>
@@ -90,7 +85,6 @@
                 <exclude>commons-cli:commons-cli:jar</exclude>
                 <exclude>commons-codec:commons-codec:jar</exclude>
                 <exclude>commons-io:commons-io:jar</exclude>
-                <!--<exclude>commons-lang:commons-lang:jar</exclude>-->
                 <exclude>commons-logging:commons-logging:jar</exclude>
                 <exclude>commons-net:commons-net:jar</exclude>
                 <exclude>fastutil:fastutil:jar</exclude>
