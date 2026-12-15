@@ -585,6 +585,47 @@
                 <scope>import</scope>
             </dependency>
 
+            <!-- Kept off the runtime classpath everywhere (managed scope also applies to transitive
+                 dependencies). Logging goes through slf4j + logback:
+                 - commons-logging: jcl-over-slf4j supplies the same org.apache.commons.logging classes
+                 - reload4j: log4j-over-slf4j supplies the same org.apache.log4j classes
+                 - slf4j-reload4j: slf4j 1.x binding, ignored by slf4j 2, competes with logback
+                 jsch 0.1.55 (Hadoop) has the same com.jcraft.jsch classes as com.github.mwiede:jsch
+                 (via heritrix-commons), its maintained drop-in replacement.
+                 "provided" keeps them available for compiling and tests. -->
+            <dependency>
+                <groupId>commons-logging</groupId>
+                <artifactId>commons-logging</artifactId>
+                <version>1.3.5</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>ch.qos.reload4j</groupId>
+                <artifactId>reload4j</artifactId>
+                <version>1.2.27</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.slf4j</groupId>
+                <artifactId>slf4j-reload4j</artifactId>
+                <version>1.7.36</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.jcraft</groupId>
+                <artifactId>jsch</artifactId>
+                <version>0.1.55</version>
+                <scope>provided</scope>
+            </dependency>
+
+            <!-- One BouncyCastle set (jdk18on, the one Hadoop uses) instead of a second, older
+                 jdk15on set from bitrepository 1.9 with the same classes. -->
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcpkix-jdk18on</artifactId>
+                <version>1.82</version>
+            </dependency>
+
             <!-- Pinned for the same reason: modules otherwise resolve different versions
                  (heritrix3-wrapper still declares commons-compress 1.9; Hadoop needs 1.26.x). -->
             <dependency>

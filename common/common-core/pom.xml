@@ -32,11 +32,32 @@
     <dependency>
       <groupId>org.bitrepository.reference</groupId>
       <artifactId>bitrepository-core</artifactId>
+      <exclusions>
+        <!-- bitrepository 1.9 brings BouncyCastle jdk15on 1.54; bcpkix-jdk18on below replaces it -->
+        <exclusion>
+          <groupId>org.bouncycastle</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
 
     <dependency>
       <groupId>org.bitrepository.reference</groupId>
       <artifactId>bitrepository-client</artifactId>
+      <exclusions>
+        <!-- bitrepository 1.9 brings BouncyCastle jdk15on 1.54; bcpkix-jdk18on below replaces it -->
+        <exclusion>
+          <groupId>org.bouncycastle</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+
+    <!-- BouncyCastle for bitrepository (cms, cert, operator, openssl) and for
+         common-core's own PEM handling. Brings bcprov-jdk18on and bcutil-jdk18on. -->
+    <dependency>
+      <groupId>org.bouncycastle</groupId>
+      <artifactId>bcpkix-jdk18on</artifactId>
     </dependency>
     <!-- bitrepository's JaxbHelper needs a javax.xml.bind implementation at runtime -->
     <!-- common-core: JAXB for bitrepository 1.9 (javax.xml.bind) -->
