@@ -452,7 +452,7 @@
             <dependency>
                 <groupId>org.netpreserve.commons</groupId>
                 <artifactId>webarchive-commons</artifactId>
-                <version>2.0.2</version>
+                <version>${webarchive-commons.version}</version>
                 <exclusions>
                     <exclusion>
                         <groupId>org.json</groupId>
