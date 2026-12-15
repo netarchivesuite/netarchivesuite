@@ -39,11 +39,24 @@
       <artifactId>bitrepository-client</artifactId>
     </dependency>
     <!-- bitrepository's JaxbHelper needs a javax.xml.bind implementation at runtime -->
+    <!-- common-core: JAXB for bitrepository 1.9 (javax.xml.bind) -->
     <dependency>
-      <groupId>org.glassfish.jaxb</groupId>
-      <artifactId>jaxb-runtime</artifactId>
+      <groupId>javax.xml.bind</groupId>
+      <artifactId>jaxb-api</artifactId>
+      <version>2.3.1</version>
     </dependency>
-
+    <dependency>
+      <groupId>com.sun.xml.bind</groupId>
+      <artifactId>jaxb-impl</artifactId>
+      <version>2.3.9</version>
+      <exclusions>
+        <!-- Same coordinates as the wrapper's Jakarta API 3.0.1; jaxb-api above supplies javax.xml.bind -->
+        <exclusion>
+          <groupId>jakarta.xml.bind</groupId>
+          <artifactId>jakarta.xml.bind-api</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
     <!-- bitrepository settings complete -->
 
 
