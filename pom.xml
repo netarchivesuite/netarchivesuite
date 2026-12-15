@@ -574,10 +574,33 @@
                 </exclusions>
             </dependency>
 
+            <!-- One Jackson version for every module. Without this, each module resolves its own mix
+                 (Hadoop and Jersey bring different ones), so a jar's manifest Class-Path can name
+                 versions that are not in the distribution's lib/, and Java silently skips them. -->
             <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-core</artifactId>
+                <groupId>com.fasterxml.jackson</groupId>
+                <artifactId>jackson-bom</artifactId>
                 <version>2.23.1</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Pinned for the same reason: modules otherwise resolve different versions
+                 (heritrix3-wrapper still declares commons-compress 1.9; Hadoop needs 1.26.x). -->
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-compress</artifactId>
+                <version>1.26.1</version>
+            </dependency>
+            <dependency>
+                <groupId>org.objenesis</groupId>
+                <artifactId>objenesis</artifactId>
+                <version>3.6</version>
+            </dependency>
+            <dependency>
+                <groupId>org.checkerframework</groupId>
+                <artifactId>checker-qual</artifactId>
+                <version>3.55.1</version>
             </dependency>
 
             <!-- Hibernate -->

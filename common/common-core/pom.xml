@@ -57,7 +57,8 @@
       <artifactId>jaxb-impl</artifactId>
       <version>2.3.9</version>
       <exclusions>
-        <!-- Same coordinates as the wrapper's Jakarta API 3.0.1; jaxb-api above supplies javax.xml.bind -->
+        <!-- Same coordinates as the wrapper's Jakarta API (jakarta.xml.bind-api 4.x), which it would replace;
+             jaxb-api above supplies javax.xml.bind -->
         <exclusion>
           <groupId>jakarta.xml.bind</groupId>
           <artifactId>jakarta.xml.bind-api</artifactId>

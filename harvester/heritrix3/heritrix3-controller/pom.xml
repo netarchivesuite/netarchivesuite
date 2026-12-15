@@ -34,11 +34,6 @@
 
     <dependency>
       <groupId>${project.groupId}</groupId>
-      <artifactId>heritrix3-extensions</artifactId>
-      <version>${project.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>${project.groupId}</groupId>
       <artifactId>harvester-core</artifactId>
       <version>${project.version}</version>
     </dependency>
