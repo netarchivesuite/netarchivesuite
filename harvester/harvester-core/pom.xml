@@ -1,238 +1,239 @@
 <?xml version="1.0"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
-  <modelVersion>4.0.0</modelVersion>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+    <modelVersion>4.0.0</modelVersion>
 
-  <parent>
-    <groupId>org.netarchivesuite</groupId>
-    <artifactId>harvester</artifactId>
-    <version>8.4-SNAPSHOT</version>
-  </parent>
+    <parent>
+        <groupId>org.netarchivesuite</groupId>
+        <artifactId>harvester</artifactId>
+        <version>8.4-SNAPSHOT</version>
+    </parent>
 
-  <artifactId>harvester-core</artifactId>
-  <packaging>jar</packaging>
+    <artifactId>harvester-core</artifactId>
+    <packaging>jar</packaging>
 
-  <name>NetarchiveSuite - harvester - core</name>
+    <name>NetarchiveSuite - harvester - core</name>
 
-  <dependencies>
-    <dependency>
-      <groupId>${project.groupId}</groupId>
-      <artifactId>common-core</artifactId>
-      <version>${project.version}</version>
-    </dependency>
+    <dependencies>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>common-core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
 
-    <dependency>
-      <groupId>${project.groupId}</groupId>
-      <artifactId>common-test</artifactId>
-      <version>${project.version}</version>
-      <scope>test</scope>
-    </dependency>
-    <!--
-    <dependency>
-      <groupId>${project.groupId}</groupId>
-      <artifactId>hadoop-uber-jar</artifactId>
-      <version>7.6</version>
-    </dependency>
-    -->
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>common-test</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!--
+        <dependency>
+          <groupId>${project.groupId}</groupId>
+          <artifactId>hadoop-uber-jar</artifactId>
+          <version>7.6</version>
+        </dependency>
+        -->
 
-    <dependency>
-      <groupId>org.netarchivesuite</groupId>
-      <artifactId>heritrix3-wrapper</artifactId>
-    </dependency>
+        <dependency>
+            <groupId>org.netarchivesuite</groupId>
+            <artifactId>heritrix3-wrapper</artifactId>
+        </dependency>
 
-    <!-- not in Maven Central -->
-<!--
-    <dependency>
-      <groupId>org.archive</groupId>
-      <artifactId>heritrix</artifactId>
-      <version>1.14.4</version>
-    </dependency>
--->
-    <dependency>
-      <groupId>org.slf4j</groupId>
-      <artifactId>slf4j-api</artifactId>
-    </dependency>
+        <!-- not in Maven Central -->
+        <!--
+            <dependency>
+              <groupId>org.archive</groupId>
+              <artifactId>heritrix</artifactId>
+              <version>1.14.4</version>
+            </dependency>
+        -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
 
-    <dependency>
-      <groupId>org.slf4j</groupId>
-      <artifactId>jul-to-slf4j</artifactId>
-    </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>jul-to-slf4j</artifactId>
+        </dependency>
 
-    <dependency>
-      <groupId>org.slf4j</groupId>
-      <artifactId>log4j-over-slf4j</artifactId>
-    </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>log4j-over-slf4j</artifactId>
+        </dependency>
 
-    <dependency>
-      <groupId>org.slf4j</groupId>
-      <artifactId>jcl-over-slf4j</artifactId>
-    </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>jcl-over-slf4j</artifactId>
+        </dependency>
 
-    <dependency>
-      <groupId>jaxen</groupId>
-      <artifactId>jaxen</artifactId>
-    </dependency>
+        <dependency>
+            <groupId>jaxen</groupId>
+            <artifactId>jaxen</artifactId>
+        </dependency>
 
-    <dependency>
-      <groupId>commons-pool</groupId>
-      <artifactId>commons-pool</artifactId>
-    </dependency>
+        <dependency>
+            <groupId>commons-pool</groupId>
+            <artifactId>commons-pool</artifactId>
+        </dependency>
 
-    <dependency>
-      <groupId>commons-lang</groupId>
-      <artifactId>commons-lang</artifactId>
-    </dependency>
+        <dependency>
+            <groupId>commons-lang</groupId>
+            <artifactId>commons-lang</artifactId>
+        </dependency>
 
-    <dependency>
-      <groupId>jfree</groupId>
-      <artifactId>jfreechart</artifactId>
-    </dependency>
+        <dependency>
+            <groupId>jfree</groupId>
+            <artifactId>jfreechart</artifactId>
+        </dependency>
 
-    <dependency>
-      <groupId>org.gnu.inet</groupId>
-      <artifactId>libidn</artifactId>
-    </dependency>
+        <dependency>
+            <groupId>org.gnu.inet</groupId>
+            <artifactId>libidn</artifactId>
+        </dependency>
 
-    <dependency>
-      <groupId>com.hp.gagawa</groupId>
-      <artifactId>gagawa</artifactId>
-    </dependency>
+        <dependency>
+            <groupId>com.hp.gagawa</groupId>
+            <artifactId>gagawa</artifactId>
+        </dependency>
 
-    <dependency>
-      <groupId>com.google.guava</groupId>
-      <artifactId>guava</artifactId>
-    </dependency>
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+        </dependency>
 
-    <dependency>
-      <groupId>javax.inject</groupId>
-      <artifactId>javax.inject</artifactId>
-    </dependency>
+        <dependency>
+            <groupId>javax.inject</groupId>
+            <artifactId>javax.inject</artifactId>
+        </dependency>
 
-    <!-- Move to Heritrix specific module when this is ready. -->
-    <dependency>
-      <groupId>commons-logging</groupId>
-      <artifactId>commons-logging</artifactId>
-    </dependency>
+        <!-- Move to Heritrix specific module when this is ready. -->
+        <dependency>
+            <groupId>commons-logging</groupId>
+            <artifactId>commons-logging</artifactId>
+        </dependency>
 
-    <!-- HarvestJobManager -->
+        <!-- HarvestJobManager -->
 
-    <dependency>
-      <groupId>org.hibernate</groupId>
-      <artifactId>hibernate-c3p0</artifactId>
-    </dependency>
+        <dependency>
+            <groupId>org.hibernate</groupId>
+            <artifactId>hibernate-c3p0</artifactId>
+        </dependency>
 
-    <dependency>
-      <groupId>org.postgresql</groupId>
-      <artifactId>postgresql</artifactId>
-    </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+        </dependency>
 
-    <dependency>
-      <groupId>com.antiaction</groupId>
-      <artifactId>raptor-dbl</artifactId>
-    </dependency>
+        <dependency>
+            <groupId>com.antiaction</groupId>
+            <artifactId>raptor-dbl</artifactId>
+        </dependency>
 
-    <dependency>
-      <groupId>com.antiaction</groupId>
-      <artifactId>common-servlet</artifactId>
-    </dependency>
+        <dependency>
+            <groupId>com.antiaction</groupId>
+            <artifactId>common-servlet</artifactId>
+        </dependency>
 
-    <dependency>
-      <groupId>com.antiaction</groupId>
-      <artifactId>common-html</artifactId>
-    </dependency>
+        <dependency>
+            <groupId>com.antiaction</groupId>
+            <artifactId>common-html</artifactId>
+        </dependency>
 
-    <dependency>
-      <groupId>com.antiaction</groupId>
-      <artifactId>common-template-engine</artifactId>
-    </dependency>
+        <dependency>
+            <groupId>com.antiaction</groupId>
+            <artifactId>common-template-engine</artifactId>
+        </dependency>
 
-    <dependency>
-      <groupId>ch.qos.logback</groupId>
-      <artifactId>logback-classic</artifactId>
-      <scope>test</scope>
-    </dependency>
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <scope>test</scope>
+        </dependency>
 
-    <dependency>
-      <groupId>org.mockito</groupId>
-      <artifactId>mockito-core</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>commons-validator</groupId>
-      <artifactId>commons-validator</artifactId>
-      <version>1.11.0</version>
-    </dependency>
-      <dependency>
-          <groupId>org.netarchivesuite</groupId>
-          <artifactId>netarchivesuite-test-utils</artifactId>
-          <version>8.4-SNAPSHOT</version>
-          <scope>test</scope>
-      </dependency>
-  </dependencies>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>commons-validator</groupId>
+            <artifactId>commons-validator</artifactId>
+            <version>1.11.0</version>
+        </dependency>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>netarchivesuite-test-utils</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
 
-  <build>
-    <resources>
-      <resource>
-        <directory>src/main/resources</directory>
-      </resource>
-      <resource>
-        <directory>${project.basedir}/../../deploy/deploy-core/scripts/postgresql/migration/</directory>
-        <targetPath>sql-migration/postgresql/</targetPath>
-      </resource>
-      <resource>
-        <directory>${project.basedir}/../../deploy/deploy-core/scripts/mysql/migration/</directory>
-        <targetPath>sql-migration/mysql/</targetPath>
-      </resource>
-      <resource>
-        <directory>${project.basedir}/../../deploy/deploy-core/scripts/derby/migration/</directory>
-        <targetPath>sql-migration/derby/</targetPath>
-      </resource>
-    </resources>
+    <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>${project.basedir}/../../deploy/deploy-core/scripts/postgresql/migration/</directory>
+                <targetPath>sql-migration/postgresql/</targetPath>
+            </resource>
+            <resource>
+                <directory>${project.basedir}/../../deploy/deploy-core/scripts/mysql/migration/</directory>
+                <targetPath>sql-migration/mysql/</targetPath>
+            </resource>
+            <resource>
+                <directory>${project.basedir}/../../deploy/deploy-core/scripts/derby/migration/</directory>
+                <targetPath>sql-migration/derby/</targetPath>
+            </resource>
+        </resources>
 
-    <plugins>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-jar-plugin</artifactId>
-        <configuration>
-          <archive>
-            <manifest>
-              <!--mainClass>CHANGE WHEN CLASS ONLY HAS 1 APP!</mainClass -->
-              <addClasspath>true</addClasspath>
-              <classpathPrefix />
-            </manifest>
-            <manifestEntries>
-	      <class-path>heritrix3-monitor-${project.version}.jar</class-path>
-            </manifestEntries>
-          </archive>
-        </configuration>
-        <!-- test-jar containing test utils needed by harvester-test module -->
-        <executions>
-          <execution>
-            <goals>
-              <goal>test-jar</goal>
-            </goals>
-            <configuration>
-              <forceCreation>true</forceCreation>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <!--mainClass>CHANGE WHEN CLASS ONLY HAS 1 APP!</mainClass -->
+                            <addClasspath>true</addClasspath>
+                            <classpathPrefix/>
+                        </manifest>
+                        <manifestEntries>
+                            <class-path>heritrix3-monitor-${project.version}.jar</class-path>
+                        </manifestEntries>
+                    </archive>
+                </configuration>
+                <!-- test-jar containing test utils needed by harvester-test module -->
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>test-jar</goal>
+                        </goals>
+                        <configuration>
+                            <forceCreation>true</forceCreation>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
 
-      <plugin>
-        <groupId>org.jacoco</groupId>
-        <artifactId>jacoco-maven-plugin</artifactId>
-        <configuration>
-          <destFile>${sonar.jacoco.reportPath}</destFile>
-          <append>true</append>
-        </configuration>
-        <executions>
-          <execution>
-            <id>agent</id>
-            <goals>
-              <goal>prepare-agent</goal>
-            </goals>
-          </execution>
-        </executions>
-      </plugin>
-    </plugins>
-  </build>
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <configuration>
+                    <destFile>${sonar.jacoco.reportPath}</destFile>
+                    <append>true</append>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
 </project>
