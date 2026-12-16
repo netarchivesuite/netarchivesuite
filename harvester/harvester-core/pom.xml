@@ -161,6 +161,12 @@
       <artifactId>commons-validator</artifactId>
       <version>1.11.0</version>
     </dependency>
+      <dependency>
+          <groupId>org.netarchivesuite</groupId>
+          <artifactId>netarchivesuite-test-utils</artifactId>
+          <version>8.4-SNAPSHOT</version>
+          <scope>test</scope>
+      </dependency>
   </dependencies>
 
   <build>
