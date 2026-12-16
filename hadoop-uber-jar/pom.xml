@@ -50,6 +50,11 @@
           <groupId>org.hibernate</groupId>
           <artifactId>*</artifactId>
         </exclusion>
+        <!-- Hadoop jobs never talk to Heritrix; keeps the wrapper and its Jakarta JAXB 4 out of the shaded jar -->
+        <exclusion>
+          <groupId>org.netarchivesuite</groupId>
+          <artifactId>heritrix3-wrapper</artifactId>
+        </exclusion>
         <exclusion>
           <groupId>com.google.guava</groupId>
           <artifactId>guava-parent</artifactId>
